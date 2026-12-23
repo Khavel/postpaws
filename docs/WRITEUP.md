@@ -2,7 +2,7 @@
 
 **Subtitle:** One rescuer writes one update. Past donors get a postcard from the animal they helped, and rescuers who share a desk share one limit on asking.
 
-[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](NOTEBOOK_URL) · [Code](https://github.com/Khavel/postpaws) · [Video](VIDEO_URL)
+[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](https://www.kaggle.com/code/khavel21/postpaws-who-should-a-shelter-write-to) · [Code](https://github.com/Khavel/postpaws) · [Video](https://youtu.be/32ba5V242IQ)
 
 ## The problem
 
