@@ -14,9 +14,9 @@ PetFinder.my said in the competition forum that it keeps records of past donors 
 
 1. **Open a gift list.** A spreadsheet export, or pasted rows with names, dates and amounts. Bank statement lines work too, but carry no phone numbers, so the shelter picks the contact in WhatsApp. The list stays on the device.
 2. **See who to write to this week.** People who gave recently get a thank-you with no ask. Nobody who asked to stop, said "not now" or gives monthly is asked. Postpaws ranks the rest, up to the number of messages the shelter has time for, aiming for most money or most people giving.
-3. **Send a postcard.** The animal thanks the donor for the month they helped, shares one true piece of news, and names one need with its cost. Cards go by WhatsApp in English, Malay or Chinese, one at a time. Or one button prepares the whole week and saves a file that a mail or messaging tool can send from.
+3. **Send a postcard.** The animal thanks the donor for the month they helped, shares one true piece of news, and names one need with its cost. Cards go by WhatsApp in English, Malay or Chinese, one at a time. Or one button prepares the whole week as a file for a mail or messaging tool.
 4. **The donor answers on the card:** give once, give monthly, not now, or stop. With a shared desk, the shelter sees it in seconds. Without it, the donor sends back a short WhatsApp code and the shelter pastes it in. A gift counts as claimed until the shelter confirms the money arrived.
-5. **Rescuers share one limit.** PetFinder.my would put rescuers in a group, which we call a shared desk. Each keeps their own list. Once one of them asks a donor for money, nobody in the group can ask that donor again for 60 days; thank-you cards can still go. If two press Send together, one card goes out and the other rescuer is told. Donors are matched by phone or email, so we can't recognise someone known only by name, or whose phone and email both changed.
+5. **Rescuers share one limit.** PetFinder.my would put rescuers in a group, which we call a shared desk. Each keeps their own list. Once one of them asks a donor for money, nobody in the group can ask that donor again for 60 days; thank-you cards can still go. If two press Send together, one card goes out and the other rescuer is told. Donors are matched by phone or email, so someone known only by name is not recognised.
 
 To try it, open the sample shelter, then its "second rescuer" link, and write to the same person from both. The [listing page](https://postpaws.ceja-pontejos.workers.dev/listing.html) shows how a PetFinder.my listing could start all this.
 
@@ -34,33 +34,33 @@ On the contest's own holdout of 96,367 donors, writing to the top 15% would have
 | **Postpaws, most people** | $10,721 | **1,260** |
 | Groups by last gift and number of gifts | $17,682 | 555 |
 | Biggest last gift first | $16,933 | 475 |
-| Groups by recency, frequency, last gift | $16,830 | 593 |
+| Last gift ÷ months since it | $17,809 | 598 |
+| Most gifts in the last 2 years | $11,394 | 1,182 |
 | Most recent first | $13,996 | 960 |
-| Most gifts first | $10,546 | 981 |
 | Random | $11,413 | 730 |
 
-In this test the two aims pulled apart. Aiming for money raised 8% more than the best simple rule, but from no more givers than picking at random; they gave more each. Aiming for people found 28% more givers than the best simple rule, yet their small gifts added up to less than a random pick. Shelters will want different things, so they pick the aim. (95% intervals for the leads, resampling the test donors without retraining: $228 to $2,456, and 213 to 341 people.)
+We tried nine simple rules and picked the best for each aim using only the learning data. Aiming for money raised **7% more** than its rule (95% interval: $214 to $2,237). Aiming for people found **7% more givers** (26 to 129). Against whichever rule happened to do best on the test, the leads shrink to 5% and 3% and could be chance. The aims pull apart: the money list has no more givers than a random pick, and the people list raises less. So the shelter picks.
 
-Boosted trees on the same facts came out $237 ahead, well within chance, so we shipped the simple model: 24 weights, running in the browser. The site's scores match the notebook's.
+Boosted trees on the same facts came out $237 ahead, well within chance, so we shipped the simple model: 24 weights, running in the browser. Its scores match the notebook's.
 
 ## What this shows, and what it doesn't
 
-**Shown on real gifts:** when you can't write to everyone, choosing beats the usual simple rules. The edge is modest: AUC 0.61, and 8 to 13% more money than a sensible rule.
+**Shown on real gifts:** when you can't write to everyone, choosing beats the usual simple rules. The edge is modest: AUC 0.61, and about 7% over a well-chosen rule. For people who have given only once it is close to none (AUC 0.52).
 
 **Shown, but weak:** small lists are noisy. With 260 donors and 40 cards it averaged 12% more than "biggest gift first", but won outright only 49% of the time and tied 25%.
 
 **Not shown yet:**
 
 - That it works in Malaysia. These donors were American and lapsed, and the letters were paper. No shelter has used Postpaws yet. The app corrects its estimates from the shelter's own finished rounds.
-- That the card causes the gift. Everyone in the data got a letter, so it only tells us who gives when asked. For lists of 100 or more, Postpaws leaves one in ten of each week's batch alone and compares the two groups after 60 days. Telling a 5% reply rate from 2.5% takes about 3,700 people (80% power), so most shelters would need to pool results, which we have not built.
+- That the card causes the gift. Everyone in the data got a letter, so it only tells us who gives when asked. For lists of 100 or more, Postpaws leaves one in ten of each week's batch alone and compares the two groups after 60 days. Telling a 5% reply rate from 2.5% takes about 5,500 people (80% power), so most shelters would need to pool results, which we have not built.
 
-Our first version of that comparison was biased. We found out by simulating a year in which asking had no effect, and fixed it.
+Our first version of that comparison was biased. Simulating a year in which asking had no effect exposed it, and we fixed it.
 
 ## How the money arrives
 
 In a real deployment, past donors' money would go straight to PetFinder.my, the shelter or the rescuer through DuitNow QR or a card provider. Postpaws never holds it.
 
-**Simulated in this demo:** payments, donors, animals, shelters and past rounds. **Real:** the model, list reading, ranking, postcards, WhatsApp links, answers and the shared 60-day limit.
+**Simulated:** payments, donors, animals, shelters and past rounds. **Real:** the model, list reading, ranking, postcards, WhatsApp links, answers and the shared 60-day limit.
 
 ## Cost against funds raised
 
@@ -71,7 +71,7 @@ Scoring runs on the shelter's device. The shared part is one small Cloudflare Wo
 | Share of gifts that came because of the card | 0% | 50% | 100% |
 | Extra money after a 2% payment fee | RM 0 | RM 735 | RM 1,470 |
 
-This uses the 5% reply rate in our test data. The RM 30 gift and the fee are assumptions. We do not know which column is true; the comparison group is there to tell. At a minute each, 1,000 cards take about 17 volunteer hours.
+This uses the 5% reply rate in our test data. The RM 30 gift and the fee are assumptions. We do not know which column is true; the comparison group is there to tell. At a minute each, 1,000 cards take 17 volunteer hours.
 
 ## Safeguards
 

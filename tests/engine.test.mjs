@@ -98,3 +98,14 @@ test('last-asked dates are read in lists, without a year, and on rows without a 
   const r = E.splitRows('Name,Date,Amount,Last asked\nAnn,1/2/2025,50,last week'); assert.equal(E.readGifts(r, E.guessColumns(r[0])).badAsk, 1);
 });
 test('a title above the headings is stepped over', () => { const r = E.splitRows('Our donors 2026\nName,Date,Amount,Stop\nAnn,1/2/2025,50,yes'); assert.equal(E.headAt(r), 1); });
+
+test('the ways shelters write "leave them alone" are all heard', () => {
+  for (const s of ['removed at own request', 'deceased', 'no whatsapp', 'tak nak dah', 'Not interested', 'Blocked us', 'PDPA withdrawn', 'jgn hantar', 'hentikan mesej', 'padam nombor', 'buang nama saya', 'tidak berminat', '不再联系', '別再發', 'DND', 'asked to be removed', 'withdrew consent', 'wants no further communication', 'passed away 2025', 'meninggal dunia', '已去世']) assert.ok(E.saysStop(s), s);
+  for (const s of ['prefers WhatsApp', 'met at the bus stop', 'gave twice', 'no contact number', 'likes cats', 'wants a receipt', 'Interested in Milo', 'nota resit dihantar']) assert.ok(!E.saysStop(s), s);
+});
+test('any other note is kept for a person to read', () => { const r = load('Name,Date,Amount,Phone,Notes\nAnn,1/2/2025,50,0123456789,call her daughter instead\nBen,1/2/2025,50,0123456780,-'); assert.equal(r.people[0].remark, 'call her daughter instead'); assert.equal(r.people[1].remark, undefined); });
+test('totals and nameless gifts are not donors, Malay headings are read', () => {
+  const r = load('Nama Penderma,Tarikh,Jumlah Derma\nAli,1/2/2025,50\nHamba Allah,2/2/2025,20\nHamba Allah,3/2/2025,30\nTotal,3/2/2025,9999\nJumlah Besar,3/2/2025,9999'); assert.deepEqual(r.people.map(p => p.name), ['Ali']); assert.match(r.skipped[0].why, /without a name/); assert.match(r.skipped[2].why, /total/);
+});
+test('more ways to write a date and an amount', () => { const d = new Date(2025, 2, 12).getTime(); for (const s of ['2025年3月12日', '45728', 'Wednesday, 12 March 2025', 'Rabu 12/03/2025']) assert.equal(E.readDate(s), d, s); for (const s of ['RM 50/-', '50 ringgit', '50元', '50.00 CR']) assert.equal(E.readAmount(s), 50, s); });
+test('money going out is not a gift', () => { const r = E.readStatement('12/03/2025 TRF TO KLINIK HAIWAN 300.00\n12/03/2025 GRAB*RIDE 12.00\n12/03/2025 PAYMENT TO PET FOOD SHOP 80.00\n12/03/2025 DUITNOW QR TAN MEI LING 50.00'); assert.deepEqual(r.rows.slice(1).map(x => x[0]), ['Tan Mei Ling']); });

@@ -36,17 +36,28 @@ class Trees:
         m=y==1; s.p=lgb.LGBMClassifier(n_estimators=250,min_child_samples=300,**KW).fit(X,y); s.q=lgb.LGBMRegressor(n_estimators=200,min_child_samples=40,**KW).fit(X[m],np.log(a[m]/UNIT))
         s.smear=float(np.mean(a[m]/UNIT)/np.mean(np.exp(s.q.predict(X[m])))); return s
     def ev(s,X): return s.p.predict_proba(X)[:,1],np.exp(s.q.predict(X))*s.smear*UNIT
-def cells(score_cols,bins=5):   # classic RFM: average gift per person in each cell of the learning file
-    ed=[np.unique(np.quantile(X[c],np.linspace(0,1,bins+1)[1:-1])) for c in score_cols]
-    k=lambda D: sum(np.digitize(D[c],e)*10**i for i,(c,e) in enumerate(zip(score_cols,ed)))
-    t=pd.Series(a).groupby(np.asarray(k(X))).mean(); return pd.Series(np.asarray(k(XV))).map(t).fillna(a.mean()).values
+def cells(cols,A,B,t,bins=5):   # classic RFM: sort people into groups, rank each group by what t averaged there in the learning file
+    ed=[np.unique(np.quantile(A[c],np.linspace(0,1,bins+1)[1:-1])) for c in cols]
+    k=lambda D: sum(np.digitize(D[c],e)*10**i for i,(c,e) in enumerate(zip(cols,ed)))
+    m=pd.Series(t).groupby(np.asarray(k(A))).mean(); return pd.Series(np.asarray(k(B))).map(m).fillna(np.mean(t)).values
+def rules(A,y,a,B):   # what a careful fundraiser could do with a spreadsheet; the learning file decides which is best, before the holdout is opened
+    last=B['last'].values; f=y.astype(float)
+    return {'RFM cells (recency, frequency, last gift)':cells(['rec','n24','last'],A,B,a),'Last gift x number of gifts, 5 x 5 cells':cells(['last','n'],A,B,a),'Biggest last gift first':last,'Last gift / months since it':last/B.rec.values,'Reply rate by recency and frequency, x last gift':cells(['rec','n24'],A,B,f)*last,
+            'Most recent first':-B.rec.values.astype(float),'Most gifts first':B.n.values.astype(float),'Most gifts in the last 2 years':B.n24.values.astype(float),'RFM cells, by reply rate':cells(['rec','n24','last'],A,B,f)}
 res={'unit':UNIT,'cv':{}}
 for nm,C in (('simple',Simple),('trees',Trees)):
     oof=np.zeros((len(y),2))
     for tr,te in StratifiedKFold(5,shuffle=True,random_state=SEED).split(X,y): oof[te]=np.stack(C().fit(X.iloc[tr],y[tr],a[tr]).ev(X.iloc[te]),1)
     e=oof.prod(1); o=np.argsort(-e,kind='stable'); res['cv'][nm]={'auc':roc_auc_score(y,oof[:,0]),'net_at_letter_cost':float((a[e>COST]-COST).sum()),'gifts_top15pct':float(a[o[:int(.15*len(a))]].sum())}
+tally={}; tie=np.random.default_rng(SEED).random(len(y))
+for tr,te in StratifiedKFold(5,shuffle=True,random_state=SEED).split(X,y):
+    P,Q=Simple().fit(X.iloc[tr],y[tr],a[tr]).ev(X.iloc[te])
+    for n,v in {'Postpaws':P*Q,'Postpaws, aiming for most givers':P,**rules(X.iloc[tr],y[tr],a[tr],X.iloc[te])}.items():
+        o=np.lexsort((tie[te],-v))[:int(.15*len(te))]; t=tally.setdefault(n,[0.,0]); t[0]+=float(a[te][o].sum()); t[1]+=int(y[te][o].sum())
+res['cv']['rules_top15pct']={n:{'gifts':v[0],'givers':v[1]} for n,v in tally.items()}
+R0=[n for n in tally if not n.startswith('Postpaws')]; res['chosen']={'money':max(R0,key=lambda n:tally[n][0]),'people':max(R0,key=lambda n:tally[n][1])}
 m=Simple().fit(X,y,a); p,q=m.ev(XV); e=p*q; et=np.prod(Trees().fit(X,y,a).ev(XV),axis=0)
-S={'Postpaws':e,'Postpaws, aiming for most givers':p,'Boosted trees, same facts':et,'RFM cells (recency, frequency, last gift)':cells(['rec','n24','last']),'Last gift x number of gifts, 5 x 5 cells':cells(['last','n']),'Biggest last gift first':XV['last'].values,'Most recent first':-XV.rec.values.astype(float),'Most gifts first':XV.n.values.astype(float)}
+S={'Postpaws':e,'Postpaws, aiming for most givers':p,'Boosted trees, same facts':et,**rules(X,y,a,XV)}
 rng=np.random.default_rng(SEED); jit=rng.random(len(g)); order={k:np.lexsort((jit,-v)) for k,v in S.items()}
 W=rng.poisson(1,(600,len(g))).astype(np.int8)
 res['test']={'n':len(g),'givers':int(yv.sum()),'gifts':float(g.sum()),'auc':roc_auc_score(yv,p),'capacity':{}}
@@ -60,6 +71,7 @@ s=e>COST; res['test']['letter']={'net_model':float((g[s]-COST).sum()),'net_all':
 res['test']['cost_sweep']={str(c):{'model':float((g[e>c]-c).sum()),'everyone':float((g-c).sum()),'share':float((e>c).mean())} for c in (0,.1,.3,.5,.68,1.)}
 b=pd.qcut(e,10,labels=False); res['calibration_value']=[[float(e[b==i].mean()),float(g[b==i].mean())] for i in range(10)]
 w=(XV.rec<=12).values; res['recent_slice']={'n':int(w.sum()),'predicted':float(p[w].mean()),'actual':float(yv[w].mean())}
+w=(XV.n==1).values; res['one_gift']={'n':int(w.sum()),'auc':float(roc_auc_score(yv[w],p[w]))}
 d=yv==1; res['amount_mae']={'model':float(np.abs(q[d]/m.smear-g[d]).mean()),'last gift':float(np.abs(V.LASTGIFT[d]-g[d]).mean())}
 res['small_lists']={}
 for n,k in ((260,40),(1000,150),(5000,750)):

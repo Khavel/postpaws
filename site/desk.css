@@ -19,3 +19,4 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 60px}footer{max-width:1240px;
 .batch{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 0 2px}.batch p{flex:1;min-width:220px}.undo{border-style:dashed}
 .person strong,.person small,aside h3,.claim span,#toast,#read{overflow-wrap:anywhere}select{max-width:100%}
 body{overflow-wrap:anywhere}aside,.more{grid-template-columns:minmax(0,1fr)}aside>*,.controls div,.two>*{min-width:0}aside .btn,aside button{max-width:100%}
+.noted{display:grid;gap:10px;padding:12px 14px;border:2px solid var(--red,#b92d24);border-radius:8px}

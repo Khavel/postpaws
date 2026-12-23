@@ -10,7 +10,57 @@
    "auc": 0.605208735994923,
    "net_at_letter_cost": 13459.080000000007,
    "gifts_top15pct": 19771.08
+  },
+  "rules_top15pct": {
+   "Postpaws": {
+    "gifts": 19199.28,
+    "givers": 708
+   },
+   "Postpaws, aiming for most givers": {
+    "gifts": 11369.92,
+    "givers": 1285
+   },
+   "RFM cells (recency, frequency, last gift)": {
+    "gifts": 18414.87,
+    "givers": 627
+   },
+   "Last gift x number of gifts, 5 x 5 cells": {
+    "gifts": 16982.0,
+    "givers": 549
+   },
+   "Biggest last gift first": {
+    "gifts": 16953.079999999998,
+    "givers": 496
+   },
+   "Last gift / months since it": {
+    "gifts": 18432.579999999998,
+    "givers": 648
+   },
+   "Reply rate by recency and frequency, x last gift": {
+    "gifts": 18308.079999999998,
+    "givers": 643
+   },
+   "Most recent first": {
+    "gifts": 13195.0,
+    "givers": 916
+   },
+   "Most gifts first": {
+    "gifts": 11387.5,
+    "givers": 990
+   },
+   "Most gifts in the last 2 years": {
+    "gifts": 12370.92,
+    "givers": 1196
+   },
+   "RFM cells, by reply rate": {
+    "gifts": 9236.42,
+    "givers": 1162
+   }
   }
+ },
+ "chosen": {
+  "money": "Last gift / months since it",
+  "people": "Most gifts in the last 2 years"
  },
  "test": {
   "n": 96367,
@@ -91,6 +141,30 @@
       415.0
      ]
     },
+    "Last gift / months since it": {
+     "gifts": 8964.45,
+     "givers": 245,
+     "lead_ci95": [
+      -121.1,
+      1045.3999999999996
+     ],
+     "givers_lead_ci95": [
+      220.975,
+      324.025
+     ]
+    },
+    "Reply rate by recency and frequency, x last gift": {
+     "gifts": 8752.45,
+     "givers": 194,
+     "lead_ci95": [
+      -79.19999999999999,
+      1462.9624999999996
+     ],
+     "givers_lead_ci95": [
+      271.975,
+      373.0
+     ]
+    },
     "Most recent first": {
      "gifts": 6458.5,
      "givers": 378,
@@ -113,6 +187,30 @@
      "givers_lead_ci95": [
       114.0,
       205.02499999999998
+     ]
+    },
+    "Most gifts in the last 2 years": {
+     "gifts": 3987.0,
+     "givers": 439,
+     "lead_ci95": [
+      3721.88625,
+      7267.673749999999
+     ],
+     "givers_lead_ci95": [
+      41.0,
+      123.0
+     ]
+    },
+    "RFM cells, by reply rate": {
+     "gifts": 2693.0,
+     "givers": 418,
+     "lead_ci95": [
+      5080.525,
+      8496.07
+     ],
+     "givers_lead_ci95": [
+      53.0,
+      147.02499999999998
      ]
     },
     "Anyone, at random": {
@@ -193,6 +291,30 @@
       869.0999999999999
      ]
     },
+    "Last gift / months since it": {
+     "gifts": 17809.45,
+     "givers": 598,
+     "lead_ci95": [
+      213.95,
+      2236.6499999999996
+     ],
+     "givers_lead_ci95": [
+      583.975,
+      738.0
+     ]
+    },
+    "Reply rate by recency and frequency, x last gift": {
+     "gifts": 18132.45,
+     "givers": 628,
+     "lead_ci95": [
+      -3.0249999999999986,
+      1703.1625
+     ],
+     "givers_lead_ci95": [
+      551.925,
+      712.05
+     ]
+    },
     "Most recent first": {
      "gifts": 13996.45,
      "givers": 960,
@@ -215,6 +337,30 @@
      "givers_lead_ci95": [
       212.975,
       341.0
+     ]
+    },
+    "Most gifts in the last 2 years": {
+     "gifts": 11393.869999999999,
+     "givers": 1182,
+     "lead_ci95": [
+      5635.0795,
+      9717.90225
+     ],
+     "givers_lead_ci95": [
+      26.0,
+      129.04999999999995
+     ]
+    },
+    "RFM cells, by reply rate": {
+     "gifts": 9442.32,
+     "givers": 1224,
+     "lead_ci95": [
+      7505.3012499999995,
+      11731.38325
+     ],
+     "givers_lead_ci95": [
+      -17.0,
+      87.02499999999998
      ]
     },
     "Anyone, at random": {
@@ -295,6 +441,30 @@
       1234.025
      ]
     },
+    "Last gift / months since it": {
+     "gifts": 29868.95,
+     "givers": 1177,
+     "lead_ci95": [
+      560.7875,
+      2892.4124999999995
+     ],
+     "givers_lead_ci95": [
+      888.975,
+      1095.025
+     ]
+    },
+    "Reply rate by recency and frequency, x last gift": {
+     "gifts": 30301.45,
+     "givers": 1241,
+     "lead_ci95": [
+      322.4375,
+      2499.0875
+     ],
+     "givers_lead_ci95": [
+      836.0,
+      1033.0
+     ]
+    },
     "Most recent first": {
      "gifts": 25522.77,
      "givers": 1783,
@@ -317,6 +487,30 @@
      "givers_lead_ci95": [
       221.975,
       367.025
+     ]
+    },
+    "Most gifts in the last 2 years": {
+     "gifts": 23122.19,
+     "givers": 2030,
+     "lead_ci95": [
+      6466.2515,
+      10785.664999999999
+     ],
+     "givers_lead_ci95": [
+      87.0,
+      198.0
+     ]
+    },
+    "RFM cells, by reply rate": {
+     "gifts": 20805.69,
+     "givers": 2122,
+     "lead_ci95": [
+      8434.63875,
+      13236.711249999998
+     ],
+     "givers_lead_ci95": [
+      8.975000000000001,
+      102.04999999999995
      ]
     },
     "Anyone, at random": {
@@ -410,6 +604,10 @@
   "n": 4095,
   "predicted": 0.0836942609016083,
   "actual": 0.08351648351648351
+ },
+ "one_gift": {
+  "n": 10152,
+  "auc": 0.5221005839207712
  },
  "amount_mae": {
   "model": 4.859656513568289,
