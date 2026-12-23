@@ -27,7 +27,7 @@
 | 01:17 | Does choosing work? We tested it on 96,000 real donors the model had never seen. |
 | 01:24 | Say there is time to write to 15 in every 100. |
 | 01:27 | Aiming for money, it would have reached 7% more than a well-chosen simple rule. |
-| 01:33 | Aiming for people, 7% more givers, but less money. |
+| 01:32 | Aiming for people, 7% more givers, but less money. |
 | 01:37 | So the shelter chooses. |
 | 01:40 | It has limits. These were American donors, answering paper letters, |
 | 01:45 | and on a short list, luck matters. |

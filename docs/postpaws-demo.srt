@@ -79,23 +79,23 @@ and saved in a file that a mail or messaging tool can send from.
 If it was a mistake, one button takes it all back.
 
 21
-00:01:17,550 --> 00:01:24,350
+00:01:17,550 --> 00:01:24,150
 Does choosing work? We tested it on 96,000 real donors the model had never seen.
 
 22
-00:01:24,350 --> 00:01:27,870
+00:01:24,150 --> 00:01:27,570
 Say there is time to write to 15 in every 100.
 
 23
-00:01:27,870 --> 00:01:33,070
-Aiming for money, it would have reached 8% more than the best simple rule we tried.
+00:01:27,570 --> 00:01:32,850
+Aiming for money, it would have reached 7% more than a well-chosen simple rule.
 
 24
-00:01:33,070 --> 00:01:37,710
-Aiming for people, 28% more givers, but less money.
+00:01:32,850 --> 00:01:37,150
+Aiming for people, 7% more givers, but less money.
 
 25
-00:01:37,710 --> 00:01:40,000
+00:01:37,150 --> 00:01:40,000
 So the shelter chooses.
 
 26
