@@ -7,6 +7,8 @@ Live demo: https://postpaws.ceja-pontejos.workers.dev
 - `npm start` runs everything on http://localhost:8140 (Node 22.5 or newer, no packages to install)
 - `site/` the app. Static files, no build step. It also works alone on any static host; answers then come back by WhatsApp
 - `server/` the shared desk: card links, answers, and one 60-day limit across rescuers. `npm run deploy` puts it all on Cloudflare after `npx wrangler login`
+- `site/rescue.html`, `site/follow.html`, `server/follow.js` following an animal: one update reaches every follower, with requests under the same 60-day limit. A demo: postcards arrive on a page, not by email, and only test animals can be followed
+- `analysis/timing.py` how often to ask followers, tried on 9,000 simulated worlds because no public data records it. It compares rules, it does not predict income
 - `notebook/postpaws.ipynb` training and testing, made from `analysis/train.py` by `analysis/make_notebook.py`
 - `analysis/build_evidence.py` writes `site/evidence.html` from `results.json`
 - `npm test` checks the engine, including that browser scores equal the notebook's, and the shared desk
