@@ -17,3 +17,5 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 60px}footer{max-width:1240px;
 #toast button{margin-left:14px;color:var(--ink);padding:4px 12px;min-height:36px}#net{padding-bottom:10px}#net a{color:var(--blue)}
 .skip{position:absolute;left:-999px}.skip:focus{position:static}#who,#news{scroll-margin-top:20px}
 .batch{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 0 2px}.batch p{flex:1;min-width:220px}.undo{border-style:dashed}
+.person strong,.person small,aside h3,.claim span,#toast,#read{overflow-wrap:anywhere}select{max-width:100%}
+body{overflow-wrap:anywhere}aside,.more{grid-template-columns:minmax(0,1fr)}aside>*,.controls div,.two>*{min-width:0}aside .btn,aside button{max-width:100%}

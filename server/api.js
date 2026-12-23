@@ -53,15 +53,16 @@ export async function handle(req, env, now = Date.now()) {
     const c = await q('SELECT c.*, d.name desk_name, d.sandbox FROM cards c JOIN desks d ON d.id=c.desk WHERE c.id=?', path[1]).first(); if (!c) return fail(404, 'no such card');
     if (req.method === 'POST') {
       const what = body.what, a = Math.round(+body.amount * 100) / 100, monthly = body.monthly === true;
-      if (!['GAVE', 'STOP', 'LATE', 'UNDO'].includes(what) || what === 'GAVE' && !(a >= 1 && a <= 1e4)) return fail(400, 'bad answer');
+      if (!['GAVE', 'STOP', 'LATE', 'UNDO'].includes(what) || what === 'GAVE' && !(a >= 1 && a <= 1e4) || what === 'UNDO' && !['STOP', 'LATE'].includes(body.of)) return fail(400, 'bad answer');
       if (c.mode === 'preview' && !c.sandbox) return json({ recorded: false }); // staff looking at a card must not answer for the donor
       if (c.answer === 'GAVE' && what !== 'STOP' && what !== 'UNDO') return json({ recorded: true, answer: 'GAVE', amount: c.amount, monthly: !!c.monthly, stopped: !!c.stopped }); // a gift counts once, but a stop is always heard
-      // Only UNDO lifts a stop: an old tab saying "not now" must not.
+      // UNDO names the answer it takes back. An old tab going back on "not now" must not lift a stop made since.
+      const undoStop = what === 'UNDO' && body.of === 'STOP', undoLate = what === 'UNDO' && body.of === 'LATE', keep = "answer='GAVE'" + (undoStop || undoLate ? ` OR ${undoStop ? 1 : 0}` : '');
       const reason = what === 'STOP' ? ['stop', FOREVER] : what === 'LATE' ? ['later', now + REST] : what === 'GAVE' && monthly ? ['monthly', FOREVER] : null;
       await db.batch([
         what === 'STOP' ? q('UPDATE cards SET stopped=?, answered=coalesce(answered,?) WHERE id=?', now, now, c.id)
-          : q(`UPDATE cards SET stopped=${what === 'UNDO' ? 'NULL' : 'stopped'}, answer=CASE WHEN answer='GAVE' THEN answer ELSE ? END, amount=CASE WHEN answer='GAVE' THEN amount ELSE ? END, monthly=CASE WHEN answer='GAVE' THEN monthly ELSE ? END, answered=CASE WHEN answer='GAVE' THEN answered ELSE ? END WHERE id=?`, what === 'UNDO' ? null : what, what === 'GAVE' ? a : null, what === 'GAVE' && monthly ? 1 : 0, now, c.id),
-        q(`DELETE FROM marks WHERE card=? AND kind IN (${what === 'UNDO' ? "'stop','later'" : "'later'"})`, c.id),
+          : q(`UPDATE cards SET stopped=${undoStop ? 'NULL' : 'stopped'}, answer=CASE WHEN ${keep} THEN answer ELSE ? END, amount=CASE WHEN ${keep} THEN amount ELSE ? END, monthly=CASE WHEN ${keep} THEN monthly ELSE ? END, answered=CASE WHEN ${keep} THEN answered ELSE ? END WHERE id=?`, what === 'UNDO' ? null : what, what === 'GAVE' ? a : null, what === 'GAVE' && monthly ? 1 : 0, now, c.id),
+        ...(what === 'STOP' ? [] : [q('DELETE FROM marks WHERE card=? AND kind=?', c.id, undoStop ? 'stop' : 'later')]),
         ...(reason ? c.donor.split(',').map(k => mark(c.space, k, reason[0], c.desk, c.id, reason[1])) : [])
       ]);
       const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: !!d.monthly, stopped: !!d.stopped });
@@ -75,7 +76,7 @@ export async function handle(req, env, now = Date.now()) {
   const keysOf = list => Promise.all(list.map(h => mac(desk.space, h)));
 
   if (route === 'POST cards') {
-    const b = body.card || {}, mode = body.mode, donors = hashes(body.donors); if (!donors.length || !/^[0-9a-f]{20}$/.test(body.who) || !['ask', 'thanks', 'preview'].includes(mode) || !text(b.g, 90) || !text(b.b, 420)) return fail(400, 'bad card');
+    const b = body.card || {}, mode = body.mode, donors = hashes(body.donors); if (!donors.length || typeof body.who !== 'string' || !/^[0-9a-f]{20}$/.test(body.who) || !['ask', 'thanks', 'preview'].includes(mode) || !text(b.g, 90) || !text(b.b, 420)) return fail(400, 'bad card');
     if (desk.sandbox && (await q('SELECT count(*) n FROM cards WHERE desk=?', desk.id).first()).n >= LIMIT.cards) return fail(429, 'this test desk is full');
     const keys = await keysOf(donors), look = [...keys, ...await keysOf(hashes(body.also))], id = isId(body.id) ? body.id : token(), holes = look.map(() => '?').join(',');
     const twin = await q('SELECT desk,made FROM cards WHERE id=?', id).first(); if (twin) return twin.desk === desk.id ? json({ id, made: twin.made }) : fail(400, 'bad id'); // the desk is asking again because our first reply got lost
@@ -90,7 +91,7 @@ export async function handle(req, env, now = Date.now()) {
 
   // Not sent after all: give the donor's 60 days back, unless they already answered.
   if (route === 'POST cards/cancel') {
-    const c = await q("SELECT * FROM cards WHERE id=? AND desk=? AND answer IS NULL AND stopped IS NULL", path[1], desk.id).first(); if (!c) return fail(404, 'nothing to undo');
+    const c = await q('SELECT * FROM cards WHERE id=?', path[1]).first(); if (!c) return json({ ok: true, gone: true }); if (c.desk !== desk.id || c.answer || c.stopped) return fail(404, 'nothing to undo');
     await db.batch([q('DELETE FROM marks WHERE card=?', c.id), q('DELETE FROM cards WHERE id=?', c.id)]); return json({ ok: true });
   }
 

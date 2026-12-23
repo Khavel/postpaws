@@ -6,13 +6,13 @@
 
 ## The problem
 
-PetFinder.my said in the competition forum that it keeps records of past donors and writes to them again, and that shelters' own practice varies. Volunteers' time is short. And a donor who helped five animals could hear from five rescuers, none of whom knows about the others.
+PetFinder.my said in the competition forum that it keeps records of past donors and writes to them again, and that shelters' own practice varies. So it could be the first user, with its own records. Volunteers' time is short. And a donor who helped five animals could hear from five rescuers, none of whom knows about the others.
 
 Postpaws treats a donor's attention as the thing to spend carefully.
 
 ## What it does
 
-1. **Open a gift list.** A spreadsheet export or pasted rows with names, dates and amounts. Lines from a bank statement work too, though those carry no phone numbers, so the shelter picks the contact in WhatsApp. The list stays on the device.
+1. **Open a gift list.** A spreadsheet export or pasted rows with names, dates and amounts. Bank statement lines work too, but carry no phone numbers, so the shelter picks the contact in WhatsApp. The list stays on the device.
 2. **See who to write to this week.** Recent givers get thanks and no ask. Anyone who asked to stop, said "not now" or gives monthly is never asked. The rest are ranked, up to the number of messages the shelter has time for. The shelter picks the aim: most money, or most people giving.
 3. **Send a postcard.** The animal thanks the donor for the month they helped, shares one true piece of news, and names one need with its cost. It goes by WhatsApp in English, Malay or Chinese, one at a time. Or one button prepares the whole week: every card made, checked against the shared limit, and saved to a file that a mail or messaging tool can send from.
 4. **The donor answers on the card:** give once, give monthly, not now, or stop. With the shared desk on, the answer reaches the shelter's page in seconds. Without it, the donor sends back a short WhatsApp code that the shelter pastes in. A gift counts as claimed until the shelter confirms the money arrived.
@@ -22,9 +22,9 @@ For PetFinder.my, the [listing page](DEMO_URL/listing.html) shows how one update
 
 ## The model, tested on real gifts
 
-None of the roughly 140 public entry descriptions we read tests on real donor-level gift records, so we looked for some. The KDD Cup 1998 data records 191,779 lapsed donors to a national charity, all sent a letter in 1997, with who gave and how much. In the test half, 96% had last given more than a year before.
+We read about 140 public entry descriptions and found none tested on individual donors' gift records, so we looked for some. The KDD Cup 1998 data records 191,779 lapsed donors to a national charity, all sent a letter in 1997, with who gave and how much. In the test half, 96% had last given more than a year before.
 
-We use 12 facts any gift list holds, such as months since the last gift, number of gifts and size of the last one. A logistic regression estimates whether someone will give, and a linear regression how much. Their product ranks the list for money; the first alone ranks it for people.
+We use 12 facts any gift list holds, such as months since the last gift, number of gifts and size of the last one. A logistic regression estimates whether someone will give, and a linear regression how much. Their product ranks for money; the first alone ranks for people.
 
 On the contest's own holdout of 96,367 donors, writing to the top 15% would have reached:
 
@@ -39,7 +39,7 @@ On the contest's own holdout of 96,367 donors, writing to the top 15% would have
 | Most gifts first | $10,546 | 981 |
 | Random | $11,413 | 730 |
 
-**Money and people pull apart.** Aiming for money beats every simple rule on money (its lead over the closest is $228 to $2,456, 95% interval), but from no more people than a random pick. They give more each. Aiming for people finds 28% more givers than the best simple rule (213 to 341 more people), but their small gifts add up to less than a random pick brings. So the shelter chooses.
+**Money and people pull apart.** Aiming for money beats every simple rule on money (its lead over the closest is $228 to $2,456, a 95% interval that excludes retraining), but from no more people than a random pick. They give more each. Aiming for people finds 28% more givers than the best simple rule (213 to 341 more people), but their small gifts add up to less than a random pick brings. So the shelter chooses.
 
 We also trained boosted trees on the same facts. They came out $237 ahead, well within chance, so we shipped the simple model: 24 weights that run in the browser. The site's scores match the notebook's.
 
@@ -48,7 +48,7 @@ We also trained boosted trees on the same facts. They came out $237 ahead, well 
 - **It is a modest edge.** The AUC is 0.61. On money, the lead over a sensible simple rule is 8 to 13%.
 - **If you can write to everyone, do.** The model helps only when time is short.
 - **Small lists are noisy.** With 260 donors and 40 cards, it averaged 12% more than "biggest gift first" but won outright only 49% of the time and tied 25%. It is worth more to a platform.
-- **It predicts who gives when asked, not because they were asked.** Everyone in the data got a letter. So for lists of 100 or more, Postpaws leaves one in ten of each week's batch alone and compares the two groups after 60 days. It needs patience: telling a 5% reply rate from 2.5% takes about 3,700 people, so most shelters could learn this only by pooling results, which we have not built. Our first version of that comparison was biased. We found it by simulating a year in which asking had no effect; the corrected version shows none, and that test is now in our suite.
+- **It predicts who gives when asked, not because they were asked.** Everyone in the data got a letter. So for lists of 100 or more, Postpaws leaves one in ten of each week's batch alone and compares the two groups after 60 days. Telling a 5% reply rate from 2.5% takes about 3,700 people (80% power), so most shelters could learn this only by pooling results, which we have not built. Our first version of that comparison was biased. We found it by simulating a year in which asking had no effect; the corrected version shows none, and that test is now in our suite.
 - **The model guesses gift size worse than a person's last gift does.** So the suggested amount is simply near the last gift.
 - **The donors were American, lapsed, and the letters were paper.** Reply rates in Malaysia will differ. The app corrects its estimates from the shelter's own finished rounds.
 

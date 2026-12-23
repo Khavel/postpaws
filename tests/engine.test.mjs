@@ -62,3 +62,20 @@ test('when asking changes nothing, a year of weekly rounds says so', () => {
   }
   const a = s.gave / s.n, b = h.gave / h.n, z = (a - b) / Math.sqrt(a * (1 - a) / s.n + b * (1 - b) / h.n); console.log(`no-effect check: sent ${a.toFixed(4)} of ${s.n}, held ${b.toFixed(4)} of ${h.n}, z ${z.toFixed(2)}`); assert.ok(Math.abs(z) < 3 && h.n > 500);
 });
+const stopped = (t, o) => { const r = load(t); return E.sortDonors(r.people, M, { now, holdout: false, mute: r.mute, ...o }).donors.filter(d => /asked you to stop/i.test(d.why)).map(d => d.name); };
+test('a yes in any opt-out column counts, and so does a status or a note', () => {
+  assert.deepEqual(stopped('Name,Date,Amount,Do not mail,Do not contact\nAnn,1/2/2025,50,No,Yes\nBen,1/2/2025,50,No,No'), ['Ann']);
+  assert.deepEqual(stopped('Name,Date,Amount,Status,Notes\nAnn,1/2/2025,50,Unsubscribed,\nBen,1/2/2025,50,Active,nice chat\nCat,1/2/2025,50,Active,asked to stop in May'), ['Ann', 'Cat']);
+});
+test('a stop follows a shared email, and a namesake is pointed out', () => {
+  assert.deepEqual(stopped('Name,Date,Amount,Phone,Email,Stop\nAnn,1/2/2020,50,0121111111,ann@x.my,yes\nAnn,1/2/2025,50,0122222222,ann@x.my,').length, 2);
+  assert.deepEqual(load('Name,Date,Amount,Phone,Email,Stop\nBob,,,,bob@x.my,yes\nBob,1/2/2025,50,0122222222,,').sameName, ['Bob']);
+});
+test('a stray quote does not swallow the list', () => {
+  const row = i => `Donor ${i},1/2/2025,50`; assert.equal(load(['Name,Date,Amount', '"Ann,1/2/2025,50', ...Array.from({ length: 50 }, (_, i) => row(i))].join('\n')).people.length, 51);
+  assert.equal(load('Name,Date,Amount,Note\n"Ann,1/2/2025,50,\nBen,1/2/2025,50,"a, b"\nCat,1/2/2025,50,').people.length, 3);
+  assert.deepEqual(E.splitRows('a,b\n"x\ny","he said ""hi"""\n1,2'), [['a', 'b'], ['x\ny', 'he said "hi"'], ['1', '2']]);
+});
+test('a bank export with headings gives clean names and leaves charges out', () => {
+  const r = load('Tarikh,Keterangan,Jumlah\n01/02/2025,DUITNOW TRF AHMAD BIN ALI,50.00\n02/02/2025,BANK CHARGES FEE,1.00\n03/02/2025,INSTANT TRANSFER FROM TAN MEI LING REF 8812,30.00'); assert.deepEqual(r.people.map(p => p.name), ['Ahmad Bin Ali', 'Tan Mei Ling']); assert.equal(r.skipped[0].why, 'not a gift');
+});

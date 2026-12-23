@@ -4,11 +4,12 @@ export function splitRows(text) {
   text = text.replace(/^\uFEFF/, '');
   const first = text.split(/\r?\n/).find(l => l.trim()) || '';
   const sep = ['\t', ';', ','].map(s => [s, first.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
-  const rows = []; let row = [], cell = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-    else if (c === '"' && !cell.trim()) { q = true; cell = ''; }
+  const rows = []; let row = [], cell = '', q = false, from = null; const plain = new Set(); // a quote that is never closed properly is just a character: go back and read on from it
+  const back = () => { rows.length = from.rows; row = from.row; cell = ''; q = false; plain.add(from.i); return from.i - 1; };
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i]; if (c === undefined) { if (q) { i = back(); continue; } break; }
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else if (cell.includes('\n') && !/^ *(\r|\n|$)/.test(text.slice(i + 1, i + 9)) && !text.slice(i + 1).trimStart().startsWith(sep.trim() || sep) && text[i + 1] !== sep) i = back(); else q = false; } else cell += c; }
+    else if (c === '"' && !cell.trim() && !plain.has(i)) { q = true; cell = ''; from = { i, rows: rows.length, row: [...row] }; }
     else if (c === sep) { row.push(cell.trim()); cell = ''; }
     else if (c === '\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }
     else if (c !== '\r') cell += c;
@@ -22,12 +23,15 @@ const NAMES = {
   date: /(\bdate|tarikh|\bwhen\b|日期)/i, amount: /(amount|amaun|jumlah|\bgift\b|\brm\b|\bmyr\b|\bsum\b|donation(?!.*(type|date|to|for|id|no))|derma\b|金额|捐款额)/i,
   donor: /(donor.?name|^donor$|penderma|supporter|^donor(?!.?(id|no|code|type))|捐款人|捐款者|^(full ?)?name|^nama|^from|姓名|名字)/i, animal: /(\banimals?\b|\bpets?\b|haiwan|\bcats?\b|\bdogs?\b|\bcase\b|动物|宠物)/i
 };
+const DETAIL = /(keterangan|butiran|description|particulars|details|交易说明|摘要)/i;
 export function guessColumns(head) {
   const out = {}, used = new Set();
   for (const k of Object.keys(NAMES)) {
     const i = head.findIndex((h, j) => !used.has(j) && NAMES[k].test(h.trim()));
     if (i >= 0) { out[k] = i; used.add(i); } else out[k] = -1;
+    if (k === 'stop') { out.stops = head.map((h, j) => NAMES.stop.test(h.trim()) ? j : -1).filter(j => j >= 0); out.stops.forEach(j => used.add(j)); } // a list can hold one column for mail and another for calls
   }
+  if (out.donor < 0) out.donor = head.findIndex((h, j) => !used.has(j) && DETAIL.test(h.trim())); // a bank export: the name is inside the description
   return out;
 }
 const MON = { jan: 0, feb: 1, mar: 2, mac: 2, apr: 3, may: 4, mei: 4, jun: 5, jul: 6, julai: 6, aug: 7, ogo: 7, sep: 8, oct: 9, okt: 9, nov: 10, dec: 11, dis: 11 };
@@ -49,21 +53,24 @@ export function readAmount(s) { // one plain number, or nothing: "50 (2 cats)" a
   const v = /^\d+(\.\d*)?$|^\.\d+$/.test(s) ? parseFloat(s) : NaN; return v <= 1e6 ? v : NaN;
 }
 export const normPhone = s => { let d = (s || '').replace(/\(0\)/, '').replace(/(\.0+|\s*(ext|x)\.?\s*\d+)$/i, '').replace(/\D/g, '').replace(/^00/, ''); if (/^0\d{8,10}$/.test(d)) d = '6' + d; else if (/^1\d{8,9}$/.test(d)) d = '60' + d; return /^[1-9]\d{9,14}$/.test(d) ? d : ''; };
+// Opt-outs written in a status or notes column.
+const OUT = /\b(unsubscribed?|opted[ -]?out|(asked|wants?|told)( us)? to (stop|opt out)|do not (contact|mail|email|call|message|write)|don['’]?t (contact|mail|email|call|message|write)|no (more )?(contact|messages)|jangan (hubungi|mesej))\b|^stop$|不要联系|勿联系|拒绝联系/i;
 const NO = /^(|-|n|no|0|false|tidak|tak|否|没有)$/i;
 export function readGifts(rows, col, now = Date.now()) {
-  const body = rows.slice(1), skipped = [], at = (r, k) => (col[k] >= 0 ? r[col[k]] || '' : '').trim();
+  const body = rows.slice(1), skipped = [], at = (r, k) => (col[k] >= 0 ? r[col[k]] || '' : '').trim(), stops = [...new Set([col.stop, ...(col.stops || [])])].filter(i => i >= 0), bank = DETAIL.test(rows[0][col.donor] || ''), free = rows[0].map((_, i) => i).filter(i => i !== col.donor && !stops.includes(i) && !Object.entries(col).some(([k, v]) => k !== 'stops' && v === i));
+  const offOf = r => stops.map(i => (r[i] || '').trim()).filter(v => !NO.test(v)).join(' ') || (free.some(i => OUT.test(r[i] || '')) ? 'yes' : '');
   const nums = body.map(r => at(r, 'date').match(/^(\d{1,2})[-/.](\d{1,2})[-/.]/)).filter(Boolean), monthFirst = nums.some(m => +m[2] > 12) && !nums.some(m => +m[1] > 12);
   const people = new Map(), byName = new Map(), seen = new Set(), names = new Map(); const stopLater = new Set(); let repeats = 0, badPhone = 0, key = '';
-  const lines = body.map((r, i) => ({ r, n: i + 2, name: at(r, 'donor').replace(/^'(?=[=+@-])/, '').replace(/\s+/g, ' '), phone: normPhone(at(r, 'phone')), email: at(r, 'email').toLowerCase() }));
+  const lines = body.map((r, i) => ({ r, n: i + 2, name: bank ? titled(bankName(at(r, 'donor'))) : at(r, 'donor').replace(/^'(?=[=+@-])/, '').replace(/\s+/g, ' '), phone: normPhone(at(r, 'phone')), email: at(r, 'email').replace(/^'(?=[=+@-])/, '').toLowerCase() }));
   const into = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
   const owner = new Map(); for (const l of lines) if (l.phone && l.email) owner.set(l.email, l.phone);
   for (const l of lines) if (l.phone || l.email) into(byName, l.name.toLowerCase(), l.phone || l.email); // a row without a phone belongs to the one person of that name who has one
   for (const { r, n, name, phone, email } of lines) {
     const known = byName.get(name.toLowerCase()), id = phone || owner.get(email) || email || (known?.size === 1 ? [...known][0] : name.toLowerCase());
     const t = readDate(at(r, 'date'), monthFirst), a = readAmount(at(r, 'amount')), animal = at(r, 'animal');
-    const why = !name ? 'no name' : isNaN(t) ? `can't read the date "${at(r, 'date')}"` : t > now + DAY ? 'date is in the future' : !(a > 0) ? `can't use the amount "${at(r, 'amount')}"` : '';
-    const p = people.get(id) || { id, name, phone, email, gifts: [], stop: false, asks: [], holds: [], thanked: 0, pause: 0, monthly: 0, stopTyped: false, stopCards: new Set(), pauseCard: '' }; if (at(r, 'restcard')) p.pauseCard = at(r, 'restcard'); if (at(r, 'listkey')) key = at(r, 'listkey');
-    if (col.stop >= 0 && !NO.test(at(r, 'stop'))) { p.stop = true; const from = at(r, 'stop').match(/^card:([\w-]{20})$/); if (from) p.stopCards.add(from[1]); else if (/^desk$/i.test(at(r, 'stop'))) p.deskStop = true; else p.stopTyped = true; if (!phone && !email) for (const k of known || []) if (people.get(k)) people.get(k).stop = people.get(k).stopTyped = true; else stopLater.add(k); } if (col.consent >= 0 && at(r, 'consent') && NO.test(at(r, 'consent'))) p.stop = p.stopTyped = true; if (stopLater.has(id)) p.stop = p.stopTyped = true; // an opt-out counts even on a row that is otherwise unreadable
+    const why = bank && NOTGIFT.test(at(r, 'donor')) ? 'not a gift' : !name ? 'no name' : isNaN(t) ? `can't read the date "${at(r, 'date')}"` : t > now + DAY ? 'date is in the future' : !(a > 0) ? `can't use the amount "${at(r, 'amount')}"` : '';
+    const p = people.get(id) || { id, name, phone, email, emails: new Set(), gifts: [], stop: false, asks: [], holds: [], thanked: 0, pause: 0, monthly: 0, stopTyped: false, stopCards: new Set(), pauseCard: '' }; if (at(r, 'restcard')) p.pauseCard = at(r, 'restcard'); if (at(r, 'listkey')) key = at(r, 'listkey');
+    if (email) p.emails.add(email); const off = offOf(r); if (off) { p.stop = true; for (const v of /^(yes|card:[\w-]{20}|desk:\w+|heard)( (yes|card:[\w-]{20}|desk:\w+|heard))*$/.test(off) ? off.split(' ') : ['yes']) { if (v.startsWith('card:')) p.stopCards.add(v.slice(5)); else if (v.startsWith('desk:')) { p.deskStop = true; p.deskTag = v.slice(5); } else if (v === 'heard') p.heardStop = true; else p.stopTyped = true; } if (!phone && !email) for (const k of known || []) if (people.get(k)) people.get(k).stop = people.get(k).stopTyped = true; else stopLater.add(k); } if (col.consent >= 0 && at(r, 'consent') && NO.test(at(r, 'consent'))) p.stop = p.stopTyped = true; if (stopLater.has(id)) p.stop = p.stopTyped = true; // an opt-out counts even on a row that is otherwise unreadable
     if (name || phone || email) people.set(id, p);
     if (why) { skipped.push({ line: n, why }); continue; }
     if (at(r, 'phone') && !phone) badPhone++;
@@ -75,21 +82,21 @@ export function readGifts(rows, col, now = Date.now()) {
   }
   const list = [...people.values()].filter(p => p.gifts.length), up = (a, b) => a - b;
   for (const p of list) { p.gifts.sort((x, y) => x.t - y.t); p.asks.sort(up); p.holds.sort(up); }
-  const mute = [...people.values()].filter(p => !p.gifts.length && p.stop);
-  return { people: list, mute, key, skipped, repeats, badPhone, shared: [...names.values()].filter(v => v.size > 1).length, gifts: list.reduce((s, p) => s + p.gifts.length, 0), monthFirst };
+  const mute = [...people.values()].filter(p => !p.gifts.length && p.stop), low = p => p.name.toLowerCase(), offNames = new Set([...people.values()].filter(p => p.stop && p.name).map(low)), sameName = [...new Set(list.filter(p => !p.stop && offNames.has(low(p))).map(p => p.name))];
+  return { people: list, mute, sameName, key, skipped, repeats, badPhone, shared: [...names.values()].filter(v => v.size > 1).length, gifts: list.reduce((s, p) => s + p.gifts.length, 0), monthFirst };
 }
 // Bank or e-wallet statement lines pasted as text: "12/03/2025 DUITNOW QR TAN MEI LING 50.00 CR"
 const BANK = /\b(duitnow|qr|transfer|trf|fund|instant|ibg|ibft|giro|cr|credit|debit|fpx|payment|pymt|tng|ewallet|received|from|to|ref|donation|derma|sumbangan|online|bank|maybank|cimb|rhb|public|inward|inst|rpp|mbb|pbb|mbbemykl|cibbmykl|[a-z]{4}mykl[a-z0-9]*|a\/c|acc)\b/gi, NOTGIFT = /\b(DR|opening|closing|balance|baki|reversal|bill|tnb|fee|charge|charges|withdrawal|atm|interest|faedah|total|jumlah|dividend|salary|gaji)\b/i, MONEY = /(?<![\d/.-])(?:RM ?)?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?!\d)|\bRM ?\d+(?![\d.,])/gi;
+const bankName = l => l.replace(MONEY, ' ').replace(BANK, ' ').replace(/\S*\d\S*/g, ' ').replace(/[^\p{L}'’@/. -]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ ./-]+|[ ./-]+$/g, ''), titled = s => s.toLowerCase().replace(/(^|[ '’/-])\p{L}/gu, c => c.toUpperCase());
 export function readStatement(text, now = Date.now()) {
   const rows = [['Name', 'Date', 'Amount']], left = [], year = new Date(now).getFullYear(), D = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2} ?[a-z]{3,9} ?\d{2,4}|^\d{1,2}[/.-]\d{1,2}(?=\s)/i, lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean); let debitAt = -1;
-  const nameIn = l => l.replace(MONEY, ' ').replace(BANK, ' ').replace(/\S*\d\S*/g, ' ').replace(/[^\p{L}'’@/. -]/gu, ' ').replace(/\s+/g, ' ').replace(/^[ ./-]+|[ ./-]+$/g, '');
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i], d = l.match(D); if (!d) { if (/debit/i.test(l) && /credit/i.test(l)) debitAt = l.split(/\t|,/).findIndex(x => /debit/i.test(x)); left.push(l); continue; }
     const cells = l.split(/\t|,(?!\d{3}\b)/), rest = l.replace(new RegExp(D.source, 'gi'), ' '), a = rest.match(MONEY), taken = debitAt >= 0 && /\d/.test(cells[debitAt] || '');
-    let name = nameIn(rest); if (name.length < 3 && lines[i + 1] && !D.test(lines[i + 1]) && !lines[i + 1].match(MONEY)) name = nameIn(lines[++i]);
+    let name = bankName(rest); if (name.length < 3 && lines[i + 1] && !D.test(lines[i + 1]) && !lines[i + 1].match(MONEY)) name = bankName(lines[++i]);
     if (!a || taken || NOTGIFT.test(rest) || /\(\s?(RM ?)?[\d,]+\.\d{2}\s?\)|(^|\s)-\s?(RM ?)?\d+[.,]|\d-(\s|$)/i.test(rest) || name.length < 3) { left.push(l); continue; }
     let when = d[0].replace(/^(\d{1,2}) ?([a-z]{3,9}) ?(\d{2,4})$/i, '$1 $2 $3'); if (/^\d{1,2}[/.-]\d{1,2}$/.test(when)) { when += '/' + year; if (readDate(when) > now + DAY) when = when.replace(/\d{4}$/, year - 1); }
-    rows.push([name.toLowerCase().replace(/(^|[ '’/-])\p{L}/gu, c => c.toUpperCase()), when, a[0]]);
+    rows.push([titled(name), when, a[0]]);
   }
   return { rows, left };
 }
@@ -114,9 +121,11 @@ export const weekOf = t => Math.floor((t / DAY + 3) / 7);
 // goal 'money' ranks by the gift each ask is expected to bring; 'people' by the chance of any gift at all.
 export function sortDonors(people, M, o = {}) {
   const now = o.now ?? Date.now(), unit = median(people.map(p => p.gifts.at(-1).a)) || 1, cost = o.cost ?? .5, scale = o.scale ?? 1, cap = o.capacity ?? Infinity, wk = weekOf(now), sentNow = people.filter(p => weekOf(last(p.asks)) === wk).length;
+  const off = new Set([...people, ...(o.mute || [])].filter(p => p.stop).flatMap(p => [p.email, ...(p.emails || [])]).filter(Boolean)); // one person can be on the list under two phone numbers
   const out = people.map(p => {
     const { f, p: pr, q } = score(p, M, unit, now), prob = Math.min(pr * scale, 1), value = prob * q * unit, d = { ...p, f, prob, value, rank: o.goal === 'people' ? prob : value, old: f.rec > M.range.rec[1], ask: ladder(p.gifts.at(-1).a) };
     if (p.stop) return { ...d, pile: 'rest', why: 'Asked you to stop. Never message them.' };
+    if ([p.email, ...(p.emails || [])].some(e => off.has(e))) return { ...d, pile: 'rest', why: 'Someone with the same email asked you to stop.' };
     if (p.away > now) return { ...d, pile: 'rest', why: p.away > now + 400 * DAY ? 'They give every month through another rescuer, so they are not asked here.' : `Another rescuer wrote to them lately. Free again on ${day(p.away)}.` };
     if (p.monthly) return { ...d, pile: 'rest', why: `Gives RM ${p.monthly} every month. Send news, never an ask.` };
     if (p.pause > now) return { ...d, pile: 'rest', why: `They said not now. Wait until ${day(p.pause)}.` };

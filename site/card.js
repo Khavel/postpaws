@@ -6,19 +6,19 @@ try { const x = id ? await call('GET', 'cards/' + id) : dec(raw); if (id && x.st
 if (!c) m.replaceChildren(el('h1', { textContent: why ? 'The postcard did not load.' : id ? 'This postcard is no longer here.' : 'This postcard link is incomplete.' }), el('p', { textContent: why ? 'Check your connection and reload the page.' : id ? 'Test cards are deleted after a week. Ask the shelter to send a new one.' : 'Ask the shelter to send it again, and copy the whole link.' }));
 else {
   const t = W[c.w], who = str(c.a, 60) || t.us, canvas = el('canvas'), box = el('section'), tel = !id && /^\d{10,15}$/.test(c.t) ? c.t : '', KEY = `pp:${c.i}:${c.m || c.d}`;
-  const state = () => c.stopped ? 's' : given() || (c.answer === 'LATE' ? 'l' : ''), given = () => c.answer === 'GAVE' ? 'g' + c.amount + (c.monthly ? 'm' : '') : ''; let was = ''; if (id) was = state(); else try { was = localStorage.getItem(KEY) || ''; } catch { }
+  const state = () => c.stopped ? 's' : given() || (c.answer === 'LATE' ? 'l' : ''), given = () => c.answer === 'GAVE' ? 'g' + c.amount + (c.monthly ? 'm' : '') : ''; let was = '', twice = false; if (id) was = state(); else try { was = localStorage.getItem(KEY) || ''; } catch { }
   const small = !id ? t.sim : c.sandbox ? t.test : c.preview ? `${t.demo} ${t.preview}` : t.demo;
   // Saves the answer, and says so only if it was saved.
   const put = async v => {
     if (!id) { try { localStorage.setItem(KEY, v); } catch { } return true; }
-    const r = await call('POST', `cards/${id}/answer`, v ? { what: { g: 'GAVE', s: 'STOP', l: 'LATE' }[v[0]], ...(v[0] === 'g' ? { amount: parseFloat(v.slice(1)), monthly: v.endsWith('m') } : {}) } : { what: 'UNDO' }); if (r.status !== 200) return false; if (r.recorded) { Object.assign(c, { answer: r.answer, amount: r.amount, monthly: r.monthly, stopped: r.stopped }); was = state(); } else was = v; parent !== window && parent.postMessage('pp-answer', location.origin); return true;
+    const r = await call('POST', `cards/${id}/answer`, v ? { what: { g: 'GAVE', s: 'STOP', l: 'LATE' }[v[0]], ...(v[0] === 'g' ? { amount: parseFloat(v.slice(1)), monthly: v.endsWith('m') } : {}) } : { what: 'UNDO', of: was === 's' ? 'STOP' : 'LATE' }); if (r.status !== 200) return false; if (r.recorded) { twice = v[0] === 'g' && (c.answer === 'GAVE' || r.amount !== parseFloat(v.slice(1)) || r.monthly !== v.endsWith('m')); Object.assign(c, { answer: r.answer, amount: r.amount, monthly: r.monthly, stopped: r.stopped }); was = state(); } else was = v; parent !== window && parent.postMessage('pp-answer', location.origin); return true;
   };
   document.documentElement.lang = c.w; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${str(c.g, 90)}. ${str(c.b, 420)}. ${str(c.s, 70)}`); m.replaceChildren(...(id && c.from ? [el('p', { className: 'note', textContent: c.from })] : []), canvas, box);
   drawCard(canvas, { animal: str(c.a, 60) || 'Shelter', kind: str(c.k, 10), greeting: str(c.g, 90), body: str(c.b, 420), sender: str(c.s, 70), date: str(c.d, 8), tall: innerWidth < 620 }).then(() => canvas.classList.add('pop'));
   const ladder = Array.isArray(c.l) ? c.l.filter(v => Number.isInteger(v) && v >= 1 && v <= 1e4).slice(0, 3) : [], goal = str(c.n, 60) && c.r > 0 && c.r <= 1e6 ? +c.r : 0, had = Math.min(Math.max(+c.f || 0, 0), goal);
   const end = (h, code, tellWhy, noTel, undo) => {
     const x = el('h1', { textContent: h, tabIndex: -1 }); box.replaceChildren(x);
-    if (id) box.append(el('p', { textContent: c.preview && !c.sandbox ? t.preview : t.heard + (code.startsWith('GAVE') ? ' ' + t.news : ''), style: 'margin-top:10px' }));
+    if (id) box.append(el('p', { textContent: c.preview && !c.sandbox ? t.preview : t.heard + (code.startsWith('GAVE') ? ' ' + (twice ? t.twice : t.news) : code === 'STOP' && c.answer === 'GAVE' ? ' ' + t.ok(who, c.amount) : ''), style: 'margin-top:10px' }));
     else if (tel) box.append(el('p', { textContent: tellWhy, style: 'margin:10px 0 14px' }), el('a', { className: 'btn main', target: '_blank', rel: 'noopener', href: `https://wa.me/${tel}?text=${encodeURIComponent(`${c.i} ${code}`)}`, textContent: t.tell }));
     else if (noTel) box.append(el('p', { style: 'margin-top:10px' }, noTel, noTel === t.news ? '' : el('b', { textContent: `${c.i} ${code}` })));
     if (small) box.append(el('p', { textContent: small, className: 'note', style: 'margin-top:12px' }));
