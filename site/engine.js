@@ -140,7 +140,7 @@ export function sortDonors(people, M, o = {}) {
     const { f, p: pr, q } = score(p, M, unit, now), prob = Math.min(pr * scale, 1), value = prob * q * unit, d = { ...p, f, prob, value, rank: o.goal === 'people' ? prob : value, old: f.rec > M.range.rec[1], ask: ladder(p.gifts.at(-1).a) };
     if (p.stop) return { ...d, pile: 'rest', why: p.note ? `Your list says “${p.note}”, so they are never messaged.` : 'Asked you to stop. Never message them.' };
     if (reachOf(p).some(e => off.has(e))) return { ...d, pile: 'rest', why: 'Someone with the same phone or email asked you to stop.' };
-    if (p.away > now) return { ...d, pile: 'rest', why: p.away > now + 400 * DAY ? 'They give every month through another rescuer, so they are not asked here.' : `Another rescuer wrote to them lately. Free again on ${day(p.away)}.` };
+    if (p.away > now) return { ...d, pile: 'rest', why: p.away > now + 400 * DAY ? 'They give every month through another rescuer, or follow an animal and are never asked. Send news, never an ask.' : `Another rescuer wrote to them lately. Free again on ${day(p.away)}.` };
     if (p.monthly) return { ...d, pile: 'rest', why: `Gives RM ${p.monthly} every month. Send news, never an ask.` };
     if (p.pause > now) return { ...d, pile: 'rest', why: `They said not now. Wait until ${day(p.pause)}.` };
     if (last(p.holds) && now - last(p.holds) < WINDOW && last(p.holds) >= last(p.asks)) return { ...d, pile: 'held', why: 'Left alone on purpose, to compare with the people you write to.' };

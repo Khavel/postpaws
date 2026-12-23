@@ -1,6 +1,6 @@
 // The shared desk: short card links, answers that come back by themselves, and one 60-day limit across every rescuer in a space.
 // Runs on Cloudflare Workers with D1 (worker.js) or on Node with SQLite (node.js). `env` needs DB, PEPPER and, to issue real desks, ADMIN_KEY.
-import { follow, matching, CLEAN } from './follow.js';
+import { follow, matching, matchGift, CLEAN } from './follow.js';
 export const DAY = 864e5, WINDOW = 60 * DAY, REST = 182 * DAY, SANDBOX_DAYS = 7;
 const FOREVER = 9e15, LIMIT = { cards: 500, desksPerDay: 3000, desksPerAddress: 60, body: 6000, people: 2500 };
 
@@ -21,6 +21,12 @@ const isHash = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
 const hashes = v => Array.isArray(v) ? [...new Set(v.filter(isHash))].slice(0, 8) : [];
 const cleanCard = b => JSON.stringify({ g: text(b.g, 90), b: text(b.b, 420), s: text(b.s, 70), a: text(b.a, 60), k: text(b.k, 10), w: text(b.w, 2), d: text(b.d, 8), l: Array.isArray(b.l) ? b.l.filter(v => Number.isInteger(v) && v > 0 && v <= 1e4).slice(0, 3) : 0, ...(text(b.n, 60) && b.r > 0 ? { n: text(b.n, 60), r: +b.r, f: +b.f || 0 } : {}) });
 
+// Test data goes a week after its space was opened: when someone opens a test desk, and once a day (worker.js).
+export async function clean(env, now = Date.now()) {
+  const old = now - SANDBOX_DAYS * DAY, stale = 'SELECT space FROM desks WHERE sandbox=1 GROUP BY space HAVING min(made)<?', del = t => env.DB.prepare(`DELETE FROM ${t}`).bind(old);
+  await env.DB.batch([...CLEAN.map(t => del(`${t} (${stale}))`)), ...['cards', 'marks', 'desks'].map(t => del(`${t} WHERE space IN (${stale})`))]);
+}
+
 export async function handle(req, env, now = Date.now()) {
   const url = new URL(req.url), path = url.pathname.replace(/^\/api\//, '').split('/'), db = env.DB, q = (sql, ...v) => db.prepare(sql).bind(...v);
   let body = {};
@@ -39,8 +45,7 @@ export async function handle(req, env, now = Date.now()) {
     const real = !!env.ADMIN_KEY && req.headers.get('x-admin-key') === env.ADMIN_KEY, key = token(), id = token(), from = req.headers.get('cf-connecting-ip'), ip = from ? await mac('ip', from) : null;
     if (real && (!text(body.name, 60) || !text(body.space, 40))) return fail(400, 'a real desk needs a name and a space');
     if (!real) {
-      const old = now - SANDBOX_DAYS * DAY, stale = 'SELECT space FROM desks WHERE sandbox=1 GROUP BY space HAVING max(made)<?';
-      await db.batch([...CLEAN.map(t => q(`DELETE FROM ${t} (${stale}))`, old)), q(`DELETE FROM cards WHERE space IN (${stale})`, old), q(`DELETE FROM marks WHERE space IN (${stale})`, old), q(`DELETE FROM desks WHERE space IN (${stale})`, old)]);
+      await clean(env, now);
       const n = await q('SELECT count(*) n, coalesce(sum(ip=?),0) mine FROM desks WHERE sandbox=1 AND made>?', ip, now - DAY).first(); if (n.n >= LIMIT.desksPerDay || n.mine >= LIMIT.desksPerAddress) return fail(429, 'too many test desks today');
       if (body.space && !await q('SELECT 1 x FROM desks WHERE space=? AND sandbox=1', text(body.space, 40)).first()) return fail(404, 'that test space has expired');
     }
@@ -55,6 +60,7 @@ export async function handle(req, env, now = Date.now()) {
     if (req.method === 'POST') {
       const what = body.what, a = Math.round(+body.amount * 100) / 100, monthly = body.monthly === true;
       if (!['GAVE', 'STOP', 'LATE', 'UNDO'].includes(what) || what === 'GAVE' && !(a >= 1 && a <= 1e4) || what === 'UNDO' && !['STOP', 'LATE'].includes(body.of)) return fail(400, 'bad answer');
+      if (what === 'GAVE' && c.who.startsWith('f:') && c.answer !== 'GAVE') { if (c.mode !== 'ask') return fail(400, 'bad answer'); const m = await matching(q, c); if (m.closed) return json({ recorded: false, ...m }); } // the need was met, or the animal went home, while the card was open
       if (c.mode === 'preview' && !c.sandbox) return json({ recorded: false }); // staff looking at a card must not answer for the donor
       if (c.answer === 'GAVE' && what !== 'STOP' && what !== 'UNDO') return json({ recorded: true, answer: 'GAVE', amount: c.amount, monthly: !!c.monthly, stopped: !!c.stopped }); // a gift counts once, but a stop is always heard
       // UNDO names the answer it takes back. An old tab going back on "not now" must not lift a stop made since.
@@ -63,6 +69,7 @@ export async function handle(req, env, now = Date.now()) {
       await db.batch([
         what === 'STOP' ? q('UPDATE cards SET stopped=?, answered=coalesce(answered,?) WHERE id=?', now, now, c.id)
           : q(`UPDATE cards SET stopped=${undoStop ? 'NULL' : 'stopped'}, answer=CASE WHEN ${keep} THEN answer ELSE ? END, amount=CASE WHEN ${keep} THEN amount ELSE ? END, monthly=CASE WHEN ${keep} THEN monthly ELSE ? END, answered=CASE WHEN ${keep} THEN answered ELSE ? END WHERE id=?`, what === 'UNDO' ? null : what, what === 'GAVE' ? a : null, what === 'GAVE' && monthly ? 1 : 0, now, c.id),
+        ...(what === 'GAVE' && c.who.startsWith('f:') ? [matchGift(q, c.id)] : []),
         ...(what === 'STOP' ? [] : [q('DELETE FROM marks WHERE card=? AND kind=?', c.id, undoStop ? 'stop' : 'later')]),
         ...(reason ? c.donor.split(',').map(k => mark(c.space, k, reason[0], c.desk, c.id, reason[1])) : [])
       ]);
@@ -81,7 +88,7 @@ export async function handle(req, env, now = Date.now()) {
 
   if (route === 'POST cards') {
     const b = body.card || {}, mode = body.mode, donors = hashes(body.donors); if (!donors.length || typeof body.who !== 'string' || !/^[0-9a-f]{20}$/.test(body.who) || !['ask', 'thanks', 'preview'].includes(mode) || !text(b.g, 90) || !text(b.b, 420)) return fail(400, 'bad card');
-    if (desk.sandbox && (await q('SELECT count(*) n FROM cards WHERE desk=?', desk.id).first()).n >= LIMIT.cards) return fail(429, 'this test desk is full');
+    if (desk.sandbox && (await q('SELECT count(*) n FROM cards WHERE desk=? AND substr(who,1,2)<>\'f:\'', desk.id).first()).n >= LIMIT.cards) return fail(429, 'this test desk is full');
     const keys = await keysOf(donors), look = [...keys, ...await keysOf(hashes(body.also))], id = isId(body.id) ? body.id : token(), holes = look.map(() => '?').join(',');
     const twin = await q('SELECT desk,made,mode FROM cards WHERE id=?', id).first(); if (twin) return twin.mode === 'gone' ? fail(410, 'taken back') : twin.desk === desk.id ? json({ id, made: twin.made }) : fail(400, 'bad id'); // the desk is asking again because our first reply got lost
     const insert = 'INSERT INTO cards (id,desk,space,donor,who,mode,body,made) SELECT ?,?,?,?,?,?,?,?', row = [id, desk.id, desk.space, keys.join(','), body.who, mode, cleanCard(mode === 'thanks' ? { ...b, l: 0, n: '' } : b), now];
@@ -118,8 +125,9 @@ export async function handle(req, env, now = Date.now()) {
     const own = (kind, on, until) => { const yes = list.filter(on), no = list.filter(p => !on(p)); return [q("DELETE FROM marks WHERE space=? AND desk=? AND card='' AND kind=? AND k IN (SELECT value FROM json_each(?))", desk.space, desk.id, kind, JSON.stringify(no.flatMap(p => p.k))), q("INSERT INTO marks (space,k,kind,desk,card,until) SELECT ?,json_extract(value,'$[0]'),?,?,'',json_extract(value,'$[1]') FROM json_each(?) WHERE true ON CONFLICT DO UPDATE SET until=excluded.until", desk.space, kind, desk.id, JSON.stringify(yes.flatMap(p => p.k.map(k => [k, until(p)]))))]; };
     const part = body.first === undefined ? 1 : 0; // one person looked up on their own is not a list
     await db.batch([...own('hold', p => p.hold, p => p.hold + WINDOW).slice(part), ...own('monthly', p => p.monthly, () => FOREVER).slice(part), ...own('stop', p => p.stop, () => FOREVER).slice(1), q("DELETE FROM marks WHERE space=? AND desk=? AND card='' AND kind='stop' AND k IN (SELECT value FROM json_each(?))", desk.space, desk.id, JSON.stringify(list.filter(p => p.lift).flatMap(p => p.k)))]);
-    const { results } = await q('SELECT k,kind,desk,card,until FROM marks WHERE space=? AND until>?', desk.space, now).all(), by = new Map(); for (const r of results) by.set(r.k, [...(by.get(r.k) || []), r]);
-    for (const p of list) { const r = [...p.k, ...p.a].flatMap(k => by.get(k) || []); if (r.length) away[p.own[0]] = { stop: r.some(x => x.kind === 'stop' && !(x.card && x.desk === desk.id)), cards: [...new Set(r.filter(x => x.kind === 'stop' && x.card && x.desk === desk.id).map(x => x.card))], until: Math.max(0, ...r.filter(x => x.kind !== 'stop' && x.desk !== desk.id).map(x => x.until)) }; }
+    const { results } = await q('SELECT k,kind,desk,CASE WHEN card=\'\' OR EXISTS (SELECT 1 FROM cards c WHERE c.id=card AND substr(c.who,1,2)<>\'f:\') THEN card ELSE \'*\' END card,until FROM marks WHERE space=? AND until>?', desk.space, now).all(), by = new Map(); for (const r of results) by.set(r.k, [...(by.get(r.k) || []), r]);
+    const mine = x => x.kind === 'stop' && x.card && x.card !== '*' && x.desk === desk.id; // '*' is a follower's own link, which no rescuer may learn
+    for (const p of list) { const r = [...p.k, ...p.a].flatMap(k => by.get(k) || []); if (r.length) away[p.own[0]] = { stop: r.some(x => x.kind === 'stop' && !mine(x)), cards: [...new Set(r.filter(mine).map(x => x.card))], until: Math.max(0, ...r.filter(x => x.kind !== 'stop' && x.desk !== desk.id).map(x => x.until)) }; }
     return json({ away });
   }
   return fail(404, 'no such route');
