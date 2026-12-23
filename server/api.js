@@ -1,0 +1,119 @@
+// The shared desk: short card links, answers that come back by themselves, and one 60-day limit across every rescuer in a space.
+// Runs on Cloudflare Workers with D1 (worker.js) or on Node with SQLite (node.js). `env` needs DB, PEPPER and, to issue real desks, ADMIN_KEY.
+export const DAY = 864e5, WINDOW = 60 * DAY, REST = 182 * DAY, SANDBOX_DAYS = 7;
+const FOREVER = 9e15, LIMIT = { cards: 500, desksPerDay: 3000, desksPerAddress: 60, body: 6000, people: 2500 };
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const fail = (status, error, more) => json({ error, ...more }, status);
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const token = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(15)))).replace(/\+/g, '-').replace(/\//g, '_');
+const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+// Hashing a phone number alone can be reversed by trying them all, so the stored key also needs the server's secret.
+async function keyed(env) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.PEPPER), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return async (space, h) => hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(space + '|' + h)));
+}
+const isId = v => typeof v === 'string' && /^[\w-]{20}$/.test(v);
+const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+const isHash = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
+// A donor arrives as the hashes of their phone and email. `also` holds hashes that count when looking but are not written.
+const hashes = v => Array.isArray(v) ? [...new Set(v.filter(isHash))].slice(0, 3) : [];
+const cleanCard = b => JSON.stringify({ g: text(b.g, 90), b: text(b.b, 420), s: text(b.s, 70), a: text(b.a, 60), k: text(b.k, 10), w: text(b.w, 2), d: text(b.d, 8), l: Array.isArray(b.l) ? b.l.filter(v => Number.isInteger(v) && v > 0 && v <= 1e4).slice(0, 3) : 0, ...(text(b.n, 60) && b.r > 0 ? { n: text(b.n, 60), r: +b.r, f: +b.f || 0 } : {}) });
+
+export async function handle(req, env, now = Date.now()) {
+  const url = new URL(req.url), path = url.pathname.replace(/^\/api\//, '').split('/'), db = env.DB, q = (sql, ...v) => db.prepare(sql).bind(...v);
+  let body = {};
+  if (req.method === 'POST') {
+    const raw = await req.text(); if (raw.length > (path[0] === 'people' ? 2e6 : LIMIT.body)) return fail(413, 'too large');
+    try { body = JSON.parse(raw || '{}'); } catch { return fail(400, 'bad json'); }
+    if (!body || typeof body !== 'object') return fail(400, 'bad json');
+  }
+  const route = `${req.method} ${path[0]}${path[2] ? '/' + path[2] : ''}`, mac = await keyed(env);
+  const mark = (space, k, kind, desk, card, until) => q('INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,?,?,?,?,?) ON CONFLICT DO UPDATE SET until=excluded.until', space, k, kind, desk, card, until);
+
+  if (route === 'GET health') return json({ ok: true });
+
+  // Anyone can open a sandbox desk to try it. A real desk, with a name donors can trust, is issued by the platform.
+  if (route === 'POST desks') {
+    const real = !!env.ADMIN_KEY && req.headers.get('x-admin-key') === env.ADMIN_KEY, key = token(), id = token(), from = req.headers.get('cf-connecting-ip'), ip = from ? await mac('ip', from) : null;
+    if (real && (!text(body.name, 60) || !text(body.space, 40))) return fail(400, 'a real desk needs a name and a space');
+    if (!real) {
+      const old = now - SANDBOX_DAYS * DAY, stale = 'SELECT space FROM desks WHERE sandbox=1 GROUP BY space HAVING max(made)<?';
+      await db.batch([q(`DELETE FROM cards WHERE space IN (${stale})`, old), q(`DELETE FROM marks WHERE space IN (${stale})`, old), q(`DELETE FROM desks WHERE space IN (${stale})`, old)]);
+      const n = await q('SELECT count(*) n, coalesce(sum(ip=?),0) mine FROM desks WHERE sandbox=1 AND made>?', ip, now - DAY).first(); if (n.n >= LIMIT.desksPerDay || n.mine >= LIMIT.desksPerAddress) return fail(429, 'too many test desks today');
+      if (body.space && !await q('SELECT 1 x FROM desks WHERE space=? AND sandbox=1', text(body.space, 40)).first()) return fail(404, 'that test space has expired');
+    }
+    const space = text(body.space, 40) || 'sandbox-' + token(); if (real && space.startsWith('sandbox-')) return fail(400, 'bad space');
+    await q('INSERT INTO desks (id,key_hash,space,name,sandbox,ip,made) VALUES (?,?,?,?,?,?,?)', id, await sha(key), space, text(body.name, 60) || 'Test shelter', real ? 0 : 1, ip, now).run();
+    return json({ key, space, sandbox: !real });
+  }
+
+  // The donor's side. The card id is the only secret, 120 random bits.
+  if (path[0] === 'cards' && path[1] && (route === 'GET cards' || route === 'POST cards/answer')) {
+    const c = await q('SELECT c.*, d.name desk_name, d.sandbox FROM cards c JOIN desks d ON d.id=c.desk WHERE c.id=?', path[1]).first(); if (!c) return fail(404, 'no such card');
+    if (req.method === 'POST') {
+      const what = body.what, a = Math.round(+body.amount * 100) / 100, monthly = body.monthly === true;
+      if (!['GAVE', 'STOP', 'LATE', 'UNDO'].includes(what) || what === 'GAVE' && !(a >= 1 && a <= 1e4)) return fail(400, 'bad answer');
+      if (c.mode === 'preview' && !c.sandbox) return json({ recorded: false }); // staff looking at a card must not answer for the donor
+      if (c.answer === 'GAVE' && what !== 'STOP' && what !== 'UNDO') return json({ recorded: true, answer: 'GAVE', amount: c.amount, monthly: !!c.monthly, stopped: !!c.stopped }); // a gift counts once, but a stop is always heard
+      // Only UNDO lifts a stop: an old tab saying "not now" must not.
+      const reason = what === 'STOP' ? ['stop', FOREVER] : what === 'LATE' ? ['later', now + REST] : what === 'GAVE' && monthly ? ['monthly', FOREVER] : null;
+      await db.batch([
+        what === 'STOP' ? q('UPDATE cards SET stopped=?, answered=coalesce(answered,?) WHERE id=?', now, now, c.id)
+          : q(`UPDATE cards SET stopped=${what === 'UNDO' ? 'NULL' : 'stopped'}, answer=CASE WHEN answer='GAVE' THEN answer ELSE ? END, amount=CASE WHEN answer='GAVE' THEN amount ELSE ? END, monthly=CASE WHEN answer='GAVE' THEN monthly ELSE ? END, answered=CASE WHEN answer='GAVE' THEN answered ELSE ? END WHERE id=?`, what === 'UNDO' ? null : what, what === 'GAVE' ? a : null, what === 'GAVE' && monthly ? 1 : 0, now, c.id),
+        q(`DELETE FROM marks WHERE card=? AND kind IN (${what === 'UNDO' ? "'stop','later'" : "'later'"})`, c.id),
+        ...(reason ? c.donor.split(',').map(k => mark(c.space, k, reason[0], c.desk, c.id, reason[1])) : [])
+      ]);
+      const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: !!d.monthly, stopped: !!d.stopped });
+    }
+    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: !!c.monthly, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name });
+  }
+
+  // Everything below belongs to one desk.
+  const key = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), desk = key && await q('SELECT * FROM desks WHERE key_hash=?', await sha(key)).first();
+  if (!desk) return fail(401, 'unknown desk');
+  const keysOf = list => Promise.all(list.map(h => mac(desk.space, h)));
+
+  if (route === 'POST cards') {
+    const b = body.card || {}, mode = body.mode, donors = hashes(body.donors); if (!donors.length || !/^[0-9a-f]{20}$/.test(body.who) || !['ask', 'thanks', 'preview'].includes(mode) || !text(b.g, 90) || !text(b.b, 420)) return fail(400, 'bad card');
+    if (desk.sandbox && (await q('SELECT count(*) n FROM cards WHERE desk=?', desk.id).first()).n >= LIMIT.cards) return fail(429, 'this test desk is full');
+    const keys = await keysOf(donors), look = [...keys, ...await keysOf(hashes(body.also))], id = isId(body.id) ? body.id : token(), holes = look.map(() => '?').join(',');
+    const twin = await q('SELECT desk,made FROM cards WHERE id=?', id).first(); if (twin) return twin.desk === desk.id ? json({ id, made: twin.made }) : fail(400, 'bad id'); // the desk is asking again because our first reply got lost
+    const insert = 'INSERT INTO cards (id,desk,space,donor,who,mode,body,made) SELECT ?,?,?,?,?,?,?,?', row = [id, desk.id, desk.space, keys.join(','), body.who, mode, cleanCard(b), now];
+    if (mode === 'preview') { await q(insert, ...row).run(); return json({ id }); }
+    // One transaction checks every reason and takes the donor's next 60 days, or takes nothing. Two rescuers pressing Send together cannot both win.
+    const busy = `FROM marks WHERE space=? AND k IN (${holes}) AND until>?${mode === 'thanks' ? " AND kind='stop'" : ''}`, seen = [desk.space, ...look, now];
+    const [made] = await db.batch([q(`${insert} WHERE NOT EXISTS (SELECT 1 ${busy})`, ...row, ...seen), ...(mode === 'ask' ? keys.map(k => q("INSERT INTO marks (space,k,kind,desk,card,until) SELECT ?,?,'ask',?,?,? WHERE EXISTS (SELECT 1 FROM cards WHERE id=?)", desk.space, k, desk.id, id, now + WINDOW, id)) : [])]);
+    if (made.meta.changes) return json({ id, made: now });
+    const d = await q(`SELECT max(kind='stop') stop, max(until) until, min(desk=?) mine ${busy}`, desk.id, ...seen).first(); return fail(409, 'blocked', { stop: !!d.stop, until: d.until, mine: !!d.mine });
+  }
+
+  // Not sent after all: give the donor's 60 days back, unless they already answered.
+  if (route === 'POST cards/cancel') {
+    const c = await q("SELECT * FROM cards WHERE id=? AND desk=? AND answer IS NULL AND stopped IS NULL", path[1], desk.id).first(); if (!c) return fail(404, 'nothing to undo');
+    await db.batch([q('DELETE FROM marks WHERE card=?', c.id), q('DELETE FROM cards WHERE id=?', c.id)]); return json({ ok: true });
+  }
+
+  // Did the money arrive? A monthly gift that never came does not protect the donor from later asks.
+  if (route === 'POST cards/checked') {
+    const own = 'SELECT id FROM cards WHERE id=? AND desk=?'; await db.batch([q("UPDATE cards SET checked=? WHERE id=? AND desk=? AND answer='GAVE'", body.arrived ? 1 : 0, path[1], desk.id), ...(body.arrived ? [] : [q(`DELETE FROM marks WHERE kind='monthly' AND card IN (${own})`, path[1], desk.id)])]); return json({ ok: true });
+  }
+
+  // Everything this desk has sent and heard, so a list opened again next week catches up without anyone pasting replies.
+  if (route === 'GET cards') {
+    const { results } = await q("SELECT id,who,mode,made,answer,amount,monthly,answered,stopped,checked FROM cards WHERE desk=? AND (mode='ask' OR answered IS NOT NULL) ORDER BY made", desk.id).all(); return json({ cards: results });
+  }
+
+  // The shelter's own knowledge goes in (who asked to stop, who gives monthly); who to leave alone comes out, without saying which rescuer wrote.
+  if (route === 'POST people') {
+    const list = (Array.isArray(body.people) ? body.people : []).slice(0, LIMIT.people).map(p => ({ own: hashes(p?.donors), also: hashes(p?.also), stop: p?.stop === true, monthly: p?.monthly === true, hold: +p?.hold > now - WINDOW && +p.hold <= now + DAY ? +p.hold : 0, lift: p?.lift === true })).filter(p => p.own.length), away = {};
+    for (const p of list) { p.k = await keysOf(p.own); p.a = await keysOf(p.also); }
+    if (body.first) await q("DELETE FROM marks WHERE space=? AND desk=? AND kind IN ('monthly','hold') AND card=''", desk.space, desk.id).run(); // the list says afresh who gives monthly and who is being left alone
+    const write = list.flatMap(p => p.k.flatMap(k => [p.lift && q("DELETE FROM marks WHERE space=? AND k=? AND desk=? AND card='' AND kind='stop'", desk.space, k, desk.id), p.hold && mark(desk.space, k, 'hold', desk.id, '', p.hold + WINDOW), p.stop && mark(desk.space, k, 'stop', desk.id, '', FOREVER), p.monthly && mark(desk.space, k, 'monthly', desk.id, '', FOREVER)].filter(Boolean)));
+    for (let i = 0; i < write.length; i += 100) await db.batch(write.slice(i, i + 100));
+    const { results } = await q('SELECT k,kind,desk,card,until FROM marks WHERE space=? AND until>?', desk.space, now).all(), by = new Map(); for (const r of results) by.set(r.k, [...(by.get(r.k) || []), r]);
+    for (const p of list) { const r = [...p.k, ...p.a].flatMap(k => by.get(k) || []); if (r.length) away[p.own[0]] = { stop: r.some(x => x.kind === 'stop' && !(x.card && x.desk === desk.id)), cards: [...new Set(r.filter(x => x.kind === 'stop' && x.card && x.desk === desk.id).map(x => x.card))], until: Math.max(0, ...r.filter(x => x.kind !== 'stop' && x.desk !== desk.id).map(x => x.until)) }; }
+    return json({ away });
+  }
+  return fail(404, 'no such route');
+}

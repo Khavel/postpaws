@@ -1,0 +1,447 @@
+{
+ "unit": 15.0,
+ "cv": {
+  "simple": {
+   "auc": 0.6066050439314578,
+   "net_at_letter_cost": 13839.120000000008,
+   "gifts_top15pct": 19267.28
+  },
+  "trees": {
+   "auc": 0.605208735994923,
+   "net_at_letter_cost": 13459.080000000007,
+   "gifts_top15pct": 19771.08
+  }
+ },
+ "test": {
+  "n": 96367,
+  "givers": 4873,
+  "gifts": 76089.64,
+  "auc": 0.6077687299867506,
+  "capacity": {
+   "0.05": {
+    "Postpaws": {
+     "gifts": 9426.45,
+     "givers": 248,
+     "lead_ci95": [
+      0.0,
+      0.0
+     ],
+     "givers_lead_ci95": [
+      220.0,
+      322.0
+     ]
+    },
+    "Postpaws, aiming for most givers": {
+     "gifts": 4010.0,
+     "givers": 520,
+     "lead_ci95": [
+      3736.36,
+      7298.126249999999
+     ],
+     "givers_lead_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "Boosted trees, same facts": {
+     "gifts": 9361.95,
+     "givers": 279,
+     "lead_ci95": [
+      -855.2875,
+      815.549999999999
+     ],
+     "givers_lead_ci95": [
+      190.975,
+      287.0
+     ]
+    },
+    "RFM cells (recency, frequency, last gift)": {
+     "gifts": 7512.45,
+     "givers": 218,
+     "lead_ci95": [
+      758.65,
+      3398.0875
+     ],
+     "givers_lead_ci95": [
+      250.95,
+      351.07499999999993
+     ]
+    },
+    "Last gift x number of gifts, 5 x 5 cells": {
+     "gifts": 6618.0,
+     "givers": 198,
+     "lead_ci95": [
+      1435.2137500000001,
+      4337.7375
+     ],
+     "givers_lead_ci95": [
+      269.0,
+      370.025
+     ]
+    },
+    "Biggest last gift first": {
+     "gifts": 8132.45,
+     "givers": 155,
+     "lead_ci95": [
+      649.9875,
+      2004.8249999999998
+     ],
+     "givers_lead_ci95": [
+      309.975,
+      415.0
+     ]
+    },
+    "Most recent first": {
+     "gifts": 6458.5,
+     "givers": 378,
+     "lead_ci95": [
+      1766.87375,
+      4361.49875
+     ],
+     "givers_lead_ci95": [
+      99.0,
+      179.0
+     ]
+    },
+    "Most gifts first": {
+     "gifts": 3895.5,
+     "givers": 361,
+     "lead_ci95": [
+      3928.30125,
+      7269.72375
+     ],
+     "givers_lead_ci95": [
+      114.0,
+      205.02499999999998
+     ]
+    },
+    "Anyone, at random": {
+     "gifts": 3804.482,
+     "givers": 243
+    }
+   },
+   "0.15": {
+    "Postpaws": {
+     "gifts": 19042.45,
+     "givers": 710,
+     "lead_ci95": [
+      0.0,
+      0.0
+     ],
+     "givers_lead_ci95": [
+      471.975,
+      622.0
+     ]
+    },
+    "Postpaws, aiming for most givers": {
+     "gifts": 10721.189999999999,
+     "givers": 1260,
+     "lead_ci95": [
+      6361.99125,
+      10261.5585
+     ],
+     "givers_lead_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "Boosted trees, same facts": {
+     "gifts": 19279.45,
+     "givers": 769,
+     "lead_ci95": [
+      -1099.525,
+      721.0999999999995
+     ],
+     "givers_lead_ci95": [
+      418.925,
+      567.1249999999999
+     ]
+    },
+    "RFM cells (recency, frequency, last gift)": {
+     "gifts": 16830.45,
+     "givers": 593,
+     "lead_ci95": [
+      1099.3875,
+      3515.7
+     ],
+     "givers_lead_ci95": [
+      583.0,
+      748.0
+     ]
+    },
+    "Last gift x number of gifts, 5 x 5 cells": {
+     "gifts": 17681.5,
+     "givers": 555,
+     "lead_ci95": [
+      228.23250000000004,
+      2456.1
+     ],
+     "givers_lead_ci95": [
+      621.0,
+      786.0
+     ]
+    },
+    "Biggest last gift first": {
+     "gifts": 16932.95,
+     "givers": 475,
+     "lead_ci95": [
+      1028.9875,
+      3194.55
+     ],
+     "givers_lead_ci95": [
+      704.975,
+      869.0999999999999
+     ]
+    },
+    "Most recent first": {
+     "gifts": 13996.45,
+     "givers": 960,
+     "lead_ci95": [
+      3466.8,
+      6797.15
+     ],
+     "givers_lead_ci95": [
+      238.0,
+      365.025
+     ]
+    },
+    "Most gifts first": {
+     "gifts": 10546.0,
+     "givers": 981,
+     "lead_ci95": [
+      6443.29,
+      10460.051249999999
+     ],
+     "givers_lead_ci95": [
+      212.975,
+      341.0
+     ]
+    },
+    "Anyone, at random": {
+     "gifts": 11413.446,
+     "givers": 730
+    }
+   },
+   "0.3": {
+    "Postpaws": {
+     "gifts": 31612.45,
+     "givers": 1406,
+     "lead_ci95": [
+      0.0,
+      0.0
+     ],
+     "givers_lead_ci95": [
+      673.925,
+      868.0749999999999
+     ]
+    },
+    "Postpaws, aiming for most givers": {
+     "gifts": 21657.19,
+     "givers": 2172,
+     "lead_ci95": [
+      7742.2415,
+      12265.23525
+     ],
+     "givers_lead_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "Boosted trees, same facts": {
+     "gifts": 32010.82,
+     "givers": 1516,
+     "lead_ci95": [
+      -1488.806,
+      684.804999999998
+     ],
+     "givers_lead_ci95": [
+      562.95,
+      759.0749999999999
+     ]
+    },
+    "RFM cells (recency, frequency, last gift)": {
+     "gifts": 29751.77,
+     "givers": 1473,
+     "lead_ci95": [
+      472.49850000000004,
+      3242.3054999999995
+     ],
+     "givers_lead_ci95": [
+      615.95,
+      790.025
+     ]
+    },
+    "Last gift x number of gifts, 5 x 5 cells": {
+     "gifts": 29621.95,
+     "givers": 1115,
+     "lead_ci95": [
+      840.225,
+      3220.6749999999993
+     ],
+     "givers_lead_ci95": [
+      956.95,
+      1169.0
+     ]
+    },
+    "Biggest last gift first": {
+     "gifts": 29006.45,
+     "givers": 1051,
+     "lead_ci95": [
+      1339.9,
+      3994.6749999999993
+     ],
+     "givers_lead_ci95": [
+      1014.0,
+      1234.025
+     ]
+    },
+    "Most recent first": {
+     "gifts": 25522.77,
+     "givers": 1783,
+     "lead_ci95": [
+      4315.9625,
+      8100.709999999999
+     ],
+     "givers_lead_ci95": [
+      315.975,
+      468.04999999999995
+     ]
+    },
+    "Most gifts first": {
+     "gifts": 22854.82,
+     "givers": 1881,
+     "lead_ci95": [
+      6698.0867499999995,
+      10943.873749999999
+     ],
+     "givers_lead_ci95": [
+      221.975,
+      367.025
+     ]
+    },
+    "Anyone, at random": {
+     "gifts": 22826.892,
+     "givers": 1461
+    }
+   }
+  },
+  "letter": {
+   "net_model": 13266.060000000007,
+   "net_all": 10560.080000000014,
+   "net_trees": 13466.200000000008,
+   "share": 0.5126858779457698
+  },
+  "cost_sweep": {
+   "0": {
+    "model": 76089.64,
+    "everyone": 76089.64,
+    "share": 1.0
+   },
+   "0.1": {
+    "model": 66452.94,
+    "everyone": 66452.94,
+    "share": 1.0
+   },
+   "0.3": {
+    "model": 47142.44,
+    "everyone": 47179.54,
+    "share": 0.9995537891601897
+   },
+   "0.5": {
+    "model": 28116.14,
+    "everyone": 27906.14,
+    "share": 0.9181877613705937
+   },
+   "0.68": {
+    "model": 13266.060000000007,
+    "everyone": 10560.080000000014,
+    "share": 0.5126858779457698
+   },
+   "1.0": {
+    "model": 4838.45,
+    "everyone": -20277.36,
+    "share": 0.11875434536719001
+   }
+  }
+ },
+ "calibration_value": [
+  [
+   0.46470147636072767,
+   0.4674508213344149
+  ],
+  [
+   0.5421241924387159,
+   0.5933914152146197
+  ],
+  [
+   0.5878339220378714,
+   0.6916770444167705
+  ],
+  [
+   0.6290392369540492,
+   0.6378541039742659
+  ],
+  [
+   0.6661234383652802,
+   0.7277679775863858
+  ],
+  [
+   0.7072256223457598,
+   0.6934609796596097
+  ],
+  [
+   0.7573884009051729,
+   0.8067344609318252
+  ],
+  [
+   0.8265472664385376,
+   0.8570464923204649
+  ],
+  [
+   0.9466560083119961,
+   0.9195288990349694
+  ],
+  [
+   1.5326154340453915,
+   1.503834180761648
+  ]
+ ],
+ "recent_slice": {
+  "n": 4095,
+  "predicted": 0.0836942609016083,
+  "actual": 0.08351648351648351
+ },
+ "amount_mae": {
+  "model": 4.859656513568289,
+  "last gift": 3.9719372050071824
+ },
+ "small_lists": {
+  "260": {
+   "send": 40,
+   "mean_model": 52.367416666666664,
+   "mean_last_gift": 46.842416666666665,
+   "mean_random": 32.25206333333333,
+   "beats_random": 0.5983333333333334,
+   "beats_last_gift": 0.487,
+   "ties_last_gift": 0.25
+  },
+  "1000": {
+   "send": 150,
+   "mean_model": 200.5893833333333,
+   "mean_last_gift": 183.3678833333333,
+   "mean_random": 118.27806999999999,
+   "beats_random": 0.788,
+   "beats_last_gift": 0.658,
+   "ties_last_gift": 0.01633333333333333
+  },
+  "5000": {
+   "send": 750,
+   "mean_model": 988.6896666666667,
+   "mean_last_gift": 901.6335,
+   "mean_random": 590.8854066666667,
+   "beats_random": 0.973,
+   "beats_last_gift": 0.7826666666666666,
+   "ties_last_gift": 0.0013333333333333333
+  }
+ }
+}

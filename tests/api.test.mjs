@@ -1,0 +1,49 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { openDB } from '../server/node.js'; import { handle, DAY } from '../server/api.js';
+const T = 1.8e12, H = c => c.repeat(64), card = { g: "Hello Mei, it's Oyen", b: 'Thank you.', s: 'Kampung Paws', a: 'Oyen', w: 'en', d: '23 DEC', l: [20, 30, 50] };
+const world = () => { const env = { DB: openDB(), PEPPER: 'p', ADMIN_KEY: 'boss' }; return { env, call: async (m, p, { key, body, at = T, admin } = {}) => { const r = await handle(new Request('http://x/api/' + p, { method: m, headers: { ...(key ? { authorization: 'Bearer ' + key } : {}), ...(admin ? { 'x-admin-key': admin } : {}) }, body: body ? JSON.stringify(body) : undefined }), env, at); return { s: r.status, ...(await r.json()) }; } }; };
+const two = async w => { const a = await w.call('POST', 'desks', { body: { name: 'A' } }), b = await w.call('POST', 'desks', { body: { name: 'B', space: a.space } }); return [a.key, b.key]; };
+const ask = (w, key, at = T, donors = H('a'), mode = 'ask', also) => w.call('POST', 'cards', { key, at, body: { donors: [donors].flat(), also, who: '0'.repeat(20), mode, card } }), say = (w, id, body, at) => w.call('POST', `cards/${id}/answer`, { body, at }), people = (w, key, list, at) => w.call('POST', 'people', { key, at, body: { people: list } });
+
+test('one donor, two rescuers: only the first ask in 60 days goes out', async () => {
+  const w = world(), [a, b] = await two(w); assert.equal((await ask(w, a)).s, 200); const no = await ask(w, b, T + DAY); assert.deepEqual([no.s, no.until, no.mine], [409, T + 60 * DAY, false]);
+  assert.deepEqual((await people(w, b, [{ donors: [H('a')] }, { donors: [H('b')] }], T + DAY)).away, { [H('a')]: { stop: false, cards: [], until: T + 60 * DAY } }); assert.equal((await ask(w, b, T + 60 * DAY)).s, 200); assert.equal((await ask(w, a, T + 61 * DAY)).s, 409);
+});
+test('one rescuer cannot ask again every day either', async () => { const w = world(), [a] = await two(w); let n = 0; for (let h = 0; h < 59 * 24; h += 23) n += (await ask(w, a, T + h * 36e5)).s === 200; assert.equal(n, 1); });
+test('pressing Send at the same moment: exactly one wins', async () => { const w = world(), [a, b] = await two(w), r = await Promise.all([ask(w, a), ask(w, b), ask(w, b), ask(w, a)]); assert.equal(r.filter(x => x.s === 200).length, 1); });
+test('separate spaces do not share donors', async () => { const w = world(), a = await w.call('POST', 'desks', { body: {} }), b = await w.call('POST', 'desks', { body: {} }); await ask(w, a.key); assert.equal((await ask(w, b.key)).s, 200); });
+test('a stop reaches every rescuer, blocks thanks too, and lasts', async () => {
+  const w = world(), [a, b] = await two(w), { id } = await ask(w, a); await say(w, id, { what: 'STOP' }); assert.equal((await w.call('GET', 'cards', { key: a })).cards[0].stopped, T);
+  for (const k of [a, b]) for (const m of ['ask', 'thanks']) assert.equal((await ask(w, k, T + 900 * DAY, H('a'), m)).stop, true, m);
+});
+test('a stop holds when one rescuer has the phone and the other only the email', async () => { const w = world(), [a, b] = await two(w), { id } = await ask(w, a, T, [H('a'), H('e')]); await say(w, id, { what: 'STOP' }); assert.equal((await ask(w, b, T + 90 * DAY, H('e'))).stop, true); });
+test('a stop from a donor known only by name holds after a phone is added', async () => { const w = world(), [a] = await two(w), { id } = await ask(w, a, T, H('d')); await say(w, id, { what: 'STOP' }); assert.equal((await ask(w, a, T + 90 * DAY, H('a'), 'ask', [H('d')])).stop, true); });
+test('a stop the shelter typed in reaches the others, and a card’s Go back does not lift it', async () => {
+  const w = world(), [a, b] = await two(w), { id } = await ask(w, a); await people(w, a, [{ donors: [H('a')], stop: true }]); await say(w, id, { what: 'STOP' }); await say(w, id, { what: 'UNDO' }); assert.equal((await ask(w, b, T + 90 * DAY)).stop, true);
+});
+test('go back lifts the stop its own card made, and nothing else', async () => {
+  const w = world(), [a, b] = await two(w), one = await ask(w, a), old = await ask(w, b, T, H('a'), 'thanks'); await say(w, old.id, { what: 'LATE' }); await say(w, one.id, { what: 'STOP' }); await say(w, one.id, { what: 'UNDO' }); const r = await ask(w, b, T + 61 * DAY); assert.deepEqual([r.s, r.stop], [409, false]); await say(w, old.id, { what: 'UNDO' }); assert.equal((await ask(w, b, T + 61 * DAY)).s, 200);
+});
+test('not now rests a donor for six months, monthly givers are never asked', async () => {
+  const w = world(), [a, b] = await two(w), { id } = await ask(w, a), m = await ask(w, a, T, H('b')); await say(w, id, { what: 'LATE' }); await say(w, m.id, { what: 'GAVE', amount: 20, monthly: true }); assert.equal((await ask(w, b, T + 100 * DAY)).s, 409); assert.equal((await ask(w, b, T + 183 * DAY)).s, 200);
+  assert.equal((await ask(w, b, T + 400 * DAY, H('b'))).s, 409); await w.call('POST', `cards/${m.id}/checked`, { key: a, body: { arrived: false } }); assert.equal((await ask(w, b, T + 400 * DAY, H('b'))).s, 200);
+});
+test('a gift is counted once and cannot be overwritten', async () => {
+  const w = world(), [a, b] = await two(w), { id } = await ask(w, a); await say(w, id, { what: 'GAVE', amount: 50, monthly: true }); await say(w, id, { what: 'GAVE', amount: 5000 }); await say(w, id, { what: 'UNDO' }); await w.call('POST', `cards/${id}/checked`, { key: b, body: { arrived: false } });
+  const [c] = (await w.call('GET', 'cards', { key: a })).cards; assert.deepEqual([c.answer, c.amount, c.monthly, c.checked], ['GAVE', 50, 1, null]); assert.equal((await w.call('GET', 'cards', { key: b })).cards.length, 0);
+  const o = await ask(w, a, T, H('b')); for (const amount of [0, -5, 'x', 1e9]) assert.equal((await say(w, o.id, { what: 'GAVE', amount })).s, 400);
+});
+test('a stop after a gift is heard, and going back keeps the gift', async () => { const w = world(), [a, b] = await two(w), { id } = await ask(w, a); await say(w, id, { what: 'GAVE', amount: 50 }); await say(w, id, { what: 'STOP' }); assert.equal((await ask(w, b, T + 90 * DAY, H('a'), 'thanks')).stop, true); await say(w, id, { what: 'UNDO' }); const [c] = (await w.call('GET', 'cards', { key: a })).cards; assert.deepEqual([c.answer, c.amount, c.stopped], ['GAVE', 50, null]); assert.equal((await ask(w, b, T + 90 * DAY)).s, 200); });
+test('an old tab saying not now does not lift a stop', async () => { const w = world(), [a, b] = await two(w), { id } = await ask(w, a); await say(w, id, { what: 'STOP' }); const r = await say(w, id, { what: 'LATE' }); assert.equal(r.stopped, true); assert.equal((await ask(w, b, T + 400 * DAY)).stop, true); });
+test('asking again with the same id returns the same card', async () => { const w = world(), [a, b] = await two(w), body = { id: 'x'.repeat(20), donors: [H('a')], who: '0'.repeat(20), mode: 'ask', card }, go = key => w.call('POST', 'cards', { key, body }); assert.equal((await go(a)).id, body.id); assert.equal((await go(a)).id, body.id); assert.equal((await go(b)).s, 400); assert.equal((await w.call('GET', 'cards', { key: a })).cards.length, 1); });
+test('someone left alone to compare is left alone by every rescuer', async () => { const w = world(), [a, b] = await two(w); await people(w, a, [{ donors: [H('a')], hold: T }]); assert.equal((await ask(w, b, T + DAY)).s, 409); assert.equal((await ask(w, b, T + 61 * DAY)).s, 200); });
+test('a shelter can take back a stop it typed, not one another rescuer passed on', async () => { const w = world(), [a, b] = await two(w); await people(w, a, [{ donors: [H('a')], stop: true }]); await people(w, b, [{ donors: [H('a')], lift: true }]); assert.equal((await ask(w, b)).stop, true); await people(w, a, [{ donors: [H('a')], lift: true }]); assert.equal((await ask(w, b)).s, 200); });
+test('cancel gives the 60 days back, also after an earlier round', async () => { const w = world(), [a, b] = await two(w); await ask(w, a); const { id } = await ask(w, a, T + 70 * DAY); assert.equal((await w.call('POST', `cards/${id}/cancel`, { key: b })).s, 404); assert.equal((await w.call('POST', `cards/${id}/cancel`, { key: a })).s, 200); assert.equal((await ask(w, b, T + 70 * DAY)).s, 200); });
+test('only the platform can issue a named desk, and staff previews are not answers', async () => {
+  const w = world(), fake = await w.call('POST', 'desks', { body: { name: 'SPCA', space: 'petfinder' }, admin: 'guess' }); assert.notEqual(fake.s, 200); const real = await w.call('POST', 'desks', { body: { name: 'SPCA', space: 'petfinder' }, admin: 'boss' }); assert.equal(real.sandbox, false); assert.equal((await w.call('POST', 'desks', { body: { space: 'petfinder' } })).s, 404);
+  const p = await ask(w, real.key, T, H('a'), 'preview'), g = await w.call('GET', `cards/${p.id}`); assert.equal(g.from, 'SPCA'); assert.equal((await say(w, p.id, { what: 'STOP' })).recorded, false); assert.equal((await ask(w, real.key)).s, 200);
+});
+test('a card gives away nothing about the donor, and bad calls are refused', async () => {
+  const w = world(), [a] = await two(w), { id } = await ask(w, a), out = JSON.stringify(await w.call('GET', 'cards/' + id)); const row = await w.env.DB.prepare('SELECT k FROM marks').first(); assert.notEqual(row.k, H('a')); for (const x of [H('a'), row.k, '0'.repeat(20)]) assert.ok(!out.includes(x));
+  assert.equal((await w.call('GET', 'cards')).s, 401); assert.equal((await w.call('GET', 'cards', { key: 'nope' })).s, 401); assert.equal((await w.call('GET', 'cards/nope')).s, 404); assert.equal((await ask(w, a, T, '60123456789')).s, 400);
+});
+test('sandbox data is deleted after a week', async () => { const w = world(), [a] = await two(w); await ask(w, a); await w.call('POST', 'desks', { body: {}, at: T + 8 * DAY }); assert.equal((await w.env.DB.prepare('SELECT count(*) n FROM marks').first()).n, 0); assert.equal((await w.call('GET', 'cards', { key: a })).s, 401); });
