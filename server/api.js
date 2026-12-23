@@ -1,5 +1,6 @@
 // The shared desk: short card links, answers that come back by themselves, and one 60-day limit across every rescuer in a space.
 // Runs on Cloudflare Workers with D1 (worker.js) or on Node with SQLite (node.js). `env` needs DB, PEPPER and, to issue real desks, ADMIN_KEY.
+import { follow, matching, CLEAN } from './follow.js';
 export const DAY = 864e5, WINDOW = 60 * DAY, REST = 182 * DAY, SANDBOX_DAYS = 7;
 const FOREVER = 9e15, LIMIT = { cards: 500, desksPerDay: 3000, desksPerAddress: 60, body: 6000, people: 2500 };
 
@@ -39,7 +40,7 @@ export async function handle(req, env, now = Date.now()) {
     if (real && (!text(body.name, 60) || !text(body.space, 40))) return fail(400, 'a real desk needs a name and a space');
     if (!real) {
       const old = now - SANDBOX_DAYS * DAY, stale = 'SELECT space FROM desks WHERE sandbox=1 GROUP BY space HAVING max(made)<?';
-      await db.batch([q(`DELETE FROM cards WHERE space IN (${stale})`, old), q(`DELETE FROM marks WHERE space IN (${stale})`, old), q(`DELETE FROM desks WHERE space IN (${stale})`, old)]);
+      await db.batch([...CLEAN.map(t => q(`DELETE FROM ${t} (${stale}))`, old)), q(`DELETE FROM cards WHERE space IN (${stale})`, old), q(`DELETE FROM marks WHERE space IN (${stale})`, old), q(`DELETE FROM desks WHERE space IN (${stale})`, old)]);
       const n = await q('SELECT count(*) n, coalesce(sum(ip=?),0) mine FROM desks WHERE sandbox=1 AND made>?', ip, now - DAY).first(); if (n.n >= LIMIT.desksPerDay || n.mine >= LIMIT.desksPerAddress) return fail(429, 'too many test desks today');
       if (body.space && !await q('SELECT 1 x FROM desks WHERE space=? AND sandbox=1', text(body.space, 40)).first()) return fail(404, 'that test space has expired');
     }
@@ -65,14 +66,17 @@ export async function handle(req, env, now = Date.now()) {
         ...(what === 'STOP' ? [] : [q('DELETE FROM marks WHERE card=? AND kind=?', c.id, undoStop ? 'stop' : 'later')]),
         ...(reason ? c.donor.split(',').map(k => mark(c.space, k, reason[0], c.desk, c.id, reason[1])) : [])
       ]);
-      const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: !!d.monthly, stopped: !!d.stopped });
+      const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: !!d.monthly, stopped: !!d.stopped, ...await matching(q, c) });
     }
-    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: !!c.monthly, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name });
+    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: !!c.monthly, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name, ...await matching(q, c) });
   }
+
+  const shared = { route, path, body, q, db, mac, now, json, fail, text, hashes, token }, open = await follow(shared); if (open) return open;
 
   // Everything below belongs to one desk.
   const key = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), desk = key && await q('SELECT * FROM desks WHERE key_hash=?', await sha(key)).first();
   if (!desk) return fail(401, 'unknown desk');
+  const own = await follow({ ...shared, desk }); if (own) return own;
   const keysOf = list => Promise.all(list.map(h => mac(desk.space, h)));
 
   if (route === 'POST cards') {
@@ -103,7 +107,7 @@ export async function handle(req, env, now = Date.now()) {
 
   // Everything this desk has sent and heard, so a list opened again next week catches up without anyone pasting replies.
   if (route === 'GET cards') {
-    const { results } = await q("SELECT id,who,mode,made,answer,amount,monthly,answered,stopped,checked FROM cards WHERE desk=? AND (mode='ask' OR answered IS NOT NULL) ORDER BY made", desk.id).all(); return json({ cards: results });
+    const { results } = await q("SELECT id,who,mode,made,answer,amount,monthly,answered,stopped,checked FROM cards WHERE desk=? AND who NOT LIKE 'f:%' AND (mode='ask' OR answered IS NOT NULL) ORDER BY made", desk.id).all(); return json({ cards: results });
   }
 
   // The shelter's own knowledge goes in (who asked to stop, who gives monthly); who to leave alone comes out, without saying which rescuer wrote.

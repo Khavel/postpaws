@@ -6,3 +6,13 @@ CREATE TABLE IF NOT EXISTS marks (space TEXT NOT NULL, k TEXT NOT NULL, kind TEX
 CREATE INDEX IF NOT EXISTS marks_card ON marks (card);
 CREATE INDEX IF NOT EXISTS cards_desk ON cards (desk, made);
 CREATE INDEX IF NOT EXISTS desks_made ON desks (sandbox, made);
+-- Following an animal. A follower is a keyed hash and a secret inbox link; the address itself is not stored. grp 0 is never asked, so the platform can see what asking brings.
+CREATE TABLE IF NOT EXISTS animals (id TEXT PRIMARY KEY, desk TEXT NOT NULL, space TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, about TEXT NOT NULL, made INTEGER NOT NULL, home INTEGER);
+CREATE TABLE IF NOT EXISTS updates (id TEXT PRIMARY KEY, animal TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, ask TEXT, made INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS follows (id TEXT PRIMARY KEY, animal TEXT NOT NULL, desk TEXT NOT NULL, space TEXT NOT NULL, k TEXT NOT NULL, grp INTEGER NOT NULL, lang TEXT NOT NULL, made INTEGER NOT NULL, ended INTEGER, UNIQUE (animal, k));
+CREATE TABLE IF NOT EXISTS posts (card TEXT PRIMARY KEY, follow TEXT NOT NULL, upd TEXT NOT NULL, made INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS animals_space ON animals (space, made);
+CREATE INDEX IF NOT EXISTS updates_animal ON updates (animal, made);
+CREATE INDEX IF NOT EXISTS follows_desk ON follows (desk);
+CREATE INDEX IF NOT EXISTS posts_follow ON posts (follow, made);
+CREATE INDEX IF NOT EXISTS posts_upd ON posts (upd);
