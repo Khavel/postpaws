@@ -2,7 +2,7 @@
 
 **Subtitle:** Helps a shelter choose which past donors to write to, sends them news of the animal they helped, and stops several rescuers asking the same person at once.
 
-[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](https://www.kaggle.com/code/khavel21/postpaws-who-should-a-shelter-write-to) · [Code](https://github.com/Khavel/postpaws) · [Video](https://youtu.be/32ba5V242IQ)
+[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](https://www.kaggle.com/code/khavel21/postpaws-who-should-a-shelter-write-to) · [Code](https://github.com/Khavel/postpaws) · [Video](https://youtu.be/pDYrWkuqpIo)
 
 ## The problem
 
