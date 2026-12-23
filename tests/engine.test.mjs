@@ -12,7 +12,7 @@ const mk = (id, months, a, n = 1, x = {}) => ({ id, name: id, asks: [], holds: [
 const by = L => Object.fromEntries(E.sortDonors(L, M, { now }).donors.map(d => [d.id, d])), count = (L, k, o) => E.sortDonors(L, M, { now, ...o }).donors.filter(d => d.pile === k).length;
 test('piles', () => {
   const g = by([mk('new', 1, 50), mk('thanked', 1, 50, 1, { thanked: now }), mk('stop', 14, 500, 5, { stop: true }), mk('asked', 14, 500, 5, { asks: [now - 10 * E.DAY] }), mk('later', 14, 500, 5, { pause: now + 9 * E.DAY }), mk('good', 14, 100, 6), mk('old', 60, 100, 6), ...Array.from({ length: 30 }, (_, i) => mk('z' + i, 14, 30, 2))]);
-  assert.equal(g.new.pile, 'thank'); for (const k of ['thanked', 'stop', 'asked', 'later']) assert.equal(g[k].pile, 'rest', k); assert.equal(g.good.pile, 'write'); assert.ok(g.old.old);
+  assert.equal(g.new.pile, 'thank'); for (const k of ['thanked', 'stop', 'later']) assert.equal(g[k].pile, 'rest', k); assert.equal(g.asked.pile, 'sent'); assert.equal(g.good.pile, 'write'); assert.ok(g.old.old);
 });
 test('one-time donors are not an empty week', () => assert.ok(Object.values(by(Array.from({ length: 30 }, (_, i) => mk('d' + i, 14, 50)))).every(d => d.pile === 'write')));
 test('capacity reaches zero and counts this week', () => {
@@ -62,7 +62,7 @@ test('when asking changes nothing, a year of weekly rounds says so', () => {
   }
   const a = s.gave / s.n, b = h.gave / h.n, z = (a - b) / Math.sqrt(a * (1 - a) / s.n + b * (1 - b) / h.n); console.log(`no-effect check: sent ${a.toFixed(4)} of ${s.n}, held ${b.toFixed(4)} of ${h.n}, z ${z.toFixed(2)}`); assert.ok(Math.abs(z) < 3 && h.n > 500);
 });
-const stopped = (t, o) => { const r = load(t); return E.sortDonors(r.people, M, { now, holdout: false, mute: r.mute, ...o }).donors.filter(d => /asked you to stop/i.test(d.why)).map(d => d.name); };
+const stopped = (t, o) => { const r = load(t); return E.sortDonors(r.people, M, { now, holdout: false, mute: r.mute, ...o }).donors.filter(d => /asked you to stop|never messaged/i.test(d.why)).map(d => d.name); };
 test('a yes in any opt-out column counts, and so does a status or a note', () => {
   assert.deepEqual(stopped('Name,Date,Amount,Do not mail,Do not contact\nAnn,1/2/2025,50,No,Yes\nBen,1/2/2025,50,No,No'), ['Ann']);
   assert.deepEqual(stopped('Name,Date,Amount,Status,Notes\nAnn,1/2/2025,50,Unsubscribed,\nBen,1/2/2025,50,Active,nice chat\nCat,1/2/2025,50,Active,asked to stop in May'), ['Ann', 'Cat']);
@@ -79,3 +79,22 @@ test('a stray quote does not swallow the list', () => {
 test('a bank export with headings gives clean names and leaves charges out', () => {
   const r = load('Tarikh,Keterangan,Jumlah\n01/02/2025,DUITNOW TRF AHMAD BIN ALI,50.00\n02/02/2025,BANK CHARGES FEE,1.00\n03/02/2025,INSTANT TRANSFER FROM TAN MEI LING REF 8812,30.00'); assert.deepEqual(r.people.map(p => p.name), ['Ahmad Bin Ali', 'Tan Mei Ling']); assert.equal(r.skipped[0].why, 'not a gift');
 });
+
+test('a stop is heard however it is written, and ordinary notes are not stops', () => {
+  for (const s of ['STOP!', 'please stop messaging me', 'asked not to be contacted', 'opt out', 'DNC', 'do not text', "doesn't want to be contacted", 'no longer wants messages', 'berhenti', 'tidak mahu dihubungi', 'jangan hantar mesej', '不要再联系', '请勿打扰', '退订', '停止', 'asked to stop in May']) assert.ok(E.saysStop(s), s);
+  for (const s of ['no contact number', 'wants to stop by the shelter', 'do not call before 9am', 'not opted out', "don't stop writing", 'found at a bus stop', 'did not get the receipt we sent', 'Call after 5pm', '不要紧']) assert.ok(!E.saysStop(s), s);
+});
+test('opt-out headings and refused consent are read in any style', () => {
+  for (const [h, yes, no] of [['do_not_contact', 'TRUE', 'FALSE'], ['DoNotContact', '1', 'N/A'], ['DNC', 'Y', 'No.'], ['Subscribed', 'No', 'Yes'], ['退订', '是', '无'], ['WhatsApp consent', 'Withdrawn', 'yes'], ['Contact status', 'Unsubscribed', 'Active'], ['Last contacted', 'asked to stop 3/3/2025', '3/3/2025']]) assert.deepEqual(stopped(`Name,Date,Amount,${h},Phone\nAnn,1/2/2025,50,${yes},0123456789\nBen,1/2/2025,50,${no},0123456788`), ['Ann'], h);
+  assert.deepEqual(stopped('Name,Date,Amount,Consent,Mail consent\nAnn,1/2/2025,50,yes,no\nBen,1/2/2025,50,yes,yes'), ['Ann']);
+});
+test('one person is known by every phone and email on their rows', () => {
+  assert.equal(E.normPhone('+60 012-345 6789'), E.normPhone('012-345 6789'));
+  assert.equal(stopped('Name,Date,Amount,Phone,Stop\nAnn,1/2/2025,50,012-3456789 / 019-8765432,yes\nAnnie,1/2/2025,50,0198765432,').length, 2);
+});
+test('last-asked dates are read in lists, without a year, and on rows without a gift', () => {
+  const at = Date.UTC(2026, 11, 23), last = v => { const r = E.splitRows(`Name,Date,Amount,Last asked\nAnn,1/2/2025,50,\nAnn,,,${v}`), p = E.readGifts(r, E.guessColumns(r[0]), at).people[0]; return new Date(p.asks.at(-1)).toDateString(); };
+  for (const v of ['"01/03/2026, 10/12/2026"', '10 Dec', '10th Dec 2026', '"Dec 10, 2026"', '10/12']) assert.equal(last(v), 'Thu Dec 10 2026', v);
+  const r = E.splitRows('Name,Date,Amount,Last asked\nAnn,1/2/2025,50,last week'); assert.equal(E.readGifts(r, E.guessColumns(r[0])).badAsk, 1);
+});
+test('a title above the headings is stepped over', () => { const r = E.splitRows('Our donors 2026\nName,Date,Amount,Stop\nAnn,1/2/2025,50,yes'); assert.equal(E.headAt(r), 1); });

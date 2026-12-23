@@ -6,16 +6,17 @@ export const NEEDS = { Milo: ['physiotherapy for his leg', 900], Oyen: ['a month
 const B = [['Teh', 'cat'], ['Biskut', 'dog'], ['Pandan', 'cat'], ['Satay', 'dog'], ['Cendol', 'cat'], ['Boba', 'dog'], ['Roti', 'cat'], ['Kicap', 'dog'], ['Kaya', 'cat'], ['Coco', 'dog']];
 Object.assign(NEWS, { Teh: 'I moved out of the drain and into a laundry basket. It is a promotion.', Biskut: 'My cough is gone and I can finish a whole walk.' }); Object.assign(NEEDS, { Teh: ['eye drops and food', 260], Biskut: ['a heartworm course', 880] });
 export const KIND = Object.fromEntries([...A, ...B]);
+const OFF = ['Farah Aziz', 'Vincent Low', 'Sarah Chan', 'Haziq Salleh', 'Esther Koh', 'Nadia Rashid', 'Kelvin Chin']; // the people who asked to stop, with names nobody else on the list has
 // The second rescuer's list starts halfway through the first one's people, so 130 donors are on both.
 export function sampleCSV(second = false, now = Date.now()) {
   const rows = []; const two = v => String(v).padStart(2, '0');
   for (let j0 = 0; j0 < 260; j0++) { const i = j0 + (second ? 130 : 0), Z = second ? B : A;
-    const r = k => hash(`s${i}-${k}`), v = r('v'), P = POOLS[v < .4 ? 0 : v < .75 ? 1 : v < .92 ? 2 : 3], f = P[0][Math.floor(r('f') * P[0].length)], l = P[1][Math.floor(r('l') * P[1].length)], name = P === POOLS[1] ? `${l} ${f}` : `${f} ${l}`;
+    const r = k => hash(`s${i}-${k}`), v = r('v'), P = POOLS[v < .4 ? 0 : v < .75 ? 1 : v < .92 ? 2 : 3], f = P[0][Math.floor(r('f') * P[0].length)], l = P[1][Math.floor(r('l') * P[1].length)], off = i % 61 === 17, name = off ? OFF[(i - 17) / 61] : P === POOLS[1] ? `${l} ${f}` : `${f} ${l}`;
     const n = 1 + Math.floor(-Math.log(1 - r('n') * .985) * 2.6), base = [20, 30, 30, 50, 50, 100, 150][Math.floor(r('b') * 7)], last = 1 + Math.floor(r('r') ** .8 * 27), gap = 1.5 + r('g') * 5, fav = Math.floor(r('a') * Z.length);
     // an earlier round, invented like the rest, so the Replies page has something finished to show
     const old = last >= 8 && r('o') < .62, held = old && r('h') < .1, back = old && r('w') < (held ? .035 : .085), stamp = new Date(now - 95 * 864e5), st = `${two(stamp.getDate())}/${two(stamp.getMonth() + 1)}/${stamp.getFullYear()}`, log = [old && !held ? st : '', held ? st : ''];
     if (back) { const d = new Date(now - 80 * 864e5); rows.push([name, `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`, `RM ${base}`, Z[fav][0], '01' + (1 + i % 9) + '-555 ' + String(1000 + i), '', d.getTime(), ...log]); }
-    for (let j = 0; j < n; j++) { const d = new Date(now - (last + j * gap) * 30.4 * 864e5), an = Z[r('x' + j) < .75 ? fav : Math.floor(r('y' + j) * Z.length)]; const amt = Math.max(5, Math.round(base * [.5, 1, 1, 1, 1.5][Math.floor(r('m' + j) * 5)] / 5) * 5); rows.push([name, `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`, `RM ${amt}`, an[0], '01' + (1 + i % 9) + '-555 ' + String(1000 + i), i % 61 === 17 ? 'yes' : '', d.getTime(), ...log]); }
+    for (let j = 0; j < n; j++) { const d = new Date(now - (last + j * gap) * 30.4 * 864e5), an = Z[r('x' + j) < .75 ? fav : Math.floor(r('y' + j) * Z.length)]; const amt = Math.max(5, Math.round(base * [.5, 1, 1, 1, 1.5][Math.floor(r('m' + j) * 5)] / 5) * 5); rows.push([name, `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`, `RM ${amt}`, an[0], '01' + (1 + i % 9) + '-555 ' + String(1000 + i), off ? 'yes' : '', d.getTime(), ...log]); }
   }
   rows.sort((a, b) => a[6] - b[6]); if (!second) { rows.splice(40, 0, ['', '12/01/2025', 'RM 50', 'Milo', '', '']); rows.splice(90, 0, ['Jason Teoh', 'last Tuesday', 'RM 20', 'Kopi', '', '']); }
   return 'Name,Date,Amount,Animal,WhatsApp,Asked to stop,Asked on,Left alone on\n' + rows.map(r => [...r.slice(0, 6), r[7] || '', r[8] || ''].join(',')).join('\n');

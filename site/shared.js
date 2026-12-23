@@ -10,6 +10,6 @@ export const available = () => crypto.subtle ? call('GET', 'health').then(r => r
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 // A donor is known by phone and by email. A bare name cannot match people between rescuers, so it is mixed with the desk's key and works only for this desk.
 export async function donorKeys(p, key) {
-  const name = await sha(`n:${key}:${p.name.toLowerCase()}`), own = await Promise.all([p.phone && 'p:' + p.phone, p.email && 'e:' + p.email].filter(Boolean).map(sha)); return own.length ? { donors: own, also: [name] } : { donors: [name], also: [] };
+  const name = await sha(`n:${key}:${p.name.toLowerCase()}`), own = await Promise.all([...new Set([p.phone, ...(p.phones || [])])].filter(Boolean).slice(0, 4).map(v => 'p:' + v).concat([...new Set([p.email, ...(p.emails || [])])].filter(Boolean).slice(0, 4).map(v => 'e:' + v)).map(sha)); return own.length ? { donors: own, also: [name] } : { donors: [name], also: [] };
 }
 export const whoOf = async (p, key) => (await sha(`w:${key}:${p.id}`)).slice(0, 20); // lets this desk, and nobody else, tell whose card it was

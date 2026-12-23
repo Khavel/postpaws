@@ -17,7 +17,7 @@ const isId = v => typeof v === 'string' && /^[\w-]{20}$/.test(v);
 const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const isHash = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
 // A donor arrives as the hashes of their phone and email. `also` holds hashes that count when looking but are not written.
-const hashes = v => Array.isArray(v) ? [...new Set(v.filter(isHash))].slice(0, 3) : [];
+const hashes = v => Array.isArray(v) ? [...new Set(v.filter(isHash))].slice(0, 8) : [];
 const cleanCard = b => JSON.stringify({ g: text(b.g, 90), b: text(b.b, 420), s: text(b.s, 70), a: text(b.a, 60), k: text(b.k, 10), w: text(b.w, 2), d: text(b.d, 8), l: Array.isArray(b.l) ? b.l.filter(v => Number.isInteger(v) && v > 0 && v <= 1e4).slice(0, 3) : 0, ...(text(b.n, 60) && b.r > 0 ? { n: text(b.n, 60), r: +b.r, f: +b.f || 0 } : {}) });
 
 export async function handle(req, env, now = Date.now()) {
@@ -79,8 +79,8 @@ export async function handle(req, env, now = Date.now()) {
     const b = body.card || {}, mode = body.mode, donors = hashes(body.donors); if (!donors.length || typeof body.who !== 'string' || !/^[0-9a-f]{20}$/.test(body.who) || !['ask', 'thanks', 'preview'].includes(mode) || !text(b.g, 90) || !text(b.b, 420)) return fail(400, 'bad card');
     if (desk.sandbox && (await q('SELECT count(*) n FROM cards WHERE desk=?', desk.id).first()).n >= LIMIT.cards) return fail(429, 'this test desk is full');
     const keys = await keysOf(donors), look = [...keys, ...await keysOf(hashes(body.also))], id = isId(body.id) ? body.id : token(), holes = look.map(() => '?').join(',');
-    const twin = await q('SELECT desk,made FROM cards WHERE id=?', id).first(); if (twin) return twin.desk === desk.id ? json({ id, made: twin.made }) : fail(400, 'bad id'); // the desk is asking again because our first reply got lost
-    const insert = 'INSERT INTO cards (id,desk,space,donor,who,mode,body,made) SELECT ?,?,?,?,?,?,?,?', row = [id, desk.id, desk.space, keys.join(','), body.who, mode, cleanCard(b), now];
+    const twin = await q('SELECT desk,made,mode FROM cards WHERE id=?', id).first(); if (twin) return twin.mode === 'gone' ? fail(410, 'taken back') : twin.desk === desk.id ? json({ id, made: twin.made }) : fail(400, 'bad id'); // the desk is asking again because our first reply got lost
+    const insert = 'INSERT INTO cards (id,desk,space,donor,who,mode,body,made) SELECT ?,?,?,?,?,?,?,?', row = [id, desk.id, desk.space, keys.join(','), body.who, mode, cleanCard(mode === 'thanks' ? { ...b, l: 0, n: '' } : b), now];
     if (mode === 'preview') { await q(insert, ...row).run(); return json({ id }); }
     // One transaction checks every reason and takes the donor's next 60 days, or takes nothing. Two rescuers pressing Send together cannot both win.
     const busy = `FROM marks WHERE space=? AND k IN (${holes}) AND until>?${mode === 'thanks' ? " AND kind='stop'" : ''}`, seen = [desk.space, ...look, now];
@@ -89,10 +89,11 @@ export async function handle(req, env, now = Date.now()) {
     const d = await q(`SELECT max(kind='stop') stop, max(until) until, min(desk=?) mine ${busy}`, desk.id, ...seen).first(); return fail(409, 'blocked', { stop: !!d.stop, until: d.until, mine: !!d.mine });
   }
 
-  // Not sent after all: give the donor's 60 days back, unless they already answered.
+  // Not sent after all: give the donor's 60 days back, unless they already answered. The card itself stays, because the message may have gone out: if the donor opens it and says stop, that still counts.
   if (route === 'POST cards/cancel') {
-    const c = await q('SELECT * FROM cards WHERE id=?', path[1]).first(); if (!c) return json({ ok: true, gone: true }); if (c.desk !== desk.id || c.answer || c.stopped) return fail(404, 'nothing to undo');
-    await db.batch([q('DELETE FROM marks WHERE card=?', c.id), q('DELETE FROM cards WHERE id=?', c.id)]); return json({ ok: true });
+    const c = await q('SELECT desk FROM cards WHERE id=?', path[1]).first(); if (!c) return json({ ok: true, gone: true }); if (c.desk !== desk.id) return fail(404, 'nothing to undo');
+    const [off] = await db.batch([q("UPDATE cards SET mode='gone' WHERE id=? AND answer IS NULL AND stopped IS NULL", path[1]), q("DELETE FROM marks WHERE card=? AND kind='ask' AND EXISTS (SELECT 1 FROM cards WHERE id=? AND mode='gone')", path[1], path[1])]);
+    return off.meta.changes ? json({ ok: true }) : fail(404, 'nothing to undo');
   }
 
   // Did the money arrive? A monthly gift that never came does not protect the donor from later asks.
@@ -109,9 +110,10 @@ export async function handle(req, env, now = Date.now()) {
   if (route === 'POST people') {
     const list = (Array.isArray(body.people) ? body.people : []).slice(0, LIMIT.people).map(p => ({ own: hashes(p?.donors), also: hashes(p?.also), stop: p?.stop === true, monthly: p?.monthly === true, hold: +p?.hold > now - WINDOW && +p.hold <= now + DAY ? +p.hold : 0, lift: p?.lift === true })).filter(p => p.own.length), away = {};
     for (const p of list) { p.k = await keysOf(p.own); p.a = await keysOf(p.also); }
-    if (body.first) await q("DELETE FROM marks WHERE space=? AND desk=? AND kind IN ('monthly','hold') AND card=''", desk.space, desk.id).run(); // the list says afresh who gives monthly and who is being left alone
-    const write = list.flatMap(p => p.k.flatMap(k => [p.lift && q("DELETE FROM marks WHERE space=? AND k=? AND desk=? AND card='' AND kind='stop'", desk.space, k, desk.id), p.hold && mark(desk.space, k, 'hold', desk.id, '', p.hold + WINDOW), p.stop && mark(desk.space, k, 'stop', desk.id, '', FOREVER), p.monthly && mark(desk.space, k, 'monthly', desk.id, '', FOREVER)].filter(Boolean)));
-    for (let i = 0; i < write.length; i += 100) await db.batch(write.slice(i, i + 100));
+    // A list speaks for the people on it and for nobody else, so opening another list frees no one. Each kind is one statement, however long the list.
+    const own = (kind, on, until) => { const yes = list.filter(on), no = list.filter(p => !on(p)); return [q("DELETE FROM marks WHERE space=? AND desk=? AND card='' AND kind=? AND k IN (SELECT value FROM json_each(?))", desk.space, desk.id, kind, JSON.stringify(no.flatMap(p => p.k))), q("INSERT INTO marks (space,k,kind,desk,card,until) SELECT ?,json_extract(value,'$[0]'),?,?,'',json_extract(value,'$[1]') FROM json_each(?) WHERE true ON CONFLICT DO UPDATE SET until=excluded.until", desk.space, kind, desk.id, JSON.stringify(yes.flatMap(p => p.k.map(k => [k, until(p)]))))]; };
+    const part = body.first === undefined ? 1 : 0; // one person looked up on their own is not a list
+    await db.batch([...own('hold', p => p.hold, p => p.hold + WINDOW).slice(part), ...own('monthly', p => p.monthly, () => FOREVER).slice(part), ...own('stop', p => p.stop, () => FOREVER).slice(1), q("DELETE FROM marks WHERE space=? AND desk=? AND card='' AND kind='stop' AND k IN (SELECT value FROM json_each(?))", desk.space, desk.id, JSON.stringify(list.filter(p => p.lift).flatMap(p => p.k)))]);
     const { results } = await q('SELECT k,kind,desk,card,until FROM marks WHERE space=? AND until>?', desk.space, now).all(), by = new Map(); for (const r of results) by.set(r.k, [...(by.get(r.k) || []), r]);
     for (const p of list) { const r = [...p.k, ...p.a].flatMap(k => by.get(k) || []); if (r.length) away[p.own[0]] = { stop: r.some(x => x.kind === 'stop' && !(x.card && x.desk === desk.id)), cards: [...new Set(r.filter(x => x.kind === 'stop' && x.card && x.desk === desk.id).map(x => x.card))], until: Math.max(0, ...r.filter(x => x.kind !== 'stop' && x.desk !== desk.id).map(x => x.until)) }; }
     return json({ away });
