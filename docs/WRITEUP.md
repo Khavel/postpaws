@@ -81,4 +81,4 @@ This uses the 5% reply rate in our test data. We do not know which column is tru
 
 ## Data, licences and tools
 
-KDD Cup 1998: Ismail Parsa, UCI Machine Learning Repository, CC BY 4.0, doi.org/10.24432/C5401H. Code: MIT. This text: CC BY 4.0. The animals are drawn in code, and no PetFinder.my photo or listing is used. The code and text were written with AI assistance (Claude) and reviewed by the entrant.
+KDD Cup 1998: Ismail Parsa, UCI Machine Learning Repository, CC BY 4.0, doi.org/10.24432/C5401H. Code: MIT. This text: CC BY 4.0. The animals are drawn in code, and no PetFinder.my content is used. Code, text and video used AI assistance (Claude; synthetic voice: ElevenLabs) and were reviewed by the entrant.
