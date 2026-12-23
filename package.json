@@ -1,6 +1,12 @@
 {
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22.5" },
-  "scripts": { "start": "node server/node.js", "test": "node --test tests/engine.test.mjs tests/api.test.mjs" }
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server/node.js",
+    "test": "node --test tests/engine.test.mjs tests/api.test.mjs",
+    "deploy": "node server/setup.mjs"
+  }
 }

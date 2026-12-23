@@ -1,11 +1,9 @@
 {
-  // npx wrangler d1 create postpaws, put its id below, then:
-  // npx wrangler d1 execute postpaws --remote --file server/schema.sql
-  // npx wrangler secret put PEPPER   (and ADMIN_KEY, to issue real desks)
-  // npx wrangler deploy
+  // npm run deploy: creates the database if needed, its tables, and a random PEPPER the first time. Needs a Cloudflare login (npx wrangler login).
+  // To issue real desks: npx wrangler secret put ADMIN_KEY
   "name": "postpaws",
   "main": "server/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "postpaws", "database_id": "PUT_THE_ID_HERE" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "postpaws" }]
 }

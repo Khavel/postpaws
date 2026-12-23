@@ -115,7 +115,7 @@ async function take(d, mode, card, quiet) {
   const p = S.people.find(p => p.id === d.id), s = S, id = newId(), ask = { id, ...await donorKeys(p, s.link.key), who: await whoOf(p, s.link.key), mode, card }; let r = await call('POST', 'cards', ask, s.link.key);
   if (r.status === 0 || r.status >= 500) r = await call('POST', 'cards', ask, s.link.key); // the same id, so a card that did get through is not made twice
   s.busy = Date.now(); if (r.id) { if (mode === 'ask') s.cards.set(p.id, { id: r.id, made: r.made }); return r.id; }
-  s.why = r.status === 409 ? 'taken' : r.status === 429 ? 'full' : 'down'; if (r.status === 0 || r.status >= 500) s.limbo.push({ id, until: Date.now() + 18e4 });
+  if (quiet) quiet.why = r.status === 409 ? 'taken' : r.status === 429 ? 'full' : 'down'; if (r.status === 0 || r.status >= 500) s.limbo.push({ id, until: Date.now() + 18e4 });
   if (r.status === 409) { if (r.stop) { p.deskStop = true; p.deskTag = s.tag; restop(p); } else if (!r.mine) p.away = r.until; if (quiet) return ''; toast(r.stop ? `${p.name} has asked not to be written to. Nothing was sent.` : r.mine ? `You have already written to ${p.name}. Nothing was sent.` : `Another rescuer has just written to ${p.name}. Nothing was sent.`); if (S === s) { if (r.mine) S.tell = true; refresh(); } } else if (!quiet) toast(r.status === 429 ? 'This test desk is full. Open the sample again for a new one.' : 'The shared desk is not answering, so nothing was sent. Try again in a minute.'); return '';
 }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(15)))).replace(/\+/g, '-').replace(/\//g, '_');
@@ -156,9 +156,14 @@ async function prepareAll() {
   const reach = d => S.sample || d.phone || d.email, pile = pool().filter(d => d.pile === 'write').sort((a, b) => b.rank - a.rank), told = pile.filter(d => S.news[fav(d)?.animal || '*']), go = told.filter(reach), silent = [...new Set(pile.filter(d => !told.includes(d)).map(d => fav(d)?.animal || 'your animals'))];
   if (!told.length) return toast(`Write some news first. None yet from ${silent.slice(0, 4).join(', ')}.`); if (!go.length) return toast('No one here has a phone or email on the list, so a file would not help. Send these one at a time.');
   const before = copyLog(), made = [], left = { taken: 0, full: 0, down: 0 }, button = $('#all'), link = s.link; button.disabled = true; s.taking++;
-  try { for (const [i, d] of go.entries()) { button.textContent = `Preparing ${i + 1} of ${go.length}`; const id = link ? await take(d, 'ask', compose(d).parts(), true) : ''; if (link && !id) { if (s.why === 'full' || s.why === 'down' && s.limbo.length > 2) { left[s.why] += go.length - i; break; } left[s.why]++; continue; } made.push([d, id, messageOf(d, id)]); } } finally { s.taking--; }
+  try {
+    for (let i = 0, stop = ''; i < go.length; i += 5) { // five at a time: quick, and gentle on the desk
+      const five = go.slice(i, i + 5); if (stop) { left[stop] += five.length; continue; } button.textContent = `Preparing ${Math.min(i + 5, go.length)} of ${go.length}`;
+      await Promise.all(five.map(async d => { const no = {}, id = link ? await take(d, 'ask', compose(d).parts(), no) : ''; if (!link || id) return made.push([d, id, messageOf(d, id)]); left[no.why]++; if (no.why !== 'taken') stop = no.why; }));
+    }
+  } finally { s.taking--; }
   const why = [left.taken && `${left.taken} left out: another rescuer wrote first, or they asked to stop.`, left.full && `${left.full} left out: this test desk is full.`, left.down && `${left.down} left out: the shared desk did not answer.`, told.length > go.length && `${told.length - go.length} left out: no phone or email on the list.`, silent.length && `No news yet from ${silent.slice(0, 4).join(', ')}, so their donors wait.`].filter(Boolean).join(' ');
-  if (!made.length) { refresh(); return toast(`Nothing was prepared. ${why}`); }
+  made.sort((a, b) => b[0].rank - a[0].rank); if (!made.length) { refresh(); return toast(`Nothing was prepared. ${why}`); }
   for (const [d] of made) markSent(S.people.find(p => p.id === d.id)); S.tell = true; S.sentAt = Date.now();
   saveCSV([['Name', 'WhatsApp', 'Email', 'Message'], ...made.map(([d, , m]) => [d.name, S.sample ? '' : d.phone, d.email, m])], 'postpaws-this-week.csv');
   // Cards are taken back one by one. Those the desk could not be asked about stay on the button for another try.
