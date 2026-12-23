@@ -1,0 +1,132 @@
+1
+00:00:00,250 --> 00:00:05,450
+Two animal rescuers, side by side, and one kind donor they both know.
+
+2
+00:00:05,450 --> 00:00:07,750
+The first sends her a postcard.
+
+3
+00:00:07,750 --> 00:00:11,850
+A moment later, the second tries to write to the same person.
+
+4
+00:00:11,850 --> 00:00:13,650
+And Postpaws stops it.
+
+5
+00:00:13,650 --> 00:00:18,600
+One ask in sixty days, for every rescuer who shares the desk.
+
+6
+00:00:18,850 --> 00:00:23,250
+It starts with one update. This is a made-up listing for Bobby.
+
+7
+00:00:23,250 --> 00:00:25,750
+His rescuer writes what happened to him this week,
+
+8
+00:00:25,750 --> 00:00:29,000
+and sends it to the people who paid for his care.
+
+9
+00:00:29,250 --> 00:00:33,530
+A model trained on real donations reads the shelter’s own gift list,
+
+10
+00:00:33,530 --> 00:00:36,370
+and puts the most promising people first.
+
+11
+00:00:36,370 --> 00:00:39,170
+Those who gave recently only get thanks.
+
+12
+00:00:39,170 --> 00:00:42,500
+Anyone who asked to stop is left in peace.
+
+13
+00:00:42,750 --> 00:00:47,850
+This is what the donor sees. What the animal needs, and what it costs.
+
+14
+00:00:47,850 --> 00:00:54,830
+They can give once, give every month, say not now, or ask the shelter to stop writing.
+
+15
+00:00:54,830 --> 00:00:57,790
+The answer reaches the shelter within seconds.
+
+16
+00:00:57,790 --> 00:01:03,100
+And a gift is only a claim, until the shelter confirms that the money arrived.
+
+17
+00:01:03,350 --> 00:01:07,350
+When time is short, one button prepares the whole week.
+
+18
+00:01:07,350 --> 00:01:09,650
+Every card is checked against the shared limit,
+
+19
+00:01:09,650 --> 00:01:13,470
+and saved in a file that a mail or messaging tool can send from.
+
+20
+00:01:13,470 --> 00:01:17,300
+If it was a mistake, one button takes it all back.
+
+21
+00:01:17,550 --> 00:01:24,350
+Does choosing work? We tested it on 96,000 real donors the model had never seen.
+
+22
+00:01:24,350 --> 00:01:27,870
+Say there is time to write to 15 in every 100.
+
+23
+00:01:27,870 --> 00:01:33,070
+Aiming for money, it would have reached 8% more than the best simple rule we tried.
+
+24
+00:01:33,070 --> 00:01:37,710
+Aiming for people, 28% more givers, but less money.
+
+25
+00:01:37,710 --> 00:01:40,000
+So the shelter chooses.
+
+26
+00:01:40,250 --> 00:01:45,170
+It has limits. These were American donors, answering paper letters,
+
+27
+00:01:45,170 --> 00:01:47,970
+and on a short list, luck matters.
+
+28
+00:01:47,970 --> 00:01:54,500
+So on longer lists, about one in ten people is left alone, to learn whether writing really helps.
+
+29
+00:01:54,750 --> 00:01:57,710
+The scoring runs on the shelter’s own device.
+
+30
+00:01:57,710 --> 00:02:04,100
+The shared desk fits in a free hosting plan, and there are no paid AI calls.
+
+31
+00:02:04,350 --> 00:02:08,430
+The donors, animals and payments you saw are invented.
+
+32
+00:02:08,430 --> 00:02:13,470
+The model, the shared limit and the answers are real, and you can try them now.
+
+33
+00:02:13,470 --> 00:02:20,300
+Postpaws. Write to the people who helped before, and not too often.
+
