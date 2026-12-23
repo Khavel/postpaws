@@ -2,7 +2,7 @@
 
 **Subtitle:** One rescuer writes one update. Past donors get a postcard from the animal they helped, and rescuers who share a desk share one limit on asking.
 
-[Live demo](DEMO_URL) · [Notebook](NOTEBOOK_URL) · [Code](https://github.com/Khavel/postpaws) · [Video](VIDEO_URL)
+[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](NOTEBOOK_URL) · [Code](https://github.com/Khavel/postpaws) · [Video](VIDEO_URL)
 
 ## The problem
 
@@ -18,7 +18,7 @@ Postpaws treats a donor's attention as the thing to spend carefully.
 4. **The donor answers on the card:** give once, give monthly, not now, or stop. With the shared desk on, the answer reaches the shelter's page in seconds. Without it, the donor sends back a short WhatsApp code that the shelter pastes in. A gift counts as claimed until the shelter confirms the money arrived.
 5. **Rescuers on the same desk share one limit.** Sending a card takes that donor's next 60 days. If two rescuers press Send together, one goes out and the other is told. A stop reaches all of them too. Donors are matched by phone or email; someone known only by name, or whose phone and email both changed, can't be recognised.
 
-For PetFinder.my, the [listing page](DEMO_URL/listing.html) shows how one update could start this from a pet's own listing. To see the shared limit work, open the sample shelter, then its "second rescuer" link, and write to the same person from both.
+For PetFinder.my, the [listing page](https://postpaws.ceja-pontejos.workers.dev/listing.html) shows how one update could start this from a pet's own listing. To see the shared limit work, open the sample shelter, then its "second rescuer" link, and write to the same person from both.
 
 ## The model, tested on real gifts
 
