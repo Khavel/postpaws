@@ -1,6 +1,7 @@
 // Following an animal. A visitor presses Follow; every update the rescuer writes reaches each follower as a postcard.
 // Postcards are ordinary cards (api.js), so an answer, a stop and the 60-day limit work the same for followers and past donors.
-export const WINDOW = 60 * 864e5, FOREVER = 9e15, LADDER = [10, 25, 50];
+import { ladder } from '../site/engine.js';
+export const WINDOW = 60 * 864e5, FOREVER = 9e15, LADDER = [10, 25, 50]; // for people who have never given
 const MAX = { animals: 30, followers: 500, updates: 60 }, KINDS = ['news', 'ask', 'home'], LANGS = ['en', 'ms', 'zh'];
 const HI = { en: n => `Hello, it's ${n}`, ms: n => `Hai, ini ${n}`, zh: n => `你好！我是${n}` }, SIGN = { en: d => `With love from ${d}`, ms: d => `Salam sayang daripada ${d}`, zh: d => `${d} 敬上` };
 const MON = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' '), money = v => Math.round(+v * 100) / 100;
@@ -92,7 +93,9 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
     else return json({ id, ...await reach(q, id) }); // the first reply got lost
     const ask = kind === 'ask' ? { need: text(body.need, 60).trim(), goal, had, cap: sponsor ? cap : 0, sponsor: cap ? sponsor : '' } : null, date = new Date(now), d = `${date.getUTCDate()} ${MON[date.getUTCMonth()]}`;
     const { results: to } = await q("SELECT id,k,lang FROM follows f WHERE animal=? AND ended IS NULL AND NOT EXISTS (SELECT 1 FROM marks m WHERE m.space=f.space AND m.k=f.k AND m.kind='stop' AND m.until>?)", a.id, now).all();
-    const rows = JSON.stringify(to.map(f => { const base = { g: HI[f.lang](a.name).slice(0, 90), b: say, s: SIGN[f.lang](a.desk_name).slice(0, 70), a: a.name, k: a.kind, w: f.lang, d }; return [f.id, token(), f.k, JSON.stringify({ ...base, l: 0 }), ask ? JSON.stringify({ ...base, l: LADDER, n: ask.need, r: goal, f: had }) : '']; }));
+    // Someone who has given is offered amounts around their last gift. On real donors that predicted the next gift better than our model did (analysis/train.py).
+    const { results: gave } = ask ? await q("SELECT donor,amount FROM (SELECT donor,amount,row_number() OVER (PARTITION BY donor ORDER BY answered DESC,id) n FROM cards WHERE space=? AND answer='GAVE' AND donor IN (SELECT value FROM json_each(?))) WHERE n=1", a.space, JSON.stringify(to.map(f => f.k))).all() : { results: [] }, last = new Map(gave.map(g => [g.donor, g.amount]));
+    const rows = JSON.stringify(to.map(f => { const base = { g: HI[f.lang](a.name).slice(0, 90), b: say, s: SIGN[f.lang](a.desk_name).slice(0, 70), a: a.name, k: a.kind, w: f.lang, d }; return [f.id, token(), f.k, JSON.stringify({ ...base, l: 0 }), ask ? JSON.stringify({ ...base, l: last.has(f.k) ? ladder(last.get(f.k)) : LADDER, n: ask.need, r: goal, f: had }) : '']; }));
     const v = i => `json_extract(value,'$[${i}]')`, put = (mode, i, where) => `INSERT INTO cards (id,desk,space,donor,who,mode,body,made) SELECT ${v(1)},?,?,${v(2)},'f:'||${v(0)},'${mode}',${v(i)},? FROM json_each(?) WHERE ${where}`;
     // One transaction. The request goes to followers who may be asked, have had a postcard before, and whom nobody has asked in 60 days. Everyone else gets the same news without it.
     // Whatever changed since the list was read counts: a person who left or stopped gets nothing, and an animal that found a home sends nothing more.

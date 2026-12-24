@@ -1,0 +1,76 @@
+{
+ "n": 50083,
+ "gave": 1034,
+ "auc_carried_over": 0.664,
+ "auc_retrained": 0.716,
+ "top15pct": {
+  "Postpaws model, most money": {
+   "money": 22705,
+   "people": 285
+  },
+  "Postpaws model, most people": {
+   "money": 8836,
+   "people": 389
+  },
+  "Biggest gift first": {
+   "money": 25681,
+   "people": 296
+  },
+  "Most gifts a year first": {
+   "money": 16461,
+   "people": 447
+  },
+  "Most recent first": {
+   "money": 13318,
+   "people": 351
+  },
+  "Retrained here, most money": {
+   "money": 25359,
+   "people": 412
+  },
+  "Retrained here, most people": {
+   "money": 16714,
+   "people": 454
+  },
+  "Anyone, at random": {
+   "money": 6879,
+   "people": 155
+  }
+ },
+ "money_minus_biggest_gift_first_ci95": [
+  -4684.325,
+  -1458.5
+ ],
+ "people_minus_most_gifts_a_year_ci95": [
+  -90.0,
+  -27.0
+ ],
+ "money_times_random_ci95": [
+  3.016,
+  3.555
+ ],
+ "sponsor": {
+  "letters": [
+   16687,
+   33396
+  ],
+  "replies": [
+   0.0179,
+   0.022
+  ],
+  "per_letter": [
+   0.813,
+   0.967
+  ],
+  "more_replies": 0.234,
+  "more_replies_ci95": [
+   0.082,
+   0.409
+  ],
+  "more_money": 0.189,
+  "more_money_ci95": [
+   -0.002,
+   0.434
+  ]
+ }
+}

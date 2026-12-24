@@ -4,6 +4,8 @@ H=os.path.dirname(os.path.abspath(__file__)); s=open(H+'/train.py').read(); md,c
 s=s[s.index('import json,sys'):]; s=re.sub(r"D=sys\.argv\[1\].*?OUT=sys\.argv\[2\];","OUT='.';",s,flags=re.S)
 cuts=['L=pd.read_csv','X,XV=F(L),F(V)','res={\'unit\'','m=Simple().fit(X,y,a); p,q=m.ev(XV)','b=pd.qcut(e,10','r6=lambda'] ; idx=[0]+[s.index(c) for c in cuts]+[len(s)]; part=[s[a:b].strip() for a,b in zip(idx,idx[1:])]
 part[-1]=part[-1].replace("print(json.dumps(res,indent=1))","print(open('model.json').read()[:700])")
+second=open(H+'/second.py').read(); second=second[second.index('import json'):].replace("D = sys.argv[1]; OUT = pathlib.Path(__file__).with_name('second.json')","OUT = pathlib.Path('second.json')")
+timing=open(H+'/timing.py').read(); timing=timing[timing.index('import json'):].replace("pathlib.Path(__file__).with_name('timing.json')","pathlib.Path('timing.json')").replace("if __name__ == '__main__': print(json.dumps(main(), indent=1))","out = main(); display(pd.DataFrame({(w, k): {r: v[k] for r, v in out[w].items()} for w in ('new worlds', 'harsher worlds') for k in ('share_of_best', 'worst_tenth')})); print({k: v for k, v in out.items() if 'worlds' not in k or k.startswith('chosen')})")
 C=[md("""# Postpaws: who should a shelter write to?
 Shelters have more past donors than time, and donors have limited patience. This notebook trains and tests the model behind **Postpaws**, which decides who gets a postcard this week.
 
@@ -36,5 +38,19 @@ md("""* **Gift size:** a person's last gift predicts the next one better than th
 * **People with one gift:** the model can hardly tell them apart. Most donors in this data had given several times; a small rescuer's list may not look like that.
 * **Cause:** everyone in this data was written to. It shows who gives when asked, not who gives *because* they were asked. The app leaves one in ten of each batch alone so that can be measured.
 * **Place and time:** American donors, letters, 1997. Reply rates in Malaysia must be learned from Malaysian replies, and the app does that."""),
-md("## 6. Export to the browser"),code(part[6])]
+md("## 6. Export to the browser"),code(part[6]),
+md("""## 7. Another charity: choosing holds up, our lead does not
+A second charity wrote to 50,083 past donors in 2005 (Dean Karlan and John A. List, *Does Price Matter in Charitable Giving?*, American Economic Review, 2007). Five of the twelve facts exist in both files, so we fit those five on KDD Cup 1998 and carry the model over untouched.
+
+The same mailing was a randomised trial of a sponsor who matches every gift, so it also shows what a sponsor adds. The file is downloaded from a public teaching repository and is not redistributed here."""),
+code(second),
+md("""**What it says.** Writing to the 15% the carried-over model picks would have reached 3.3 times what a random pick does. But the plain rule *biggest gift first* reaches more (the interval is entirely on its side), and *most gifts a year first* finds more givers. Retrained on this charity's own donors, the model only draws level. So: choosing matters a lot, our model is one good way to choose, and a new place needs its own data before anyone trusts it over a simple rule.
+
+**The sponsor.** With a sponsor, 23% more people gave (95% interval 8% to 41%). Money per letter rose 19%, just short of conclusive. This is why Postpaws lets a named sponsor double gifts."""),
+md("""## 8. How often may a follower be asked?
+No public data set we know of records following, news, requests and gifts together. So this part is a **simulation**, and it does not say how much following would raise. It asks which rule holds up when the unknowns are left wide open, with ranges tied to published field experiments where there are any."""),
+code(timing),
+md("""**What it says.** No fixed gap wins everywhere. Asking with every update is best where people do not tire, and brings almost nothing after two years in the harsher worlds, because half of them leave. Sixty days is a cautious middle: about half of the best possible in the first set of worlds, and 62% in the harsher ones. Learning the gap from a platform's own followers does better than any fixed rule in both, but only with tens of thousands of followers. With 500 it hardly helps.
+
+So Postpaws starts at 60 days and never asks one follower in five, which is what a platform needs to measure whether asking pays. In half of the simulated worlds, a year with about 29,000 followers would settle it. That is a platform's number, not a shelter's.""")]
 n=nb.v4.new_notebook(cells=C,metadata={'kernelspec':{'name':'python3','display_name':'Python 3','language':'python'}}); nb.write(n,H+'/../notebook/postpaws.ipynb')

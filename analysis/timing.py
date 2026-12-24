@@ -2,7 +2,7 @@
 so this does not estimate how much following would raise. It asks which rule holds up when the unknowns are wide open.
 
 Each "world" draws the unknowns from ranges anchored on published field experiments where there are any:
-  gifts per request   Damgaard & Gravert (2018 working paper 2016-03): 0.35 % to 0.65 % per email to past donors. Range 0.03 % to 2 %.
+  gifts per request   Damgaard & Gravert (Aarhus working paper 2016-03): 0.35 % to 0.65 % per email to past donors. Range 0.03 % to 2 %.
   leaving             Same paper: a second request took leaving from 2.14 % to 3.67 %; other mailings 0.30 % to 0.60 %.
   tiredness           van Diepen, Donkers & Franses (2009): mailings irritate, giving did not fall. So "no effect" is inside the range.
   news warms people   Samek & Longfield (2023): thank-you calls to about 500,000 new donors did not change giving. So is "no effect" here.
