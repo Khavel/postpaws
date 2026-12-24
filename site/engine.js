@@ -80,7 +80,7 @@ export function readGifts(rows, col, now = Date.now()) {
   for (const { r, n, name, phone, email, phones, emails } of lines) {
     const known = byName.get(name.toLowerCase()), id = phone || owner.get(email) || email || (known?.size === 1 ? [...known][0] : name.toLowerCase());
     const t = readDate(at(r, 'date'), monthFirst), a = readAmount(at(r, 'amount')), animal = at(r, 'animal');
-    const why = bank && NOTGIFT.test(at(r, 'donor')) ? 'not a gift' : SUM.test(name) && !phone && !email ? 'a total, not a gift' : ANON.test(name) && !phone && !email ? 'gave without a name' : !name ? 'no name' : isNaN(t) ? `can't read the date "${at(r, 'date')}"` : t > now + DAY ? 'date is in the future' : !(a > 0) ? `can't use the amount "${at(r, 'amount')}"` : '';
+    const why = bank && NOTGIFT.test(at(r, 'donor')) ? 'not a gift' : SUM.test(name) && !phone && !email ? 'a total, not a gift' : ANON.test(name) && !phone && !email ? 'gave without a name' : !name ? 'no name' : isNaN(t) ? `can't read the date "${at(r, 'date')}"` : t > now + DAY ? 'date is in the future' : r.length > rows[0].length && /^\d{3}(\.\d+)?$/.test((r[col.amount + 1] || '').trim()) ? 'an amount split by its own comma, write 1000.50 or "1,000.50"' : !(a > 0) ? `can't use the amount "${at(r, 'amount')}"` : '';
     const p = people.get(id) || { id, name, phone, email, emails: new Set(), phones: new Set(), note: '', gifts: [], stop: false, asks: [], holds: [], thanked: 0, pause: 0, monthly: 0, stopTyped: false, stopCards: new Set(), pauseCard: '' }; if (at(r, 'restcard')) p.pauseCard = at(r, 'restcard'); if (at(r, 'listkey')) key = at(r, 'listkey');
     for (const e of emails) p.emails.add(e); for (const x of phones) p.phones.add(x); if (!p.note && !stops.some(i => !NO.test((r[i] || '').trim()))) p.note = noteOf(r); const off = offOf(r); if (off) { p.stop = true; for (const v of /^(yes|card:[\w-]{20}|desk:\w+|heard)( (yes|card:[\w-]{20}|desk:\w+|heard))*$/.test(off) ? off.split(' ') : ['yes']) { if (v.startsWith('card:')) p.stopCards.add(v.slice(5)); else if (v.startsWith('desk:')) { p.deskStop = true; p.deskTag = v.slice(5); } else if (v === 'heard') p.heardStop = true; else p.stopTyped = true; } if (!phone && !email) for (const k of known || []) if (people.get(k)) people.get(k).stop = people.get(k).stopTyped = true; else stopLater.add(k); } if (consents.some(i => { const v = (r[i] || '').trim(); return v && (NO.test(v) || REFUSED.test(v)); })) p.stop = p.stopTyped = true; if (stopLater.has(id)) p.stop = p.stopTyped = true; // an opt-out counts even on a row that is otherwise unreadable
     const extra = [...new Set(notes.map(i => (r[i] || '').trim()).filter(v => v && !NO.test(v) && !/^(active|ok|paid|received|yes|ya|完成|已收)$/i.test(v)))].join('; ').slice(0, 120); if (extra && !p.remark?.includes(extra)) p.remark = (p.remark ? p.remark + '; ' : '') + extra;
@@ -185,10 +185,11 @@ export function enough(need, { rate, gift, sure }, most) {
   const covers = n => { const m = n * rate * gift; return m - .8416 * Math.sqrt(m * gift * SPREAD + m * m / sure) >= need; };
   if (!covers(most)) return { n: most, covered: false }; let lo = 0, hi = most; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (covers(mid)) hi = mid; else lo = mid; } return { n: hi, covered: true };
 }
-// One wave of a request: ask enough people for half of what is missing, wait, count, and ask again only while money is still missing. The shares were chosen on the learning file.
-// No wave takes more than half of the people who are left, or 20, so a wrong guess never uses everyone up at once.
-export const SHARE = [.5, .7, 1, 1.5], WAVES = 6, WAIT = 5 * 864e5;
-export const wave = (rest, { rate, gift }, i, free) => Math.min(free, Math.max(1, Math.ceil(SHARE[Math.min(i, SHARE.length - 1)] * rest / (rate * gift))), Math.max(20, Math.ceil(free / 2)));
+// One wave of a request: ask enough people for part of what is missing, wait, count, and ask again only while money is still missing.
+// While the rate is uncertain, a wave counts on one HOPE standard deviations better than expected. Too few people asked can be mended in five days, too many can't. Shares and hope were chosen on the learning file.
+// No wave takes more than half of the people who are left, or 20.
+export const SHARE = [.7, .7, 1, 1.5], HOPE = 3, WAVES = 6, WAIT = 5 * 864e5;
+export const wave = (rest, { rate, gift, sure }, i, free) => Math.min(free, Math.max(1, Math.ceil(SHARE[Math.min(i, SHARE.length - 1)] * rest / (rate * (1 + HOPE / Math.sqrt(sure)) * gift))), Math.max(20, Math.ceil(free / 2)));
 export const learnedScale = (gave, expected) => (gave + 5) / (expected + 5); // starts at 1 and moves only as fast as finished replies come in
 // The key is a random word kept with the list. Without it, a code could be traced back to a phone number by trying them all.
 export const codeOf = (id, key = '') => 'PP' + Math.floor(hash(`${id}#${key}`) * 36 ** 7).toString(36).toUpperCase().padStart(7, '0');

@@ -16,3 +16,4 @@ button,.btn{max-width:100%;overflow-wrap:anywhere}.stack>*,.pet>*,.write>*{min-w
 .try{border:1.5px dashed var(--line);border-radius:8px;padding:10px 14px 14px;margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-width:0}.try legend{font-weight:700;font-size:15px;padding:0 6px}.try .note{flex-basis:100%;margin:0}input[type=file]{max-width:100%}
 td+td{white-space:nowrap}
 .soon{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.write .soon input,.soon input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;padding:0}
+.try .today{flex-basis:100%;margin:0}

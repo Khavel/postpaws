@@ -49,15 +49,23 @@ md("""**What it says.** Writing to the 15% the carried-over model picks would ha
 
 **The sponsor.** With a sponsor, 23% more people gave (95% interval 8% to 41%). Money per letter rose 19%, just short of conclusive. This is why Postpaws lets a named sponsor double gifts."""),
 md("""## 8. How many people should one request go to?
-This is the model in the main part of Postpaws. A request for RM 200 does not need every follower, and everyone who is asked is then left alone for 60 days. So the app asks in waves: enough people for half of what is missing, five days of waiting, and more people only while money is still missing.
+This is the model in the main part of Postpaws. A request for RM 200 does not need every follower, and everyone who is asked is then left alone for 60 days. So the app asks in waves: some people first, five days of waiting, and more people only while money is still missing.
 
-It learns one reply rate and one typical gift from earlier waves. The number of givers is treated as a Poisson count. The rate starts from a guess that may be wrong by a factor of three or so. The size of the waves (half of what is missing, then 0.7, 1 and 1.5 times) is chosen on the learning file from seven candidates. Everything else is measured on donors the model has never seen.
+It learns one reply rate and one typical gift from earlier waves. The number of givers is a Poisson count, and the rate has a wide prior, because the three rates we have (0.65%, 2.1% and 5.1%) differ by a factor of eight. A wave is 0.7, 0.7, 1 and then 1.5 times what should pay for the rest. **While the rate is uncertain, the wave counts on one three standard deviations better than expected, so it asks fewer people.** Too few can be mended in five days, too many can't. The sizes and the three were chosen on the learning file (`tuning`).
 
-**A trap.** A need closes when it is paid for. After that nobody else can give, so its last wave shows fewer givers than there would have been. The likelihood therefore uses the chance of *at least* that many. `trap` shows the same waves without this correction.
+**The test** follows a calendar. 20,000 people, 60 days, needs that come in during the first 45, a quarter more of them than everyone could pay for. All open needs send their waves from the same pool, nobody is asked twice, and only waves at least five days old teach the rate.
 
-**An assumption.** The files do not say how fast people answered. We try two cases: 80% or 50% of the gifts arrive before the next wave."""),
+**An assumption.** The files do not say how fast people answered. We try two cases: 80% or 50% of the gifts still to come arrive before the next wave."""),
 code(enough),
-md("""**What it says.** Look at `period`: how many needs 20,000 people can pay for in 60 days, when nobody is asked twice. Every simple rule fails somewhere. Asking everyone pays for one need. The simple sum (cost divided by the average gift per letter) leaves most needs short unless it is topped up, and even topped up it pays for almost nothing where few people answer. Counting paid needs as if everyone had answered (`trap`) changes little once requests go out in waves. Waves of 100 match Postpaws when 100 happens to fit the need, and pay for almost nothing when needs are larger or answers rarer. The adaptive waves are at or near the top in all five cases. When only half of the gifts arrive in time they lose some of that lead, and waves of 100 do a little better in two of the five.
+md("""**What it says.** `calendar` holds the needs paid for. Asking again only when money is missing is what matters most: the simple sum (cost divided by the average gift per letter) pays for 36 of 99 needs when it asks once and 56 when it is topped up. Postpaws pays for 55 or 56, so on familiar ground it is no better than a topped-up sum.
+
+Its use is on unfamiliar ground. Where people answer as rarely as to an email, the topped-up sum pays for almost nothing and Postpaws for 6 of 13. Waves of 100 fail on needs of $1,000. Waves of 300 never collapse, but pay for fewer needs everywhere.
+
+**Does it need a model at all?** We tried a plain average of the answers so far in its place. It does as well in four of five cases. In the fifth, where the first guess is far too low, it asks far too many people at once and pays for 18 needs against 54. That is what knowing how unsure you are is worth.
+
+When only half of the gifts arrive in time every rule that waits loses, and simple top-ups or waves of 100 come out one or two needs ahead in two of the five cases.
+
+**One animal rarely has enough followers.** `herds` gives each person one animal to follow. With 200 followers each, an animal that can only ask its own pays for 11 of 99 needs. If half the people let other animals write to them, 37 are paid for. This is why the app asks for that permission.
 
 **When a need cannot wait** the app asks once, with a margin for luck. `one_need` shows that this covers the need 79 to 80 times in 100, against an aim of 80. The simple sum covers 43 to 46 in 100.
 

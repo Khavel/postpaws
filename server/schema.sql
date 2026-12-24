@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS animals (id TEXT PRIMARY KEY, desk TEXT NOT NULL, spa
 CREATE TABLE IF NOT EXISTS updates (id TEXT PRIMARY KEY, animal TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, ask TEXT, made INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS follows (id TEXT PRIMARY KEY, animal TEXT NOT NULL, desk TEXT NOT NULL, space TEXT NOT NULL, k TEXT NOT NULL, grp INTEGER NOT NULL, lang TEXT NOT NULL, made INTEGER NOT NULL, ended INTEGER, UNIQUE (animal, k));
 CREATE TABLE IF NOT EXISTS posts (card TEXT PRIMARY KEY, follow TEXT NOT NULL, upd TEXT NOT NULL, made INTEGER NOT NULL, match REAL);
+-- People who said other animals may write to them too.
+CREATE TABLE IF NOT EXISTS wider (space TEXT NOT NULL, k TEXT NOT NULL, PRIMARY KEY (space, k)) WITHOUT ROWID;
 -- A small JPEG the rescuer adds, re-encoded in the browser, so it carries no location or camera data.
 CREATE TABLE IF NOT EXISTS photos (animal TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS animals_space ON animals (space, made);

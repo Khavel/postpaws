@@ -75,7 +75,7 @@ export async function handle(req, env, now = Date.now()) {
       ]);
       const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: d.monthly === 1, stopped: !!d.stopped, ...await matching(q, c) });
     }
-    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: c.monthly === 1, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name, ...await matching(q, c) });
+    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: c.monthly === 1, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name, ref: c.id.slice(0, 6).toUpperCase(), ...await matching(q, c) });
   }
 
   const shared = { route, path, body, q, db, mac, now, json, fail, text, hashes, token }, open = await follow(shared); if (open) return open;

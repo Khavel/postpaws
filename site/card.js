@@ -22,6 +22,7 @@ else {
     else if (tel) box.append(el('p', { textContent: tellWhy, style: 'margin:10px 0 14px' }), el('a', { className: 'btn main', target: '_blank', rel: 'noopener', href: `https://wa.me/${tel}?text=${encodeURIComponent(`${c.i} ${code}`)}`, textContent: t.tell }));
     else if (noTel) box.append(el('p', { style: 'margin-top:10px' }, noTel, ' ', el('b', { textContent: `${c.i} ${code}` })));
     if (inbox && code.startsWith('GAVE') && c.match > 0) box.append(el('p', { textContent: t.doubled(str(c.sponsor, 60), sum(c.match)), style: 'margin-top:10px;font-weight:700' })); if (inbox && code === 'LATER') box.append(el('p', { textContent: t.stay(who), style: 'margin-top:10px' }));
+    if (id && c.ref && code.startsWith('GAVE')) box.append(el('p', { textContent: `${t.ref} ${c.ref}`, className: 'note', style: 'margin-top:10px' }));
     if (small) box.append(el('p', { textContent: small, className: 'note', style: 'margin-top:12px' }));
     if (undo) box.append(el('div', { className: 'quiet' }, el('button', { textContent: t.undo, onclick: e => save(e.target, '', () => start()) }))); x.focus({ preventScroll: true });
   };
