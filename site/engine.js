@@ -183,7 +183,7 @@ export function enough(need, { rate, gift, sure }, most) {
 // While the rate is uncertain, a wave counts on a better one than seen so far, by HOPE over the square root of the givers. Too few people asked can be mended in five days, too many can't. Shares and hope were chosen on the learning file.
 // No wave takes more than half of the people who are left, or 20.
 export const SHARE = [.7, .7, 1, 1.5], HOPE = 4, WAVES = 6, WAIT = 5 * 864e5;
-export const wave = (rest, { rate, gift, sure }, i, free) => Math.min(free, Math.max(1, Math.ceil(SHARE[Math.min(i, SHARE.length - 1)] * rest / (rate * (1 + HOPE / Math.sqrt(sure)) * gift))), Math.max(20, Math.ceil(free / 2)));
+export const wave = (rest, { rate, gift, sure }, i, free) => Math.min(free, Math.max(1, Math.ceil(SHARE[Math.min(i, SHARE.length - 1)] * rest / (rate * (1 + HOPE / Math.sqrt(sure)) * gift))), Math.max(20, Math.ceil(free / 2)), 2000);
 export const learnedScale = (gave, expected) => (gave + 5) / (expected + 5); // starts at 1 and moves only as fast as finished replies come in
 // The key is a random word kept with the list. Without it, a code could be traced back to a phone number by trying them all.
 export const codeOf = (id, key = '') => 'PP' + Math.floor(hash(`${id}#${key}`) * 36 ** 7).toString(36).toUpperCase().padStart(7, '0');

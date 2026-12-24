@@ -15,7 +15,7 @@ else {
   };
   document.documentElement.lang = c.w; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${str(c.g, 90)}. ${str(c.b, 420)}. ${str(c.s, 70)}`); m.replaceChildren(...(id && c.from ? [el('p', { className: 'note', textContent: c.from })] : []), canvas, box);
   drawCard(canvas, { photo: isBox(c.photo) && photoURL(c), animal: str(c.a, 60) || 'Shelter', kind: str(c.k, 10), greeting: str(c.g, 90), body: str(c.b, 420), sender: str(c.s, 70), date: str(c.d, 8), tall: innerWidth < 620 }).then(() => canvas.classList.add('pop'));
-  const ladder = Array.isArray(c.l) ? c.l.filter(v => Number.isInteger(v) && v >= 1 && v <= 1e4).slice(0, 3) : [], goal = str(c.n, 60) && c.r > 0 && c.r <= 1e6 ? +c.r : 0, had = () => Math.min(Math.max(+c.f || 0, 0), goal), inbox = isBox(c.inbox) ? c.inbox : '';
+  const ladder = Array.isArray(c.l) ? c.l.filter(v => Number.isInteger(v) && v >= 1 && v <= 1e4).slice(0, 3) : [], goal = str(c.n, 60) && c.r > 0 && c.r <= 1e6 ? +c.r : 0, had = () => Math.min(Math.max(+c.f || 0, 0), goal), inbox = !!c.follower;
   const end = (h, code, tellWhy, noTel, undo) => {
     const x = el('h1', { textContent: h, tabIndex: -1 }); box.replaceChildren(x);
     if (id) box.append(el('p', { textContent: c.preview && !c.sandbox ? t.preview : t.heard + (code.startsWith('GAVE') ? ' ' + (twice ? t.twice : t.news) : code === 'STOP' && c.answer === 'GAVE' ? ' ' + t.ok(who, c.amount) : ''), style: 'margin-top:10px' }));
@@ -39,7 +39,9 @@ else {
     pay.onclick = () => { if (!(v >= 1 && v <= top)) { msg.textContent = v > top && top < 1e4 ? t.most(who, sum(top)) : t.bad; oth.focus(); return; } const m = mon.checked, a = v; save(pay, 'g' + a + (m ? 'm' : ''), () => done.g(a, m)); };
     box.replaceChildren(el('h1', { textContent: (inbox ? t.ask1 : t.ask)(who) }), ...[bar(had()), ].filter(Boolean), el('div', { className: 'amts' }, ...bs), ...(inbox && c.sponsor ? [spon] : []), el('label', { htmlFor: 'oth', textContent: t.other + ' (RM)' }), oth, el('label', { className: 'mon' }, mon, ' ' + t.month), msg, pay, el('p', { className: 'note', style: 'margin-top:8px', textContent: t.pay + (c.w === 'zh' ? '。' : '. ') + small }), el('div', { className: 'quiet' }, el('button', { textContent: t.later, onclick: e => save(e.target, 'l', done.l) }), stopper())); up();
   }
-  if (inbox) m.append(el('p', {}, el('a', { href: `follow.html#~${inbox}`, textContent: t.inbox(who), style: 'color:var(--blue)' })));
+  // The follower's own page can stop and change everything, so a forwarded card doesn't lead there. It is linked only on the device that already knows it.
+  let mine = ''; try { mine = localStorage.getItem('pp-follow:' + c.pet) || ''; } catch { }
+  if (inbox && isBox(mine)) m.append(el('p', {}, el('a', { href: `follow.html#~${mine}`, textContent: t.inbox(who), style: 'color:var(--blue)' })));
   function start() { if (done[was[0]]) done[was[0]](parseFloat(was.slice(1)), was.endsWith('m')); else if (ladder.length) ask(); else box.replaceChildren(el('div', { className: 'quiet' }, stopper()), el('p', { className: 'note', textContent: small })); }
   start();
 }
