@@ -170,21 +170,25 @@ export function outcomes(people, M, unit, now = Date.now()) {
   }
   return { sent, held, early, expected };
 }
-// How many people one request should go to: the fewest that should cover the need 8 times in 10 (analysis/enough.py). Whoever is not needed stays free for another animal.
-// One reply rate and one typical gift are learned from earlier requests. They start from a guess worth a single giver, so an untested place asks more people, not fewer.
+// How many people one request should go to (analysis/enough.py). Whoever is not needed stays free for another animal. `enough` is for a need that cannot wait: the fewest people who should cover it at once, 8 times in 10. Every other need goes out in waves, below.
+// One reply rate and one typical gift are learned from earlier requests. The rate starts from a guess that may well be wrong by a factor of three (0.65 %, 2.1 % and 5.1 % in the three sources we have), the gift from one worth a single giver.
 export const GUESS = { rate: .0065, gift: 25 }, SPREAD = 1.63; // 0.65 %: the better of two yearly email appeals of a Danish charity. The spread of gifts comes from the KDD Cup 1998 learning file.
 // needs: [{ asked, gave, sum, closed }]. A request closes once it is paid for, so after that it only shows that at least that many people would give. Counting them as all there were would drag the rate down.
 export function learn(needs, g = GUESS) {
   const R = Array.from({ length: 120 }, (_, i) => 1e-4 * 5000 ** (i / 119)), tail = (k, m) => { // log of the chance that a Poisson count with mean m reaches k
     if (k < 1) return 0; let t = -m, s = 0; if (m < k) { for (let i = 1; i <= k; i++) t += Math.log(m / i); for (let i = k, x = 1; x > 1e-9; x *= m / ++i) s += x; return t + Math.log(s); }
     for (let i = 0; i < k; i++) { s += Math.exp(t); t += Math.log(m / (i + 1)); } return Math.log(Math.max(1 - s, 1e-300)); };
-  const L = R.map(r => needs.reduce((l, d) => l + (d.closed ? tail(d.gave, d.asked * r) : d.gave * Math.log(r) - d.asked * r), Math.log(r) - r / g.rate)), top = Math.max(...L), w = L.map(l => Math.exp(l - top)), all = w.reduce((a, b) => a + b), rate = w.reduce((a, x, i) => a + x * R[i], 0) / all, sd2 = w.reduce((a, x, i) => a + x * (R[i] - rate) ** 2, 0) / all;
+  const L = R.map(r => needs.reduce((l, d) => l + (d.closed ? tail(d.gave, d.asked * r) : d.gave * Math.log(r) - d.asked * r), -((Math.log(r / g.rate) + .5) ** 2) / 2)), top = Math.max(...L), w = L.map(l => Math.exp(l - top)), all = w.reduce((a, b) => a + b), rate = w.reduce((a, x, i) => a + x * R[i], 0) / all, sd2 = w.reduce((a, x, i) => a + x * (R[i] - rate) ** 2, 0) / all;
   const gave = needs.reduce((a, d) => a + d.gave, 0); return { rate, gift: (needs.reduce((a, d) => a + d.sum, 0) + g.gift) / (gave + 1), sure: rate * rate / sd2 };
 }
 export function enough(need, { rate, gift, sure }, most) {
   const covers = n => { const m = n * rate * gift; return m - .8416 * Math.sqrt(m * gift * SPREAD + m * m / sure) >= need; };
   if (!covers(most)) return { n: most, covered: false }; let lo = 0, hi = most; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (covers(mid)) hi = mid; else lo = mid; } return { n: hi, covered: true };
 }
+// One wave of a request: ask enough people for half of what is missing, wait, count, and ask again only while money is still missing. The shares were chosen on the learning file.
+// No wave takes more than half of the people who are left, or 20, so a wrong guess never uses everyone up at once.
+export const SHARE = [.5, .7, 1, 1.5], WAVES = 6, WAIT = 5 * 864e5;
+export const wave = (rest, { rate, gift }, i, free) => Math.min(free, Math.max(1, Math.ceil(SHARE[Math.min(i, SHARE.length - 1)] * rest / (rate * gift))), Math.max(20, Math.ceil(free / 2)));
 export const learnedScale = (gave, expected) => (gave + 5) / (expected + 5); // starts at 1 and moves only as fast as finished replies come in
 // The key is a random word kept with the list. Without it, a code could be traced back to a phone number by trying them all.
 export const codeOf = (id, key = '') => 'PP' + Math.floor(hash(`${id}#${key}`) * 36 ** 7).toString(36).toUpperCase().padStart(7, '0');

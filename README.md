@@ -1,6 +1,6 @@
 # Postpaws
 
-Follow a rescue animal for free and get its postcards. When it needs money, Postpaws asks as many people as the need takes, and nobody more than once in 60 days. It also picks which past donors a shelter should write to. Entry for PetFinder.my: AI Fur Good.
+Follow a rescue animal for free and get its postcards. When it needs money, Postpaws asks a few followers, then more only while money is missing, and nobody more than once in 60 days. It also picks which past donors a shelter should write to. Entry for PetFinder.my: AI Fur Good.
 
 Live demo: https://postpaws.ceja-pontejos.workers.dev
 
@@ -8,7 +8,7 @@ Live demo: https://postpaws.ceja-pontejos.workers.dev
 - `site/` the app. Static files, no build step. It also works alone on any static host; answers then come back by WhatsApp
 - `server/` the shared desk: card links, answers, and one 60-day limit across rescuers. `npm run deploy` puts it all on Cloudflare after `npx wrangler login`
 - `site/rescue.html`, `site/follow.html`, `server/follow.js` following an animal: one update reaches every follower, with requests under the same 60-day limit. A demo: postcards arrive on a page, not by email, and only test animals can be followed
-- `analysis/enough.py` how many people one request should go to, tested on real answers. `site/engine.js` (`learn`, `enough`) gives the same numbers
+- `analysis/enough.py` how many people one request should go to, tested on real answers. `site/engine.js` (`learn`, `wave`, `enough`) gives the same numbers. `server/follow.js` (`nextWaves`) sends the next wave from an hourly job
 - `analysis/second.py` the same model on a second charity, where its lead goes away, and what a sponsor added there
 - `analysis/timing.py` how often to ask followers, tried on simulated worlds (3,000 to pick a rule, 6,000 to test it) because no public data records it. It compares rules, it does not predict income
 - `notebook/postpaws.ipynb` training and testing, made from `analysis/train.py` by `analysis/make_notebook.py`

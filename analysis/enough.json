@@ -47,90 +47,800 @@
    }
   }
  },
- "one_period": {
-  "first need asks everyone": {
-   "met": 1.0,
-   "tried": 1.0
-  },
-  "simple sum": {
-   "met": 35.5,
-   "tried": 80.0
-  },
-  "Postpaws": {
-   "met": 46.4,
-   "tried": 59.0
-  },
-  "donor model, best first": {
-   "met": 45.8,
-   "tried": 56.5
+ "one_period": {},
+ "share": {
+  "chosen": [
+   0.5,
+   0.7,
+   1,
+   1.5
+  ],
+  "half": 0.5,
+  "waves": 6,
+  "learning_file": {
+   "(0.5,)": {
+    "200, 0.8": {
+     "met": 45.6,
+     "short": 25.2,
+     "asked": 282,
+     "waves": 4.7
+    },
+    "200, 0.5": {
+     "met": 51.5,
+     "short": 8.2,
+     "asked": 335,
+     "waves": 4.8
+    },
+    "1000, 0.8": {
+     "met": 6.2,
+     "short": 8.4,
+     "asked": 1369,
+     "waves": 5.6
+    },
+    "1000, 0.5": {
+     "met": 9.2,
+     "short": 2.5,
+     "asked": 1701,
+     "waves": 5.7
+    }
+   },
+   "(0.7,)": {
+    "200, 0.8": {
+     "met": 57.4,
+     "short": 9.3,
+     "asked": 300,
+     "waves": 3.6
+    },
+    "200, 0.5": {
+     "met": 51.8,
+     "short": 1.6,
+     "asked": 374,
+     "waves": 3.8
+    },
+    "1000, 0.8": {
+     "met": 10.9,
+     "short": 3.2,
+     "asked": 1413,
+     "waves": 4.5
+    },
+    "1000, 0.5": {
+     "met": 9.4,
+     "short": 1.2,
+     "asked": 1886,
+     "waves": 4.9
+    }
+   },
+   "(1,)": {
+    "200, 0.8": {
+     "met": 57.6,
+     "short": 3.2,
+     "asked": 329,
+     "waves": 2.5
+    },
+    "200, 0.5": {
+     "met": 45.6,
+     "short": 1.2,
+     "asked": 427,
+     "waves": 3.0
+    },
+    "1000, 0.8": {
+     "met": 12.2,
+     "short": 1.4,
+     "asked": 1481,
+     "waves": 2.9
+    },
+    "1000, 0.5": {
+     "met": 8.9,
+     "short": 1.0,
+     "asked": 2020,
+     "waves": 3.7
+    }
+   },
+   "(0.5, 0.7, 1)": {
+    "200, 0.8": {
+     "met": 59.3,
+     "short": 5.0,
+     "asked": 311,
+     "waves": 3.6
+    },
+    "200, 0.5": {
+     "met": 49.2,
+     "short": 1.4,
+     "asked": 395,
+     "waves": 3.9
+    },
+    "1000, 0.8": {
+     "met": 12.0,
+     "short": 1.4,
+     "asked": 1492,
+     "waves": 4.1
+    },
+    "1000, 0.5": {
+     "met": 9.4,
+     "short": 0.8,
+     "asked": 1950,
+     "waves": 4.4
+    }
+   },
+   "(0.7, 0.7, 1)": {
+    "200, 0.8": {
+     "met": 59.2,
+     "short": 5.4,
+     "asked": 310,
+     "waves": 3.3
+    },
+    "200, 0.5": {
+     "met": 49.2,
+     "short": 1.0,
+     "asked": 399,
+     "waves": 3.6
+    },
+    "1000, 0.8": {
+     "met": 12.0,
+     "short": 1.7,
+     "asked": 1464,
+     "waves": 4.0
+    },
+    "1000, 0.5": {
+     "met": 9.4,
+     "short": 0.9,
+     "asked": 1941,
+     "waves": 4.3
+    }
+   },
+   "(0.7, 0.7, 1, 1.5)": {
+    "200, 0.8": {
+     "met": 59.4,
+     "short": 3.2,
+     "asked": 319,
+     "waves": 3.3
+    },
+    "200, 0.5": {
+     "met": 48.2,
+     "short": 0.9,
+     "asked": 407,
+     "waves": 3.6
+    },
+    "1000, 0.8": {
+     "met": 12.0,
+     "short": 1.4,
+     "asked": 1481,
+     "waves": 3.8
+    },
+    "1000, 0.5": {
+     "met": 9.1,
+     "short": 0.8,
+     "asked": 2009,
+     "waves": 4.2
+    }
+   },
+   "(0.5, 0.7, 1, 1.5)": {
+    "200, 0.8": {
+     "met": 59.2,
+     "short": 3.4,
+     "asked": 319,
+     "waves": 3.5
+    },
+    "200, 0.5": {
+     "met": 49.4,
+     "short": 0.9,
+     "asked": 397,
+     "waves": 3.7
+    },
+    "1000, 0.8": {
+     "met": 12.6,
+     "short": 1.2,
+     "asked": 1454,
+     "waves": 3.8
+    },
+    "1000, 0.5": {
+     "met": 9.2,
+     "short": 1.0,
+     "asked": 1979,
+     "waves": 4.3
+    }
+   }
   }
  },
- "second": {
-  "rate": 0.0206,
-  "gift": 44.35,
-  "starts too high": {
-   "needs 1-1": {
-    "met": 1.0,
-    "asked": 1645
+ "trap": {
+  "KDD, needs of 200, starting from the guess": {
+   "met": 54.8,
+   "short": 1.6,
+   "asked": 354,
+   "waves": 2.7
+  },
+  "second charity, needs of 200, starting from the first one": {
+   "met": 56.3,
+   "short": 2.8,
+   "asked": 339,
+   "waves": 2.9
+  },
+  "answers as rare as to an email, needs of 200": {
+   "met": 7.3,
+   "short": 1.2,
+   "asked": 2338,
+   "waves": 3.4
+  }
+ },
+ "period": {
+  "KDD, needs of 200": {
+   "everyone at once": {
+    "80 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    }
    },
-   "needs 2-5": {
-    "met": 0.784,
-    "asked": 440
+   "simple sum, once": {
+    "80 % quick": {
+     "met": 26.4,
+     "short": 52.6,
+     "asked": 253,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 19.3,
+     "short": 59.7,
+     "asked": 253,
+     "waves": 1.0
+    }
    },
-   "needs 6-15": {
-    "met": 0.823,
-    "asked": 418
+   "fewest that cover 8 in 10, once": {
+    "80 % quick": {
+     "met": 39.4,
+     "short": 19.6,
+     "asked": 339,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 30.1,
+     "short": 28.4,
+     "asked": 341,
+     "waves": 1.0
+    }
    },
-   "needs 16-30": {
-    "met": 0.844,
-    "asked": 407
+   "simple sum, topped up": {
+    "80 % quick": {
+     "met": 56.3,
+     "short": 3.2,
+     "asked": 336,
+     "waves": 2.5
+    },
+    "50 % quick": {
+     "met": 45.9,
+     "short": 1.0,
+     "asked": 426,
+     "waves": 3.0
+    }
+   },
+   "waves of 50": {
+    "80 % quick": {
+     "met": 45.7,
+     "short": 28.5,
+     "asked": 269,
+     "waves": 5.4
+    },
+    "50 % quick": {
+     "met": 41.4,
+     "short": 29.2,
+     "asked": 283,
+     "waves": 5.7
+    }
+   },
+   "waves of 100": {
+    "80 % quick": {
+     "met": 57.1,
+     "short": 0.7,
+     "asked": 346,
+     "waves": 3.5
+    },
+    "50 % quick": {
+     "met": 46.5,
+     "short": 0.6,
+     "asked": 424,
+     "waves": 4.2
+    }
+   },
+   "waves of 300": {
+    "80 % quick": {
+     "met": 40.7,
+     "short": 0.6,
+     "asked": 485,
+     "waves": 1.6
+    },
+    "50 % quick": {
+     "met": 31.6,
+     "short": 0.4,
+     "asked": 624,
+     "waves": 2.1
+    }
+   },
+   "Postpaws waves": {
+    "80 % quick": {
+     "met": 59.3,
+     "short": 3.6,
+     "asked": 318,
+     "waves": 3.5
+    },
+    "50 % quick": {
+     "met": 48.0,
+     "short": 0.8,
+     "asked": 410,
+     "waves": 3.8
+    }
    }
   },
-  "starts too low": {
-   "needs 1-1": {
-    "met": 1.0,
-    "asked": 5000
+  "KDD, needs of 200, starting from the guess": {
+   "everyone at once": {
+    "80 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    }
    },
-   "needs 2-5": {
-    "met": 1.0,
-    "asked": 2206
+   "simple sum, once": {
+    "80 % quick": {
+     "met": 27.3,
+     "short": 51.7,
+     "asked": 253,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 19.6,
+     "short": 59.4,
+     "asked": 253,
+     "waves": 1.0
+    }
    },
-   "needs 6-15": {
-    "met": 0.977,
-    "asked": 811
+   "fewest that cover 8 in 10, once": {
+    "80 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    }
    },
-   "needs 16-30": {
-    "met": 0.887,
-    "asked": 468
+   "simple sum, topped up": {
+    "80 % quick": {
+     "met": 56.6,
+     "short": 3.2,
+     "asked": 335,
+     "waves": 2.5
+    },
+    "50 % quick": {
+     "met": 45.8,
+     "short": 1.0,
+     "asked": 427,
+     "waves": 3.0
+    }
+   },
+   "waves of 50": {
+    "80 % quick": {
+     "met": 46.1,
+     "short": 28.0,
+     "asked": 270,
+     "waves": 5.4
+    },
+    "50 % quick": {
+     "met": 40.6,
+     "short": 30.0,
+     "asked": 283,
+     "waves": 5.7
+    }
+   },
+   "waves of 100": {
+    "80 % quick": {
+     "met": 56.5,
+     "short": 0.8,
+     "asked": 349,
+     "waves": 3.5
+    },
+    "50 % quick": {
+     "met": 46.4,
+     "short": 0.7,
+     "asked": 424,
+     "waves": 4.2
+    }
+   },
+   "waves of 300": {
+    "80 % quick": {
+     "met": 40.7,
+     "short": 0.6,
+     "asked": 484,
+     "waves": 1.6
+    },
+    "50 % quick": {
+     "met": 31.7,
+     "short": 0.5,
+     "asked": 621,
+     "waves": 2.1
+    }
+   },
+   "Postpaws waves": {
+    "80 % quick": {
+     "met": 56.2,
+     "short": 3.2,
+     "asked": 336,
+     "waves": 3.2
+    },
+    "50 % quick": {
+     "met": 42.2,
+     "short": 0.6,
+     "asked": 467,
+     "waves": 3.0
+    }
    }
   },
-  "starts too low, counts closed requests as finished": {
-   "needs 1-1": {
-    "met": 1.0,
-    "asked": 5000
+  "KDD, needs of 1,000": {
+   "everyone at once": {
+    "80 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    }
    },
-   "needs 2-5": {
-    "met": 1.0,
-    "asked": 5000
+   "simple sum, once": {
+    "80 % quick": {
+     "met": 1.8,
+     "short": 14.2,
+     "asked": 1250,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 0.4,
+     "short": 15.6,
+     "asked": 1250,
+     "waves": 1.0
+    }
    },
-   "needs 6-15": {
-    "met": 1.0,
-    "asked": 5000
+   "fewest that cover 8 in 10, once": {
+    "80 % quick": {
+     "met": 4.8,
+     "short": 9.2,
+     "asked": 1429,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 0.8,
+     "short": 13.2,
+     "asked": 1429,
+     "waves": 1.0
+    }
    },
-   "needs 16-30": {
-    "met": 1.0,
-    "asked": 5000
+   "simple sum, topped up": {
+    "80 % quick": {
+     "met": 11.6,
+     "short": 1.4,
+     "asked": 1535,
+     "waves": 2.7
+    },
+    "50 % quick": {
+     "met": 9.0,
+     "short": 0.9,
+     "asked": 2030,
+     "waves": 3.3
+    }
+   },
+   "waves of 50": {
+    "80 % quick": {
+     "met": 0.0,
+     "short": 67.0,
+     "asked": 299,
+     "waves": 6.0
+    },
+    "50 % quick": {
+     "met": 0.0,
+     "short": 67.0,
+     "asked": 299,
+     "waves": 6.0
+    }
+   },
+   "waves of 100": {
+    "80 % quick": {
+     "met": 0.1,
+     "short": 33.9,
+     "asked": 588,
+     "waves": 5.9
+    },
+    "50 % quick": {
+     "met": 0.0,
+     "short": 34.0,
+     "asked": 588,
+     "waves": 5.9
+    }
+   },
+   "waves of 300": {
+    "80 % quick": {
+     "met": 11.5,
+     "short": 1.5,
+     "asked": 1538,
+     "waves": 5.2
+    },
+    "50 % quick": {
+     "met": 8.0,
+     "short": 4.0,
+     "asked": 1663,
+     "waves": 5.6
+    }
+   },
+   "Postpaws waves": {
+    "80 % quick": {
+     "met": 12.1,
+     "short": 1.3,
+     "asked": 1492,
+     "waves": 3.9
+    },
+    "50 % quick": {
+     "met": 9.0,
+     "short": 1.0,
+     "asked": 2019,
+     "waves": 4.3
+    }
    }
   },
-  "if the rate were known": 361
+  "second charity, needs of 200, starting from the first one": {
+   "everyone at once": {
+    "80 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    }
+   },
+   "simple sum, once": {
+    "80 % quick": {
+     "met": 39.4,
+     "short": 39.6,
+     "asked": 253,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 37.6,
+     "short": 41.4,
+     "asked": 253,
+     "waves": 1.0
+    }
+   },
+   "fewest that cover 8 in 10, once": {
+    "80 % quick": {
+     "met": 6.6,
+     "short": 0.2,
+     "asked": 2930,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 6.8,
+     "short": 0.2,
+     "asked": 2847,
+     "waves": 1.0
+    }
+   },
+   "simple sum, topped up": {
+    "80 % quick": {
+     "met": 52.3,
+     "short": 3.6,
+     "asked": 358,
+     "waves": 2.3
+    },
+    "50 % quick": {
+     "met": 44.8,
+     "short": 1.1,
+     "asked": 436,
+     "waves": 2.7
+    }
+   },
+   "waves of 50": {
+    "80 % quick": {
+     "met": 54.5,
+     "short": 28.8,
+     "asked": 240,
+     "waves": 4.8
+    },
+    "50 % quick": {
+     "met": 50.3,
+     "short": 27.1,
+     "asked": 258,
+     "waves": 5.2
+    }
+   },
+   "waves of 100": {
+    "80 % quick": {
+     "met": 57.3,
+     "short": 2.5,
+     "asked": 335,
+     "waves": 3.3
+    },
+    "50 % quick": {
+     "met": 48.6,
+     "short": 2.1,
+     "asked": 394,
+     "waves": 3.9
+    }
+   },
+   "waves of 300": {
+    "80 % quick": {
+     "met": 43.0,
+     "short": 0.4,
+     "asked": 461,
+     "waves": 1.5
+    },
+    "50 % quick": {
+     "met": 33.0,
+     "short": 0.3,
+     "asked": 602,
+     "waves": 2.0
+    }
+   },
+   "Postpaws waves": {
+    "80 % quick": {
+     "met": 57.6,
+     "short": 4.5,
+     "asked": 322,
+     "waves": 3.2
+    },
+    "50 % quick": {
+     "met": 45.3,
+     "short": 1.0,
+     "asked": 432,
+     "waves": 3.1
+    }
+   }
+  },
+  "answers as rare as to an email, needs of 200": {
+   "everyone at once": {
+    "80 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 1.0,
+     "short": 0.0,
+     "asked": 20000,
+     "waves": 1.0
+    }
+   },
+   "simple sum, once": {
+    "80 % quick": {
+     "met": 0.0,
+     "short": 79.0,
+     "asked": 253,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 0.0,
+     "short": 79.0,
+     "asked": 253,
+     "waves": 1.0
+    }
+   },
+   "fewest that cover 8 in 10, once": {
+    "80 % quick": {
+     "met": 3.0,
+     "short": 0.1,
+     "asked": 6349,
+     "waves": 1.0
+    },
+    "50 % quick": {
+     "met": 3.1,
+     "short": 0.2,
+     "asked": 6015,
+     "waves": 1.0
+    }
+   },
+   "simple sum, topped up": {
+    "80 % quick": {
+     "met": 0.2,
+     "short": 17.8,
+     "asked": 1109,
+     "waves": 5.9
+    },
+    "50 % quick": {
+     "met": 0.4,
+     "short": 16.8,
+     "asked": 1159,
+     "waves": 5.8
+    }
+   },
+   "waves of 50": {
+    "80 % quick": {
+     "met": 0.0,
+     "short": 67.0,
+     "asked": 299,
+     "waves": 6.0
+    },
+    "50 % quick": {
+     "met": 0.0,
+     "short": 67.0,
+     "asked": 299,
+     "waves": 6.0
+    }
+   },
+   "waves of 100": {
+    "80 % quick": {
+     "met": 0.1,
+     "short": 33.9,
+     "asked": 588,
+     "waves": 5.9
+    },
+    "50 % quick": {
+     "met": 0.1,
+     "short": 33.9,
+     "asked": 588,
+     "waves": 5.9
+    }
+   },
+   "waves of 300": {
+    "80 % quick": {
+     "met": 4.3,
+     "short": 7.8,
+     "asked": 1656,
+     "waves": 5.5
+    },
+    "50 % quick": {
+     "met": 3.4,
+     "short": 8.6,
+     "asked": 1667,
+     "waves": 5.6
+    }
+   },
+   "Postpaws waves": {
+    "80 % quick": {
+     "met": 7.2,
+     "short": 1.4,
+     "asked": 2323,
+     "waves": 3.7
+    },
+    "50 % quick": {
+     "met": 5.6,
+     "short": 1.0,
+     "asked": 3006,
+     "waves": 3.8
+    }
+   }
+  }
  },
  "learn_checks": [
   {
    "in": [],
    "out": [
-    0.006596464643764499,
+    0.006500326217977833,
     25.0,
-    1.0299017724403678
+    0.5838146296438806
    ]
   },
   {
@@ -143,9 +853,9 @@
     ]
    ],
    "out": [
-    0.017444603468654563,
+    0.021535917736854857,
     22.5,
-    4.596414159143634
+    1.7786208810336301
    ]
   },
   {
@@ -164,9 +874,9 @@
     ]
    ],
    "out": [
-    0.02116045658199895,
+    0.022728888113850085,
     21.363636363636363,
-    10.850756123838227
+    9.112723625802289
    ]
   }
  ],

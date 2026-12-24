@@ -49,17 +49,19 @@ md("""**What it says.** Writing to the 15% the carried-over model picks would ha
 
 **The sponsor.** With a sponsor, 23% more people gave (95% interval 8% to 41%). Money per letter rose 19%, just short of conclusive. This is why Postpaws lets a named sponsor double gifts."""),
 md("""## 8. How many people should one request go to?
-This is the model in the main part of Postpaws. A request for RM 200 does not need every follower, and everyone who is asked is then left alone for 60 days. So the app asks the fewest people that should cover the need 8 times in 10.
+This is the model in the main part of Postpaws. A request for RM 200 does not need every follower, and everyone who is asked is then left alone for 60 days. So the app asks in waves: enough people for half of what is missing, five days of waiting, and more people only while money is still missing.
 
-It learns one reply rate and one typical gift from earlier requests. The number of givers is treated as a Poisson count and gifts vary as they do in the learning file. How unsure the rate itself still is counts too: the less we know, the more people are asked.
+It learns one reply rate and one typical gift from earlier waves. The number of givers is treated as a Poisson count. The rate starts from a guess that may be wrong by a factor of three or so. The size of the waves (half of what is missing, then 0.7, 1 and 1.5 times) is chosen on the learning file from seven candidates. Everything else is measured on donors the model has never seen.
 
-**A trap.** A request closes when it is paid for. After that nobody else can give, so its givers are fewer than would have given. The likelihood therefore uses the chance of *at least* that many. The last rows below show what happens if you forget this."""),
+**A trap.** A need closes when it is paid for. After that nobody else can give, so its last wave shows fewer givers than there would have been. The likelihood therefore uses the chance of *at least* that many. `trap` shows the same waves without this correction.
+
+**An assumption.** The files do not say how fast people answered. We try two cases: 80% or 50% of the gifts arrive before the next wave."""),
 code(enough),
-md("""**What it says.** On 96,367 donors the model had never seen, needs were covered 79 to 80 times in 100, against an aim of 80. Dividing the cost by the average gift per letter, as a spreadsheet would, covers it 43 to 46 times in 100. In one 60-day period, 20,000 people can cover about 46 needs of $200 when each asks only as many as it should, 36 with the simple sum, and one if the first need asks everyone.
+md("""**What it says.** Look at `period`: how many needs 20,000 people can pay for in 60 days, when nobody is asked twice. Every simple rule fails somewhere. Asking everyone pays for one need. The simple sum (cost divided by the average gift per letter) leaves most needs short unless it is topped up, and even topped up it pays for almost nothing where few people answer. Counting paid needs as if everyone had answered (`trap`) changes little once requests go out in waves. Waves of 100 match Postpaws when 100 happens to fit the need, and pay for almost nothing when needs are larger or answers rarer. The adaptive waves are at or near the top in all five cases. When only half of the gifts arrive in time they lose some of that lead, and waves of 100 do a little better in two of the five.
 
-Ranking people with the donor model from section 2 did **not** help here: the same pool covered about as many needs (45.8 against 46.4). So the app draws at random, which is simpler, and nobody is asked more because they gave before.
+**When a need cannot wait** the app asks once, with a margin for luck. `one_need` shows that this covers the need 79 to 80 times in 100, against an aim of 80. The simple sum covers 43 to 46 in 100.
 
-**At the second charity** the reply rate is less than half and gifts are almost three times as big. Starting from the wrong rate, the app settles near the right size (about 360 people): 407 after 15 needs when it starts too high, 468 when it starts too low, and it errs on the side of asking more. If closed requests are counted as finished, it never stops asking everyone.
+Ranking people with the donor model needs far fewer of them for one $1,000 need, but its margin is badly calibrated (it covers 99 in 100 when it aims for 80), and followers have no giving history to rank. So the app draws at random, and nobody is asked more because they gave before.
 
 **Limits.** These were past donors answering letters, not followers. All needs here have the same size, and people answer independently of each other."""),
 md("""## 9. How often may a follower be asked?

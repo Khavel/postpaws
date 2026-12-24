@@ -6,11 +6,11 @@
 
 ## The problem
 
-An invented example. Mei finds Bobby, a rescued dog, on a listing. She can't adopt him, but she would like to know how he gets on. Today she can give once or close the page.
+Mei, an invented example, finds Bobby, a rescued dog, on a listing. She can't adopt him, but she would like to know how he gets on. Today she can give once or close the page.
 
 With Postpaws she presses **Follow Bobby, free**. When his rescuer writes an update, Mei gets a postcard from him. Weeks later Bobby needs one more month of treatment. His card says what it costs, and a pet shop doubles what she gives. When he is adopted she gets the good news and picks who to follow next.
 
-Mei may follow five animals from five rescuers. Without a shared limit, all five could ask her in the same week.
+If she follows five animals from five rescuers, all five could ask her in the same week. So they share one limit.
 
 ## What it does
 
@@ -18,34 +18,37 @@ Mei may follow five animals from five rescuers. Without a shared limit, all five
 
 1. **Follow.** A visitor leaves an email address and picks English, Malay or Chinese.
 2. **One update reaches everyone** as a postcard, with the rescuer's photo or a drawing.
-3. **A need goes to as many people as it takes.** The rescuer says what it is for and what it costs. Postpaws works out how many followers to ask. The rest get the news alone and stay free for the next animal.
+3. **A need goes out in waves.** The rescuer says what it is for and what it costs. Everyone gets the news, and a few are asked for money. Five days later a few more are asked, only if money is still missing.
 4. **A sponsor can double gifts,** up to a cap or until the need is met. Then the request closes, and the sponsor gets a page showing what its money did.
 5. **Adoption** closes requests and monthly gifts, with one last card and a choice of the next animal.
 
 **Already have past donors?** Open a spreadsheet of gifts. A second model picks who to write to this week.
 
-Both share one limit and one stop button. PetFinder.my said in the competition forum that it already writes to past donors, and it has the visitors, so it could use both.
+Both share one limit and one stop button. PetFinder.my said in the forum that it already writes to past donors, so it could use both.
 
-To try it, open the [rescuer's page](https://postpaws.ceja-pontejos.workers.dev/rescue.html), follow Bobby on the phone beside it, add made-up followers, and send news and then a need. "Jump 60 days ahead" shows how the next request learns from the last.
+To try it, open the [rescuer's page](https://postpaws.ceja-pontejos.workers.dev/rescue.html), where Bobby already has 160 made-up followers. Follow him on the phone beside the form, send news and then a need, and press "Jump 5 days ahead" to watch the waves.
 
-## Model 1: how many people to ask
+## Model 1: who to ask, and when to stop
 
-Everyone who is asked is then left alone for 60 days, so asking too many wastes them and asking too few leaves the animal short. Postpaws learns one reply rate and one typical gift from earlier requests (Poisson givers, a Bayesian rate). It asks the fewest people that should cover the need 8 times in 10. The less it knows, the more it asks.
+Everyone who is asked is then left alone for 60 days. Asking too many wastes them, and asking too few leaves the animal short. Postpaws learns a reply rate and a typical gift from earlier requests (Poisson givers, a Bayesian rate). It asks enough people for half of what is missing, waits, counts, and asks again only while money is missing.
 
-We tested it on real answers: KDD Cup 1998, 191,779 lapsed donors to a US charity, all sent a letter in 1997. The rate came from the learning half. On the 96,367 donors of the contest's own holdout:
+We tested it on real answers: KDD Cup 1998, 191,779 lapsed donors to a US charity, all sent a letter in 1997. Rates and wave sizes came from the learning half. From the contest's own holdout we took 20,000 people and one 60-day period, with needs arriving one after another and nobody asked twice. Needs paid for:
 
-| A $200 need | Covered | People asked |
-|---|---|---|
-| Cost ÷ average gift per letter | 46% | 253 |
-| **Postpaws (aim: 80%)** | **79%** | 341 |
+| | $200 needs | $1,000 needs | Second charity, $200 | Few answers (0.65%), $200 |
+|---|---|---|---|---|
+| Ask everyone at once | 1 | 1 | 1 | 1 |
+| Cost ÷ average gift per letter, once | 26 | 2 | 39 | 0 |
+| The same, topped up every five days | 56 | 12 | 52 | 0.2 |
+| Waves of 100 | 57 | 0.1 | 57 | 0.1 |
+| **Postpaws** | **59** | **12** | **58** | **7** |
 
-Needs of $50 and $1,000 gave 80% and 79%. Now take 20,000 of those donors and one 60-day period, with $200 needs arriving one after another. If the first need asks everyone, one is covered. The simple sum covers 36 and leaves 44 short. **Postpaws covers 46 and leaves 13 short.**
+In the last two columns every rule starts from the first charity's rate, which is wrong there, as it would be on a new platform. Simple rules come level when their numbers happen to fit. **Only Postpaws holds up in every column,** because it learns the rate as it goes.
 
-**A trap we fell into.** A paid request closes, so its givers are fewer than would have given. Counted as finished, closed requests drag the rate down until every request asks everyone. The model now treats them as "at least this many".
+We assumed that 80% of gifts arrive before the next wave. With 50%, Postpaws pays for 48, 9, 45 and 6, and waves of 100 edge ahead at the second charity (49).
 
-**A second charity** (Karlan and List, 2007: 50,083 donors) gave less than half as often and almost three times as much. Starting from a rate far too high or too low, the app moved to 407 or 468 people per $200 need, where 361 would do if the rate were known.
+Some needs can't wait. Then Postpaws asks once, with a margin for luck: a $200 need was covered 79 times in 100 (aim: 80), against 46 for the simple sum.
 
-Ranking people by our donor model did *not* cover more needs, so followers are drawn at random. That is simpler, and nobody is asked more for having given.
+People are drawn at random, so nobody is asked more for having given.
 
 ## Model 2: which past donors to write to
 
@@ -59,11 +62,11 @@ From 12 facts any gift list holds, a logistic regression estimates whether someo
 | Most gifts in the last 2 years | $11,394 | 1,182 |
 | Random | $11,413 | 730 |
 
-The two simple rules were the best of nine on the learning data. Postpaws raised **7% more money** (95% interval $214 to $2,237) or found **7% more givers** (26 to 129). Against whichever rule did best on the test itself, the leads are 5% and 3% and could be chance. Boosted trees did no better.
+The two simple rules were the best of nine on the learning data. Postpaws raised **7% more money** (95% interval $214 to $2,237) or found **7% more givers** (26 to 129). Against whichever rule did best on the test itself, the leads are 5% and 3% and could be chance.
 
 **At the second charity the lead went away.** The model reached 3.3 times a random pick, but "biggest gift first" beat it by 13%. A new place needs its own data.
 
-**The sponsor has better evidence.** In that mailing, chance decided who heard about a sponsor. With one, 23% more people gave (8% to 41%).
+**The sponsor has better evidence.** In that mailing, a random part heard about a sponsor, and 23% more of them gave (8% to 41%).
 
 ## Why 60 days
 
@@ -77,16 +80,16 @@ Followers, past donors and sponsors pay. The money would go straight to PetFinde
 
 Nobody knows yet how often followers give, so here is one platform at every rate we could find: 20,000 people who follow or gave before, four in five of whom can be asked, six times a year, RM 25 a gift, 2% fee.
 
-| Give each time they are asked | A year | With a sponsor doubling |
-|---|---|---|
-| 0.06% (emails to large US lists) | RM 1,411 | RM 2,851 |
-| 0.35% (past donors, Danish charity, email) | RM 8,232 | RM 16,632 |
-| 0.65% (same charity, two years later) | RM 15,288 | RM 30,888 |
-| 1.8% (second US charity, one letter) | RM 42,101 | RM 85,061 |
+| Give each time they are asked | Raised a year | Needs of RM 240 paid | Per 1,000 users |
+|---|---|---|---|
+| 0.06% (emails to large US lists) | RM 1,411 | 6 | RM 71 |
+| **0.35% (past donors, Danish charity, email): our central case** | **RM 8,232** | **34** | **RM 412** |
+| 0.65% (same charity, two years later) | RM 15,288 | 64 | RM 764 |
+| 1.8% (second US charity, one letter) | RM 42,101 | 175 | RM 2,117 |
 
-The last row is a ceiling, not a forecast. RM 25 is an assumption, and nobody leaves in this table. Following suits a platform with many visitors, not one shelter.
+A sponsor who doubled every gift would double these. They assume everyone is asked every 60 days and nobody leaves, so read each row as the most that rate could bring.
 
-**Cost:** one small Cloudflare Worker and a database, with no paid AI calls. By our estimate that is **RM 0 a month per 1,000 active users** on the free plan, then from US$5. Emailing 1,000 followers every two weeks costs about US$4 **a year** (Amazon SES). One gift pays for that.
+**Cost:** one small Cloudflare Worker and a database, with no paid AI calls. We estimate **RM 0 a month per 1,000 active users** on the free plan, plus US$4 **a year** for email (Amazon SES, one postcard every two weeks). For the 20,000 people above, server and email come to about US$140 a year, roughly RM 600.
 
 ## What is simulated, and what we don't know
 
