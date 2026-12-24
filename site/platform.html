@@ -3,7 +3,7 @@
 <div class="in"><div><label for="q">Postcards the platform sends each week</label><input id="q" type="number" min="0" max="6000" value="6000"></div></div>
 <section><h2>Asks each donor gets in two months</h2><div class="two" id="b"></div></section>
 <section><h2>This week's updates</h2><p class="note">Each rescuer writes one update. If two animals share a helper, the one they helped most recently writes.</p><div class="t"><table id="t"></table></div></section>
-<p class="note">6,000 invented donors, 150 animals and 60 rescuers, made in this browser each time. The people, animals and updates are not real, and this page says nothing about how much would be raised.</p></main><script type="module">
+<p class="note">6,000 invented donors, 150 animals and 60 rescuers, made in this browser each time. The people, animals and updates are not real, and this page says nothing about how much would be raised.</p></main><script type="module" src="ui.js"></script><script type="module">
 import * as E from './engine.js'; import { animalURL } from './art.js';
 const q = s => document.querySelector(s), el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k); return n; }, M = await (await fetch('model.json')).json(), now = Date.now(), W = 8, r = E.hash;
 const NAMES = 'Milo Oyen Bobby Kopi Mochi Lucky Tompok Bruno Comel Rusty Teh Cendol Sambal Biskut Kaya Roti Satay Pandan Boba Kicap Ginger Pepper Coco Simba Luna'.split(' '), animals = Array.from({ length: 150 }, (_, i) => ({ name: `${NAMES[i % 25]} ${['', 'II', 'III', 'IV', 'V', 'VI'][Math.floor(i / 25)]}`.trim(), who: 1 + Math.floor(r('w' + i) * 60), week: Math.floor(r('n' + i) * W) }));

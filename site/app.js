@@ -1,5 +1,5 @@
-import * as E from './engine.js'; import { photoURL, drawCard } from './art.js'; import { LANG, W, when, enc } from './words.js'; import { sampleCSV, KIND, NEWS, NEEDS } from './sample.js'; import { call, available, donorKeys, whoOf, deskKey } from './shared.js';
-const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.filter(x => x != null)); return n; };
+import * as E from './engine.js'; import { photoURL, drawCard } from './art.js'; import { LANG, W, when, enc } from './words.js'; import { sampleCSV, KIND, NEWS as NEWS0, NEEDS as NEEDS0 } from './sample.js'; import { tr, ui } from './ui.js'; import { call, available, donorKeys, whoOf, deskKey } from './shared.js';
+const OURS = tr('our shelter'), NEWS = tr(NEWS0), NEEDS = tr(NEEDS0), $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.filter(x => x != null)); return n; };
 const rm = v => 'RM ' + (v >= 100 ? Math.round(v).toLocaleString('en-MY') : (Math.round(v * 100) / 100).toLocaleString('en-MY', { minimumFractionDigits: v % 1 ? 2 : 0 })), plural = (n, a, b) => `${n.toLocaleString('en-MY')} ${n === 1 ? a : b}`;
 const PILES = { write: 'Write this week', later: 'Next in line', thank: 'Thanks only', sent: 'Written to', rest: 'Leave in peace', held: 'Left to compare' }, ASK = d => d.ask[Math.min(1, d.ask.length - 1)];
 let M, S = null, ask1 = {};
@@ -20,7 +20,7 @@ function recall() {
 // Before the first card from an own list: donors must be able to see who wrote, and to answer.
 function ready() {
   if (S.sample) return true; const ask = (id, t) => { S.more = true; const d = $('#side details'); if (d) d.open = true; $(id)?.focus(); toast(t); return false; };
-  if (S.shelter === 'our shelter' || !S.shelter.trim()) return ask('#who', 'First write your shelter’s name, so donors know who is writing.');
+  if (S.shelter === OURS || !S.shelter.trim()) return ask('#who', 'First write your shelter’s name, so donors know who is writing.');
   if (!S.link && !S.phone && !S.noTel) { S.noTel = true; return ask('#tel', 'Add your WhatsApp number so donors can answer with one tap. To go on without it, press again: they will get a code to send you.'); }
   store('pp-me', { shelter: S.shelter, phone: S.phone }); return true;
 }
@@ -50,7 +50,7 @@ function askColumns(rows, col, sample) {
 const listKey = () => { try { let k = localStorage.getItem('pp-list'); if (!k) localStorage.setItem('pp-list', k = crypto.randomUUID()); return k; } catch { return crypto.randomUUID(); } };
 function begin(rows, col, sample) {
   const r = E.readGifts(rows, col); if (!r.people.length) return fail(`None of the ${rows.length - 1} rows could be read. First problem, line ${r.skipped[0]?.line}: ${r.skipped[0]?.why}.`);
-  S = { ...r, key: r.key || listKey(), sample, link: null, cards: new Map(), heard: new Map(), taking: 0, limbo: [], last: null, news: sample ? { ...NEWS } : {}, needs: sample ? structuredClone(NEEDS) : {}, photos: {}, lang: 'en', shelter: sample === 2 ? 'Pasar Rescue (sample)' : sample ? 'Kampung Paws (sample)' : 'our shelter', phone: '', pile: 'write', pick: null, clock: Date.now(), opened: Date.now(), animal: '', seen: new Map(), ahead: false };
+  S = { ...r, key: r.key || listKey(), sample, link: null, cards: new Map(), heard: new Map(), taking: 0, limbo: [], last: null, news: sample ? { ...NEWS } : {}, needs: sample ? structuredClone(NEEDS) : {}, photos: {}, lang: ui, shelter: sample === 2 ? tr('Pasar Rescue (sample)') : sample ? tr('Kampung Paws (sample)') : OURS, phone: '', pile: 'write', pick: null, clock: Date.now(), opened: Date.now(), animal: '', seen: new Map(), ahead: false };
   S.codes = new Map(); for (const p of S.people) { p.cardStops = p.stopCards; const c = E.codeOf(p.id, S.key); S.codes.set(c, S.codes.has(c) ? null : p); } // two people with one code: neither is guessed at
   if (!sample) { recall(); const me = store('pp-me'); if (me?.shelter) { S.shelter = String(me.shelter).slice(0, 40); S.phone = E.normPhone(String(me.phone || '')); } } S.okd = new Set();
   $('#cap').value = 40; $('#goal4').value = 'money'; $('#cost').value = '0.5';
@@ -65,7 +65,7 @@ function sort() {
   S.out = E.sortDonors(S.people, M, { now: S.clock, capacity: Math.floor(num('#cap', 40)), cost: num('#cost', .5), scale: S.scale, first: S.animal, goal: $('#goal4').value, mute: S.mute });
 }
 const fav = d => { const g = d.gifts.filter(x => x.animal && (!S.animal || x.animal === S.animal)); return g.at(-1) || null; };
-const FRIEND = { en: 'friend', ms: 'sahabat', zh: '朋友' };
+const FRIEND = { en: 'friend', ms: 'sahabat', zh: '朋友', es: '' };
 const first = d => { const w = d.name.split(' '); return E.ANON.test(d.name) ? FRIEND[S.lang] : /\b(sdn|bhd|berhad|enterprises?|syarikat|trading|holdings|club|kelab|persatuan|school|sekolah|clinic|klinik|company|ltd)\b/i.test(d.name) ? d.name : /^[\u4e00-\u9fff]/.test(d.name) ? d.name : /^(tan|lim|lee|ong|wong|chong|goh|teoh|chua|yap|ng|chan|cheah|koh|low|teh)$/i.test(w[0]) && w.length > 1 ? w.slice(1).join(' ') : /^(mr|mrs|ms|dr|encik|puan|cik)\.?$/i.test(w[0]) ? d.name : w[0]; };
 const facts = d => `${plural(d.gifts.length, 'gift', 'gifts')}, last one ${rm(d.gifts.at(-1).a)} ${d.f.rec < 1 ? 'this month' : plural(d.f.rec, 'month', 'months') + ' ago'}`;
 const raised = a => S.people.reduce((s, p) => s + p.gifts.filter(g => g.animal === a && g.t > S.opened).reduce((x, g) => x + g.a, 0), 0);
@@ -261,6 +261,6 @@ $('#sample').onclick = () => { joining = ''; open(sampleCSV(), 1); }; $('#file')
 $('#usePaste').onclick = () => open($('#paste').value, false); $('#restart').onclick = e => { if (S.taking) return toast('Cards are being prepared. Wait a moment.'); if (S.dirty && e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Discard changes?'; toast('You have changes that are not downloaded. Press again to discard them.'); setTimeout(() => { e.target.dataset.sure = ''; e.target.textContent = 'New list'; }, 6000); return; } e.target.dataset.sure = ''; e.target.textContent = 'New list'; S = null; show('start'); };
 addEventListener('beforeunload', e => { if (S?.taking || S?.dirty && !S.sample) e.preventDefault(); }); document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'replies') replies(); else { sort(); render(); } show(b.dataset.tab); });
 let tick; for (const id of ['#cap', '#cost']) $(id).oninput = () => { clearTimeout(tick); tick = setTimeout(() => { if (S && $(id).value !== '') { sort(); render(); } }, 250); }; $('#goal4').onchange = () => { S.pick = null; sort(); render(); }; $('#all').onclick = prepareAll; $('#skip').onclick = () => $('#side:not([hidden]) button')?.focus(); $('#who4').onchange = e => { S.animal = e.target.value; S.pile = 'write'; S.pick = null; sort(); render(); };
-for (const [a, n, x] of [['Oyen', 'Mei Ling', NEWS.Oyen], ['Bobby', 'Suresh', 'I walk on a lead now, mostly in the right direction.']]) { const c = document.createElement('canvas'); drawCard(c, { photo: 'demo', animal: a, kind: KIND[a], greeting: `Hello ${n}, it's ${a}`, body: `You helped look after me in March 2025. Thank you.\n\n${x}`, sender: 'With love from Kampung Paws', date: '23 DEC' }).then(() => $('#fan').append(el('img', { src: c.toDataURL('image/jpeg', .85), alt: '' }))); }
+for (const [a, n, x] of [['Oyen', 'Mei Ling', NEWS.Oyen], ['Bobby', 'Suresh', tr('I walk on a lead now, mostly in the right direction.')]]) { const c = document.createElement('canvas'); drawCard(c, { photo: 'demo', animal: a, kind: KIND[a], greeting: `${W[ui].hi(n)} ${a}`, body: `${W[ui].thanks(a, when(new Date(2025, 2, 9), ui))}\n\n${x}`, sender: W[ui].sign('Kampung Paws'), date: '23 DEC' }).then(() => $('#fan').append(el('img', { src: c.toDataURL('image/jpeg', .85), alt: '' }))); }
 let from = location.hash; try { from = from || sessionStorage.getItem('pp-from') || ''; sessionStorage.removeItem('pp-from'); } catch { } // some hosts drop what follows the #
 const h = new URLSearchParams(from.slice(1)); if (h.get('animal')) { ask1 = { animal: h.get('animal'), news: h.get('news') || '' }; history.replaceState(0, '', location.pathname); open(sampleCSV(), 1); } if (h.get('join')) { joining = h.get('join').slice(0, 40); open(sampleCSV(true), 2); }

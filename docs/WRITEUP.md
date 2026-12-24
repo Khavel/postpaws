@@ -14,7 +14,7 @@ With Postpaws she presses **Follow Bobby, free**. When his rescuer writes an upd
 
 **Following an animal**
 
-1. **Follow.** A visitor leaves an email address and picks English, Malay or Chinese. A tick box lets other animals write too.
+1. **Follow.** A visitor leaves an email address and picks English, Malay, Chinese or Spanish. A tick box lets other animals write too.
 2. **One update reaches everyone** as a postcard, with the rescuer's photo.
 3. **A need goes out in waves.** Everyone gets the news, and some are asked for money: at most half of those it can reach, unless it's urgent. Five days later it asks more, only if money is still missing. When an animal's own followers run out, people who ticked the box come next.
 4. **A sponsor can double gifts,** up to a cap or until the need is met. Then the request closes.

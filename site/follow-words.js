@@ -1,4 +1,5 @@
-// The follower's pages in three languages. What the rescuer writes is shown as written.
+// The follower's pages in four languages. What the rescuer writes is shown as written.
+import { numbers as es } from './translate.js';
 export const F = {
   en: {
     check: 'Check your email', checkWhy: 'We sent you a link to confirm. Postcards start once you press it. It works for two days.', oldLink: 'This link has expired. Follow again to get a new one.', asMail: 'See these postcards as emails',
@@ -35,5 +36,17 @@ export const F = {
     allDone: '你已停止所有明信片。', allWhy: '这里的救助人都不会再联系你。', left: a => `你已不再关注${a}。`, leftWhy: '你关注的其他动物不受影响。', back: '重新接收明信片', again: a => `重新关注${a}`,
     lost: '未能发送。请检查网络后重试。', full: '这只测试动物的关注人数已满。', nowHome: '这只动物刚刚找到了家。', twice: '该邮箱已关注这只动物，链接会通过邮件寄出。在这里请换一个编造的邮箱。', closed: '真实动物暂时还不能关注，需要先确认邮箱。', wrong: '填写的内容有误。', badSum: '请输入 RM 1 至 RM 10,000 的金额。',
     noPet: '这只动物已不在这里。', noPetWhy: '测试动物会在一周后删除。', noBox: '这个信箱已不在这里。', noBoxWhy: '测试信箱会在一周后删除。', noLoad: '页面未能载入。', noLink: '链接不完整。', noLinkWhy: '请复制完整链接后重试。', desk: '打开救助人页面'
+  },
+  es: {
+    check: 'Mira tu correo', checkWhy: 'Te hemos enviado un enlace para confirmar. Las postales empiezan cuando lo pulses. Sirve durante dos días.', oldLink: 'Este enlace ha caducado. Vuelve a seguir al animal para recibir otro.', asMail: 'Ver estas postales como correos',
+    still: a => `${a} todavía necesita esto`, keep: 'Tu donativo mensual sigue hasta que lo pares aquí.', over: a => `Tu donativo mensual terminó cuando ${a} encontró un hogar.`,
+    title: a => `Las postales de ${a}`, news: a => `Noticias de ${a}`, home: a => `${a} ya tiene un hogar.`, you: a => `Sigues a ${a}.`, first: 'La primera postal llegará cuando el rescatador escriba una novedad.', get: a => `Recibe una postal cuando ${a} tenga noticias`, mail: 'Correo electrónico', lang: 'Idioma de tus postales', follow: a => `Seguir a ${a}, gratis`,
+    wide: 'También pueden escribirme otros animales que aún necesiten ayuda', wideWhy: 'El mismo límite vale para todos.', wideOn: 'Dejar que me escriban otros animales que necesiten ayuda', wideOff: 'Que solo me escriban los animales que sigo', guest: a => `No sigues a ${a}. Dijiste que podían escribirte otros animales que necesiten ayuda.`,
+    promise: 'Casi todo son noticias. Como mucho, una petición de dinero cada 60 días entre todos los rescatadores.', demo: 'Esto es una demo. Tu dirección se queda en este navegador y las postales llegan a esta página, no por correo.', open: a => `Abrir las postales de ${a}`, latest: 'Últimas noticias', badMail: 'Escribe una dirección de correo. Aquí sirve una inventada.',
+    gave: (v, m) => `Has donado RM ${es(v)}${m ? ' al mes' : ''}. Gracias.`, added: (s, v) => `${s} ha añadido RM ${es(v)}.`, late: 'Dijiste que ahora no. Las noticias siguen llegando.', help: a => `Ayudar a ${a}`, funded: 'Esto ya está pagado. Gracias a todas las personas que donaron.', unmonth: 'Parar el donativo mensual', next: '¿A quién quieres seguir ahora?', older: 'Postales anteriores', oldGift: v => `Donaste RM ${es(v)}`,
+    free: a => `Donar a ${a} sin que te lo pida`, amount: 'Cantidad (RM)', give: 'Donar', noMoney: 'Es una demo. No se mueve dinero.', thanks: (a, v) => `Gracias. RM ${es(v)} para cuidar a ${a}.`, total: (a, v) => `En total has donado RM ${es(v)} a ${a}.`, leave: a => `Dejar de seguir a ${a}`, all: 'No recibir más postales de ningún rescatador',
+    allDone: 'Ya no recibirás más postales.', allWhy: 'Ningún rescatador de aquí te escribirá.', left: a => `Ya no sigues a ${a}.`, leftWhy: 'Los demás animales que sigues no cambian.', back: 'Volver a recibir postales', again: a => `Volver a seguir a ${a}`,
+    lost: 'No se ha podido enviar. Revisa tu conexión y prueba otra vez.', full: 'Este animal de prueba ya no admite más seguidores.', nowHome: 'Este animal acaba de encontrar un hogar.', twice: 'Esa dirección ya sigue a este animal. Su enlace llegaría por correo. Aquí, usa otra dirección inventada.', closed: 'Todavía no se puede seguir a animales reales. Antes hay que confirmar las direcciones.', wrong: 'Hay algún dato que no es correcto.', badSum: 'Escribe una cantidad entre RM 1 y RM 10.000.',
+    noPet: 'Este animal ya no está aquí.', noPetWhy: 'Los animales de prueba se borran al cabo de una semana.', noBox: 'Este buzón ya no está aquí.', noBoxWhy: 'Los buzones de prueba se borran al cabo de una semana.', noLoad: 'La página no se ha cargado.', noLink: 'Este enlace está incompleto.', noLinkWhy: 'Copia el enlace entero y prueba otra vez.', desk: 'Abrir la página del rescatador'
   }
 };

@@ -7,3 +7,4 @@ input,select,textarea{background:#fff;border:1.5px solid #6b7c93;border-radius:6
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(14px) rotate(-1deg);opacity:0}}}
 footer a,.note a{color:var(--blue)}
 [aria-invalid=true]{border-color:var(--red)}h2:focus,h1:focus{outline:none}#rm{color:var(--red);font-weight:700}.claim{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1.5px solid var(--line)}.claim span{flex:1;min-width:200px}
+.uilang{font-size:15px;padding:6px 14px}.uibar{max-width:1080px;margin:0 auto;padding:12px 20px 0;display:flex;justify-content:flex-end}
