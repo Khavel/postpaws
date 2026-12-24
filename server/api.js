@@ -62,7 +62,7 @@ export async function handle(req, env, now = Date.now()) {
       if (!['GAVE', 'STOP', 'LATE', 'UNDO'].includes(what) || what === 'GAVE' && !(a >= 1 && a <= 1e4) || what === 'UNDO' && !['STOP', 'LATE'].includes(body.of)) return fail(400, 'bad answer');
       if (what === 'GAVE' && c.who.startsWith('f:') && c.answer !== 'GAVE') { if (c.mode !== 'ask') return fail(400, 'bad answer'); const m = await matching(q, c); if (m.closed) return json({ recorded: false, ...m }); } // the need was met, or the animal went home, while the card was open
       if (c.mode === 'preview' && !c.sandbox) return json({ recorded: false }); // staff looking at a card must not answer for the donor
-      if (c.answer === 'GAVE' && what !== 'STOP' && what !== 'UNDO') return json({ recorded: true, answer: 'GAVE', amount: c.amount, monthly: !!c.monthly, stopped: !!c.stopped }); // a gift counts once, but a stop is always heard
+      if (c.answer === 'GAVE' && what !== 'STOP' && what !== 'UNDO') return json({ recorded: true, answer: 'GAVE', amount: c.amount, monthly: c.monthly === 1, stopped: !!c.stopped }); // a gift counts once, but a stop is always heard
       // UNDO names the answer it takes back. An old tab going back on "not now" must not lift a stop made since.
       const undoStop = what === 'UNDO' && body.of === 'STOP', undoLate = what === 'UNDO' && body.of === 'LATE', keep = "answer='GAVE'" + (undoStop || undoLate ? ` OR ${undoStop ? 1 : 0}` : '');
       const reason = what === 'STOP' ? ['stop', FOREVER] : what === 'LATE' ? ['later', now + REST] : what === 'GAVE' && monthly ? ['monthly', FOREVER] : null;
@@ -73,9 +73,9 @@ export async function handle(req, env, now = Date.now()) {
         ...(what === 'STOP' ? [] : [q('DELETE FROM marks WHERE card=? AND kind=?', c.id, undoStop ? 'stop' : 'later')]),
         ...(reason ? c.donor.split(',').map(k => mark(c.space, k, reason[0], c.desk, c.id, reason[1])) : [])
       ]);
-      const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: !!d.monthly, stopped: !!d.stopped, ...await matching(q, c) });
+      const d = await q('SELECT answer,amount,monthly,stopped FROM cards WHERE id=?', c.id).first(); return json({ recorded: true, answer: d.answer, amount: d.amount, monthly: d.monthly === 1, stopped: !!d.stopped, ...await matching(q, c) });
     }
-    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: !!c.monthly, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name, ...await matching(q, c) });
+    return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: c.monthly === 1, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name, ...await matching(q, c) });
   }
 
   const shared = { route, path, body, q, db, mac, now, json, fail, text, hashes, token }, open = await follow(shared); if (open) return open;

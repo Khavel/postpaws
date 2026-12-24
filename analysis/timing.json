@@ -2,144 +2,144 @@
  "chosen_on_first_worlds": "every update",
  "new worlds": {
   "never": {
-   "share_of_best": 0.145,
-   "worst_tenth": -0.271,
-   "best_in": 0.086,
+   "share_of_best": 0.648,
+   "worst_tenth": 0.135,
+   "best_in": 0.1,
    "still_following": 0.896
   },
   "every update": {
-   "share_of_best": 0.736,
-   "worst_tenth": 0.439,
-   "best_in": 0.569,
+   "share_of_best": 0.953,
+   "worst_tenth": 0.832,
+   "best_in": 0.554,
    "still_following": 0.754
   },
   "30 days": {
-   "share_of_best": 0.64,
-   "worst_tenth": 0.469,
-   "best_in": 0.106,
+   "share_of_best": 0.865,
+   "worst_tenth": 0.652,
+   "best_in": 0.102,
    "still_following": 0.818
   },
   "60 days": {
-   "share_of_best": 0.499,
-   "worst_tenth": 0.174,
-   "best_in": 0.005,
+   "share_of_best": 0.789,
+   "worst_tenth": 0.429,
+   "best_in": 0.002,
    "still_following": 0.854
   },
   "90 days": {
-   "share_of_best": 0.429,
-   "worst_tenth": 0.067,
+   "share_of_best": 0.757,
+   "worst_tenth": 0.347,
    "best_in": 0.077,
    "still_following": 0.866
   },
   "180 days": {
-   "share_of_best": 0.291,
-   "worst_tenth": -0.109,
-   "best_in": 0.066,
+   "share_of_best": 0.701,
+   "worst_tenth": 0.234,
+   "best_in": 0.064,
    "still_following": 0.882
   },
   "60 days, after 3 postcards": {
-   "share_of_best": 0.504,
-   "worst_tenth": 0.179,
-   "best_in": 0.091,
+   "share_of_best": 0.792,
+   "worst_tenth": 0.432,
+   "best_in": 0.101,
    "still_following": 0.857
   },
   "learning from 500 followers": {
-   "share_of_best": 0.55,
-   "worst_tenth": 0.225,
-   "beats_60_days": 0.614,
-   "switched": 0.205
+   "share_of_best": 0.832,
+   "worst_tenth": 0.52,
+   "beats_60_days": 0.616,
+   "switched": 0.215
   },
   "learning from 5000 followers": {
-   "share_of_best": 0.66,
-   "worst_tenth": 0.459,
-   "beats_60_days": 0.629,
+   "share_of_best": 0.892,
+   "worst_tenth": 0.709,
+   "beats_60_days": 0.628,
    "switched": 0.411
   },
   "learning from 50000 followers": {
-   "share_of_best": 0.796,
-   "worst_tenth": 0.752,
-   "beats_60_days": 0.658,
-   "switched": 0.581
+   "share_of_best": 0.935,
+   "worst_tenth": 0.87,
+   "beats_60_days": 0.656,
+   "switched": 0.577
   }
  },
  "harsher worlds": {
   "never": {
-   "share_of_best": 0.284,
-   "worst_tenth": -0.132,
-   "best_in": 0.236,
+   "share_of_best": 0.795,
+   "worst_tenth": 0.26,
+   "best_in": 0.297,
    "still_following": 0.897
   },
   "every update": {
-   "share_of_best": 0.007,
-   "worst_tenth": -0.091,
-   "best_in": 0.252,
+   "share_of_best": 0.825,
+   "worst_tenth": 0.627,
+   "best_in": 0.188,
    "still_following": 0.532
   },
   "30 days": {
-   "share_of_best": 0.452,
-   "worst_tenth": 0.396,
-   "best_in": 0.065,
+   "share_of_best": 0.881,
+   "worst_tenth": 0.757,
+   "best_in": 0.068,
    "still_following": 0.68
   },
   "60 days": {
-   "share_of_best": 0.625,
-   "worst_tenth": 0.47,
-   "best_in": 0.02,
+   "share_of_best": 0.901,
+   "worst_tenth": 0.703,
+   "best_in": 0.001,
    "still_following": 0.773
   },
   "90 days": {
-   "share_of_best": 0.641,
-   "worst_tenth": 0.402,
-   "best_in": 0.156,
+   "share_of_best": 0.9,
+   "worst_tenth": 0.627,
+   "best_in": 0.158,
    "still_following": 0.809
   },
   "180 days": {
-   "share_of_best": 0.541,
-   "worst_tenth": 0.18,
-   "best_in": 0.206,
+   "share_of_best": 0.865,
+   "worst_tenth": 0.46,
+   "best_in": 0.193,
    "still_following": 0.856
   },
   "60 days, after 3 postcards": {
-   "share_of_best": 0.626,
-   "worst_tenth": 0.471,
-   "best_in": 0.064,
+   "share_of_best": 0.905,
+   "worst_tenth": 0.705,
+   "best_in": 0.095,
    "still_following": 0.782
   },
   "learning from 500 followers": {
-   "share_of_best": 0.589,
-   "worst_tenth": 0.479,
-   "beats_60_days": 0.298,
+   "share_of_best": 0.901,
+   "worst_tenth": 0.742,
+   "beats_60_days": 0.279,
    "switched": 0.125
   },
   "learning from 5000 followers": {
-   "share_of_best": 0.639,
-   "worst_tenth": 0.583,
-   "beats_60_days": 0.34,
-   "switched": 0.238
+   "share_of_best": 0.916,
+   "worst_tenth": 0.826,
+   "beats_60_days": 0.32,
+   "switched": 0.218
   },
   "learning from 50000 followers": {
-   "share_of_best": 0.698,
-   "worst_tenth": 0.686,
-   "beats_60_days": 0.451,
-   "switched": 0.395
+   "share_of_best": 0.935,
+   "worst_tenth": 0.863,
+   "beats_60_days": 0.399,
+   "switched": 0.345
   }
  },
- "asking_every_60_days_beats_never_in": 0.842,
+ "asking_every_60_days_beats_never_in": 0.836,
  "first_year_rm_per_1000_followers": {
   "low": 216,
-  "middle": 1187,
-  "high": 6587
+  "middle": 1191,
+  "high": 6597
  },
  "followers_to_measure_asking_in_a_year": {
-  "a quarter of worlds": 4565,
-  "half": 28909,
-  "three quarters": 257320
+  "a quarter of worlds": 4596,
+  "half": 32223,
+  "three quarters": 410300
  },
  "best_gap": {
   "few leave after a request / quickly rested": {
-   "every update": 0.9,
+   "every update": 0.89,
    "30 days": 0.04,
-   "60 days": 0.03,
+   "60 days": 0.04,
    "90 days": 0.01,
    "180 days": 0.02
   },
@@ -147,57 +147,57 @@
    "every update": 0.68,
    "30 days": 0.15,
    "60 days": 0.06,
-   "90 days": 0.06,
+   "90 days": 0.07,
    "180 days": 0.05
   },
   "few leave after a request / very slowly rested": {
    "every update": 0.28,
-   "30 days": 0.14,
+   "30 days": 0.15,
    "60 days": 0.17,
    "90 days": 0.19,
    "180 days": 0.21
   },
   "some leave after a request / quickly rested": {
-   "every update": 0.84,
+   "every update": 0.83,
    "30 days": 0.06,
-   "60 days": 0.01,
+   "60 days": 0.02,
    "90 days": 0.02,
-   "180 days": 0.06
+   "180 days": 0.07
   },
   "some leave after a request / slowly rested": {
    "every update": 0.6,
-   "30 days": 0.15,
-   "60 days": 0.1,
-   "90 days": 0.07,
+   "30 days": 0.14,
+   "60 days": 0.08,
+   "90 days": 0.09,
    "180 days": 0.09
   },
   "some leave after a request / very slowly rested": {
    "every update": 0.28,
-   "30 days": 0.14,
+   "30 days": 0.13,
    "60 days": 0.11,
    "90 days": 0.22,
    "180 days": 0.26
   },
   "many leave after a request / quickly rested": {
-   "every update": 0.78,
+   "every update": 0.76,
    "30 days": 0.04,
-   "60 days": 0.0,
+   "60 days": 0.01,
    "90 days": 0.03,
-   "180 days": 0.14
+   "180 days": 0.16
   },
   "many leave after a request / slowly rested": {
-   "every update": 0.52,
-   "30 days": 0.15,
-   "60 days": 0.08,
-   "90 days": 0.06,
-   "180 days": 0.19
+   "every update": 0.47,
+   "30 days": 0.17,
+   "60 days": 0.07,
+   "90 days": 0.08,
+   "180 days": 0.22
   },
   "many leave after a request / very slowly rested": {
-   "every update": 0.25,
+   "every update": 0.2,
    "30 days": 0.11,
-   "60 days": 0.15,
-   "90 days": 0.16,
-   "180 days": 0.33
+   "60 days": 0.16,
+   "90 days": 0.17,
+   "180 days": 0.36
   }
  }
 }

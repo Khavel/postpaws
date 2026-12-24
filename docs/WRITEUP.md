@@ -10,7 +10,7 @@ An invented example. Mei finds Bobby, a rescued dog, on a listing. She can't ado
 
 With Postpaws she presses **Follow Bobby, free**. When his rescuer writes an update, Mei gets a postcard from him. Weeks later Bobby needs one more month of treatment. His card says what it costs, and a pet shop doubles what she gives. When he is adopted she gets the good news and picks who to follow next.
 
-Mei may follow five animals from five rescuers. Without a shared limit, all five could ask her for money in the same week.
+Mei may follow five animals from five rescuers. Without a shared limit, all five could ask her in the same week.
 
 ## What it does
 
@@ -20,11 +20,11 @@ Mei may follow five animals from five rescuers. Without a shared limit, all five
 2. **One update reaches everyone.** The rescuer writes a sentence or two. Postpaws makes a postcard for each follower.
 3. **A need goes only to some.** The rescuer says what it is for and what it costs. Postpaws decides who is asked: people who have had a postcard before, and whom no rescuer has asked in 60 days. Everyone else gets the news alone. People who gave before are offered amounts around their last gift.
 4. **A sponsor can double gifts,** up to a cap or until the need is met. Then the request closes.
-5. **Adoption** closes everything with one last card and a choice of the next animal.
+5. **Adoption** closes requests and monthly gifts, with one last card and a choice of the next animal.
 
-**Already have past donors?** Open a spreadsheet of gifts. A model picks who to write to this week, up to the number of messages the shelter has time for. People who gave recently get only thanks. The cards go by WhatsApp or as a file for a mailing tool.
+**Already have past donors?** Open a spreadsheet of gifts. A model picks who to write to this week, up to the number the shelter has time for. The cards go by WhatsApp or as a file for a mailing tool.
 
-Both share one limit, one stop button and the same cards. If two rescuers press Send together, one request goes out. PetFinder.my said in the competition forum that it keeps records of past donors and writes to them again, and it already has the visitors. So it could be the first user of both.
+Both share one limit, one stop button and the same cards. If two rescuers press Send together, one request goes out. For now it is first come, first served. PetFinder.my said in the competition forum that it already writes to past donors, and it has the visitors. So it could be the first user of both.
 
 To try it, open the [rescuer's page](https://postpaws.ceja-pontejos.workers.dev/rescue.html), follow Bobby on the phone beside it, and send an update.
 
@@ -40,33 +40,34 @@ KDD Cup 1998 has 191,779 lapsed donors to a US charity, all sent a letter in 199
 | Most gifts in the last 2 years | $11,394 | 1,182 |
 | Random | $11,413 | 730 |
 
-The last two rules before random were the best of nine, picked on the learning data only. Aiming for money raised **7% more** than its rule (95% interval: $214 to $2,237). Aiming for people found **7% more givers** (26 to 129). Against whichever rule did best on the test itself, the leads shrink to 5% and 3% and could be chance. Boosted trees did no better, so we shipped 24 weights that run in the browser.
+The last two rules before random were the best of nine, picked on the learning data only. Aiming for money raised **7% more** than its rule (95% interval: $214 to $2,237), from slightly fewer people than a random pick. Aiming for people found **7% more givers** (26 to 129), with smaller gifts. Against whichever rule did best on the test itself, the leads shrink to 5% and 3% and could be chance. Boosted trees did no better, so 24 weights run in the browser.
 
-**Then we tried a second charity, and the lead went away.** We carried a five-fact version, untouched, to 50,083 donors written to in 2005 (Karlan and List, 2007). It reached 3.3 times the money of a random pick, but "biggest gift first" reached 13% more than the model did. Retrained on that charity's donors, it only drew level. Choosing matters; our model is one good way to choose, and a new place needs its own data. The app corrects its reply rate from each shelter's own finished rounds.
+**Then we tried a second charity, and the lead went away.** We carried a five-fact version, untouched, to 50,083 donors written to in 2005 (Karlan and List, 2007). It reached 3.3 times the money of a random pick, but "biggest gift first" beat it by 13% on money, and "most gifts a year" found 447 givers to its 389. Retrained on that charity's donors, it only drew level. Choosing matters, but a new place needs its own data. The app corrects its reply rate from each shelter's own finished rounds.
 
 **The sponsor has better evidence.** In that same mailing, chance decided who heard about a sponsor. With one, 23% more people gave (8% to 41%). Money per letter rose 19%, just short of conclusive.
 
 ## How often to ask
 
-We know of no public data on followers, news, requests and gifts together. So we simulated 6,000 worlds, leaving the unknowns wide open and tying them to field experiments where we could. This compares rules. It doesn't predict income.
+We know of no public data on followers and their gifts. So we simulated 6,000 worlds, with the unknowns wide open and tied to field experiments where we could. This compares rules. It doesn't predict income.
 
-| Asked for money | Ordinary worlds | People tire and leave fast |
-|---|---|---|
-| With every update | 74% | 1% |
-| Every 60 days | 50% | 62% |
-| Gap learned from 50,000 followers | 80% | 70% |
+| Asked for money | Money, ordinary worlds | Money, people tire fast | Still following |
+|---|---|---|---|
+| With every update | 95% | 82% | 75% / 53% |
+| Every 60 days | 79% | 90% | 85% / 77% |
+| Every 90 days | 76% | 90% | 87% / 81% |
+| Gap learned from 50,000 followers | 93% | 93% | |
 
-*Average share of what the best rule in each world would raise over two years.*
+*Money: average share of what the best rule in each world raises over two years.*
 
-Sixty days is a cautious start. It leaves money behind if people don't tire. To find out, **one follower in five, drawn at random, is never asked by anyone,** but can still give. The gap between the two groups shows what asking really brings. In half of our worlds, settling that takes about 29,000 followers and a year, so it is a job for a platform, not a shelter. Learning the gap itself is not built yet.
+If money were all that counted, asking every time would usually win. It also loses half the followers when people tire. **Sixty days is our choice for the follower, not the best earner.** Learning the gap would do better and isn't built yet.
+
+To make it measurable, **one follower in five, drawn at random, is never asked by anyone,** but can still give. The gap between the groups shows what asking really brings. That takes thousands of followers, perhaps hundreds of thousands: a platform's job.
 
 ## What we don't know
 
-- **How many followers will ever give.** This decides whether following works, and simulated payments can't answer it.
+- **How many followers will ever give.** This decides whether following works.
 - **Whether it works in Malaysia.** Our donors were American and answered letters. No shelter has used Postpaws yet.
 - **Whether the card causes the gift.** Everyone in the 1997 data got a letter. With past donors, lists of 100 or more also leave one person in ten alone each week, to compare.
-
-Small lists are noisy too. With 260 donors and 40 cards, the model beat "biggest gift first" 49% of the time and tied 25%.
 
 ## How the money arrives
 
@@ -76,9 +77,9 @@ Followers, past donors and sponsors pay. The money would go straight to PetFinde
 
 ## Cost against funds raised
 
-Scoring runs on the shelter's device. The rest is one small Cloudflare Worker and a database, inside the free plan: **RM 0 a month per 1,000 active users**, then from US$5 a month. There are no paid AI calls. Sending 1,000 followers a postcard every two weeks costs about US$4 **a year** at Amazon SES prices. One RM 25 gift pays for that.
+Scoring runs on the shelter's device. The rest is one small Cloudflare Worker and a database, inside the free plan: **RM 0 a month per 1,000 active users** by our estimate, then from US$5 a month. There are no paid AI calls. Sending 1,000 followers a postcard every two weeks costs about US$4 **a year** at Amazon SES prices. One RM 25 gift pays for that.
 
-What 1,000 followers could give in a year, asked every 60 days, after a 2% fee and before any sponsor:
+What 1,000 followers could give in a year if nobody leaves: six requests to the four in five who can be asked, after a 2% fee, before any sponsor:
 
 | Give each time they are asked | Money |
 |---|---|
@@ -86,7 +87,7 @@ What 1,000 followers could give in a year, asked every 60 days, after a 2% fee a
 | 0.35% (past donors of a Danish charity) | RM 412 |
 | 0.65% (same charity, two years later) | RM 764 |
 
-These are small sums. Following pays at the scale of a platform with many visitors, not for one shelter on its own. The RM 25 gift and the fee are assumptions.
+These are small sums. Following pays for a platform with many visitors, not for one shelter. The [evidence page](https://postpaws.ceja-pontejos.workers.dev/evidence.html) has a calculator for that. The RM 25 gift and the fee are assumptions.
 
 For past donors, every 1,000 written to would bring about RM 1,470 at the 5% reply rate of our test data and a RM 30 gift. Some of them would have given anyway.
 
@@ -94,7 +95,7 @@ For past donors, every 1,000 written to would bring about RM 1,470 at the 5% rep
 
 - One stop is heard by every rescuer in the group, for news and requests.
 - The server stores a keyed hash of an address, never the address. A rescuer sees how many follow, not who.
-- Real animals can't be followed yet. Anyone could type someone else's address, so real use needs a confirmation email first. Test spaces are deleted after a week.
+- Real animals can't be followed yet. Anyone could type someone else's address, so real use needs a confirmation email first.
 - A donor list is read on the shelter's device and never uploaded.
 - With past donors, a gift is only a claim until the shelter confirms the money. Followers' gifts still need that step.
 

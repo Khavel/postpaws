@@ -1,6 +1,7 @@
 // The follower's pages in three languages. What the rescuer writes is shown as written.
 export const F = {
   en: {
+    still: a => `${a} still needs this`, keep: 'Your monthly gift goes on until you stop it here.', over: a => `Your monthly gift ended when ${a} found a home.`,
     title: a => `${a}’s postcards`, news: a => `News from ${a}`, home: a => `${a} has a home.`, you: a => `You follow ${a}.`, first: 'The first postcard comes when the rescuer writes an update.', get: a => `Get a postcard when ${a} has news`, mail: 'Email', lang: 'Language of your postcards', follow: a => `Follow ${a}, free`,
     promise: 'Mostly news. At most one request for money in 60 days, from all rescuers together.', demo: 'This is a demo. Your address stays in this browser, and postcards arrive on this page instead of by email.', open: a => `Open ${a}’s postcards`, latest: 'Latest news', badMail: 'Enter an email address. Any made-up one works here.',
     gave: (v, m) => `You gave RM ${v}${m ? ' every month' : ''}. Thank you.`, added: (s, v) => `${s} added RM ${v}.`, late: 'You said not now. The news keeps coming.', help: a => `Help ${a}`, funded: 'This has been paid for. Thank you to everyone who gave.', unmonth: 'Stop the monthly gift', next: 'Who would you like to follow next?', older: 'Earlier postcards', oldGift: v => `You gave RM ${v}`,
@@ -10,6 +11,7 @@ export const F = {
     noPet: 'This animal is no longer here.', noPetWhy: 'Test animals are deleted after a week.', noBox: 'This inbox is no longer here.', noBoxWhy: 'Test inboxes are deleted after a week.', noLoad: 'The page did not load.', noLink: 'This link is incomplete.', noLinkWhy: 'Copy the whole link and try again.', desk: 'Open the rescuer’s page'
   },
   ms: {
+    still: a => `${a} masih memerlukan ini`, keep: 'Derma bulanan anda diteruskan sehingga anda menghentikannya di sini.', over: a => `Derma bulanan anda tamat apabila ${a} mendapat rumah.`,
     title: a => `Poskad ${a}`, news: a => `Berita daripada ${a}`, home: a => `${a} sudah ada rumah.`, you: a => `Anda mengikuti ${a}.`, first: 'Poskad pertama akan tiba apabila penyelamat menulis berita.', get: a => `Terima poskad apabila ada berita tentang ${a}`, mail: 'E-mel', lang: 'Bahasa poskad anda', follow: a => `Ikuti ${a}, percuma`,
     promise: 'Kebanyakannya berita. Paling banyak satu permintaan derma dalam 60 hari daripada semua penyelamat.', demo: 'Ini demo. Alamat anda kekal dalam pelayar ini, dan poskad dipaparkan di halaman ini, bukan melalui e-mel.', open: a => `Buka poskad ${a}`, latest: 'Berita terkini', badMail: 'Masukkan alamat e-mel. Alamat rekaan pun boleh digunakan di sini.',
     gave: (v, m) => `Anda menderma RM ${v}${m ? ' setiap bulan' : ''}. Terima kasih.`, added: (s, v) => `${s} menambah RM ${v}.`, late: 'Anda memilih bukan sekarang. Berita tetap dihantar.', help: a => `Bantu ${a}`, funded: 'Kos ini sudah cukup. Terima kasih kepada semua yang menderma.', unmonth: 'Hentikan derma bulanan', next: 'Siapa yang anda mahu ikuti selepas ini?', older: 'Poskad terdahulu', oldGift: v => `Anda menderma RM ${v}`,
@@ -19,6 +21,7 @@ export const F = {
     noPet: 'Haiwan ini tiada lagi di sini.', noPetWhy: 'Haiwan ujian dipadam selepas seminggu.', noBox: 'Peti poskad ini tiada lagi.', noBoxWhy: 'Peti ujian dipadam selepas seminggu.', noLoad: 'Halaman tidak dapat dimuatkan.', noLink: 'Pautan ini tidak lengkap.', noLinkWhy: 'Salin keseluruhan pautan dan cuba lagi.', desk: 'Buka halaman penyelamat'
   },
   zh: {
+    still: a => `${a}仍需要这笔帮助`, keep: '你的每月捐款会继续，直到你在这里停止。', over: a => `${a}找到家后，你的每月捐款已结束。`,
     title: a => `${a}的明信片`, news: a => `${a}的消息`, home: a => `${a}找到家了。`, you: a => `你已关注${a}。`, first: '救助人写下新消息后，你会收到第一张明信片。', get: a => `${a}有新消息时，收到一张明信片`, mail: '电子邮箱', lang: '明信片的语言', follow: a => `免费关注${a}`,
     promise: '大多是消息。所有救助人合计，60 天内最多请你捐款一次。', demo: '这是演示。你的邮箱只留在此浏览器中，明信片显示在本页，不会寄出邮件。', open: a => `打开${a}的明信片`, latest: '最新消息', badMail: '请输入邮箱地址。这里可以随便编一个。',
     gave: (v, m) => `你${m ? '每月' : ''}捐了 RM ${v}。谢谢你。`, added: (s, v) => `${s} 加捐了 RM ${v}。`, late: '你选择了暂时不捐。消息会继续寄来。', help: a => `帮助${a}`, funded: '这笔费用已经筹齐。感谢每一位捐款人。', unmonth: '停止每月捐款', next: '接下来想关注谁？', older: '以前的明信片', oldGift: v => `你捐了 RM ${v}`,

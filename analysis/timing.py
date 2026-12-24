@@ -6,13 +6,13 @@ Each "world" draws the unknowns from ranges anchored on published field experime
   leaving             Same paper: a second request took leaving from 2.14 % to 3.67 %; other mailings 0.30 % to 0.60 %.
   tiredness           van Diepen, Donkers & Franses (2009): mailings irritate, giving did not fall. So "no effect" is inside the range.
   news warms people   Samek & Longfield (2023): thank-you calls to about 500,000 new donors did not change giving. So is "no effect" here.
-  gifts without asking  Unknown. From none at all to as many as a request brings.
+  gifts without asking  Unknown. From none at all to as many as a request brings. A request never brings less than no request.
 Expected values are computed exactly over 9 kinds of follower, so the only noise is where a platform has to learn from its own gifts.
 Run: python analysis/timing.py  (numpy only, under a minute)
 """
 import json, pathlib
 import numpy as np
-STEP, WEEKS, GIFT, COST = 14, 104, 25.0, 0.01            # one update every two weeks, two years, RM per gift, RM per email
+STEP, WEEKS, GIFT, COST = 14, 104, 25.0, 0.0007          # one update every two weeks, two years, RM per gift, RM per email (Amazon SES, US$0.16 per 1,000)
 T = WEEKS * 7 // STEP
 Q = np.exp(np.random.default_rng(1).normal(size=(200000,)))  # people differ: log-normal giving, cut into 9 equal groups
 KIND = np.sort(Q).reshape(-1, 200000 // 8).mean(1) if 200000 % 9 == 0 else np.array([g.mean() for g in np.array_split(np.sort(Q), 9)]); KIND = KIND / KIND.mean()
@@ -31,7 +31,7 @@ def play(w, rule, until=T):
     for t in range(until):
         ask = every > 0 and t >= first and (since is None or t - since >= every)
         rest = 1 - w['tired'] * np.exp(-gap / w['days']); warm = 1 + w['warm'] * (1 - np.exp(-t / 6))
-        rate = np.minimum((w['p'] * warm * (rest if ask else w['free']))[:, None] * KIND, .5)
+        rate = np.minimum((w['p'] * warm * (np.maximum(rest, w['free']) if ask else w['free']))[:, None] * KIND, .5)
         money[:, t] = (alive * rate).mean(1); stay[:, t] = alive.mean(1)
         alive = alive * (1 - c('leave') - (c('extra') if ask else 0)); gap = np.where(ask, STEP, gap + STEP) if ask else gap + STEP
         if ask: since = t
