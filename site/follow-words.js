@@ -1,6 +1,7 @@
 // The follower's pages in three languages. What the rescuer writes is shown as written.
 export const F = {
   en: {
+    check: 'Check your email', checkWhy: 'We sent you a link to confirm. Postcards start once you press it. It works for two days.', oldLink: 'This link has expired. Follow again to get a new one.', asMail: 'See these postcards as emails',
     still: a => `${a} still needs this`, keep: 'Your monthly gift goes on until you stop it here.', over: a => `Your monthly gift ended when ${a} found a home.`,
     title: a => `${a}’s postcards`, news: a => `News from ${a}`, home: a => `${a} has a home.`, you: a => `You follow ${a}.`, first: 'The first postcard comes when the rescuer writes an update.', get: a => `Get a postcard when ${a} has news`, mail: 'Email', lang: 'Language of your postcards', follow: a => `Follow ${a}, free`,
     wide: 'Other animals may write to me too, if they still need help', wideWhy: 'The same limit covers them all.', wideOn: 'Let other animals in need write to me', wideOff: 'Only the animals I follow may write to me', guest: a => `${a} is not an animal you follow. You said others in need may write.`,
@@ -12,6 +13,7 @@ export const F = {
     noPet: 'This animal is no longer here.', noPetWhy: 'Test animals are deleted after a week.', noBox: 'This inbox is no longer here.', noBoxWhy: 'Test inboxes are deleted after a week.', noLoad: 'The page did not load.', noLink: 'This link is incomplete.', noLinkWhy: 'Copy the whole link and try again.', desk: 'Open the rescuer’s page'
   },
   ms: {
+    check: 'Semak e-mel anda', checkWhy: 'Kami telah menghantar pautan pengesahan. Poskad bermula selepas anda menekannya. Pautan sah selama dua hari.', oldLink: 'Pautan ini telah tamat tempoh. Ikuti semula untuk mendapat pautan baharu.', asMail: 'Lihat poskad ini sebagai e-mel',
     still: a => `${a} masih memerlukan ini`, keep: 'Derma bulanan anda diteruskan sehingga anda menghentikannya di sini.', over: a => `Derma bulanan anda tamat apabila ${a} mendapat rumah.`,
     title: a => `Poskad ${a}`, news: a => `Berita daripada ${a}`, home: a => `${a} sudah ada rumah.`, you: a => `Anda mengikuti ${a}.`, first: 'Poskad pertama akan tiba apabila penyelamat menulis berita.', get: a => `Terima poskad apabila ada berita tentang ${a}`, mail: 'E-mel', lang: 'Bahasa poskad anda', follow: a => `Ikuti ${a}, percuma`,
     wide: 'Haiwan lain yang masih memerlukan bantuan juga boleh menulis kepada saya', wideWhy: 'Had yang sama meliputi semuanya.', wideOn: 'Benarkan haiwan lain yang memerlukan menulis kepada saya', wideOff: 'Hanya haiwan yang saya ikuti boleh menulis kepada saya', guest: a => `Anda tidak mengikuti ${a}. Anda bersetuju haiwan lain yang memerlukan boleh menulis.`,
@@ -23,6 +25,7 @@ export const F = {
     noPet: 'Haiwan ini tiada lagi di sini.', noPetWhy: 'Haiwan ujian dipadam selepas seminggu.', noBox: 'Peti poskad ini tiada lagi.', noBoxWhy: 'Peti ujian dipadam selepas seminggu.', noLoad: 'Halaman tidak dapat dimuatkan.', noLink: 'Pautan ini tidak lengkap.', noLinkWhy: 'Salin keseluruhan pautan dan cuba lagi.', desk: 'Buka halaman penyelamat'
   },
   zh: {
+    check: '请查看你的邮箱', checkWhy: '我们寄出了确认链接。点击后就会开始寄明信片。链接两天内有效。', oldLink: '链接已过期。请重新关注以获取新链接。', asMail: '以电子邮件形式查看这些明信片',
     still: a => `${a}仍需要这笔帮助`, keep: '你的每月捐款会继续，直到你在这里停止。', over: a => `${a}找到家后，你的每月捐款已结束。`,
     title: a => `${a}的明信片`, news: a => `${a}的消息`, home: a => `${a}找到家了。`, you: a => `你已关注${a}。`, first: '救助人写下新消息后，你会收到第一张明信片。', get: a => `${a}有新消息时，收到一张明信片`, mail: '电子邮箱', lang: '明信片的语言', follow: a => `免费关注${a}`,
     wide: '其他仍需要帮助的动物也可以写信给我', wideWhy: '所有动物共用同一个上限。', wideOn: '允许其他需要帮助的动物写信给我', wideOff: '只让我关注的动物写信给我', guest: a => `你没有关注${a}。你同意过让其他需要帮助的动物写信给你。`,

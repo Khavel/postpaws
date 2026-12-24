@@ -17,3 +17,4 @@ button,.btn{max-width:100%;overflow-wrap:anywhere}.stack>*,.pet>*,.write>*{min-w
 td+td{white-space:nowrap}
 .soon{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.write .soon input,.soon input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;padding:0}
 .try .today{flex-basis:100%;margin:0}
+.mail{width:100%;height:560px;border:1.5px solid var(--line);border-radius:8px;background:#fff}

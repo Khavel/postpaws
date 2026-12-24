@@ -12,7 +12,7 @@ yL, aL = S.L.TARGET_B.values, S.L.TARGET_D.values; rate, gift = yL.mean(), aL[yL
 
 def enough(need, rate, gift, sure, most):  # `sure`: how many givers the rate rests on. The less it rests on, the more people are asked.
     n = np.arange(1, most + 1); m = n * rate * gift; low = m - Z * np.sqrt(m * gift * spread + m * m / sure); ok = low >= need; return int(ok.argmax()) + 1 if ok.any() else most
-def learn(needs, rate0, gift0, naive=False):  # needs: [(asked, gave, sum, closed)]. A paid need closes, so it only shows that at least that many people would give.
+def bayes(needs, rate0, gift0, naive=False):  # needs: [(asked, gave, sum, closed)]. A paid need closes, so it only shows that at least that many people would give.
     r = 1e-4 * 5000 ** (np.arange(120) / 119); L = -(np.log(r / rate0) + .5) ** 2 / 2  # the start: rates differ between places by a factor of e, and their mean is rate0
    
     for n, k, _, shut in needs: L = L + (poisson.logsf(k - 1, n * r) if shut and not naive else k * np.log(r) - n * r)
@@ -35,7 +35,8 @@ for G in (50, 200, 1000):
 # Asking in waves, on a calendar. 60 days, 20,000 people, a day of waves every five days. Needs arrive during the first 45 days, a quarter more than everyone together could pay for, so whoever is asked for nothing is missed somewhere else.
 # Every open need sends its wave from the same pool, nobody is asked twice, and the rate is learned only from waves that are at least five days old. `quick` is the part of the gifts that arrives before the next wave.
 WAVES = 6
-def average(needs, rate0, gift0): n, k, m = (sum(d[i] for d in needs) for i in (0, 1, 2)); return (k + 1) / (n + 1 / rate0), (m + gift0) / (k + 1), 1e9  # the plain rival to `learn`: people who gave over people asked
+def learn(needs, rate0, gift0): n, k, m = (sum(d[i] for d in needs) for i in (0, 1, 2)); return (k + 1) / (n + 1 / rate0), (m + gift0) / (k + 1), k + 1  # what the app uses: people who gave over people asked, starting from a guess worth one giver. The last number says how many givers the rate rests on.
+def careless(*a): return *learn(*a)[:2], 1e9  # the same average, taken at its word
 def shares(sh, hope=0): return lambda rest, k, w, free: max(1, int(np.ceil(sh[min(w, len(sh) - 1)] * rest / (k[0] * (1 + hope / np.sqrt(k[2])) * k[1]))))  # `hope`: while the rate is uncertain, count on one this many standard deviations better. Too few people asked can be mended in five days, too many can't.
 def capped(f): return lambda rest, k, w, free: min(f(rest, k, w, free), max(20, int(np.ceil(free / 2))), free)  # no wave takes more than half of the people who are left
 def days60(vals, cost, size, know, start, base, quick, reps, waves=WAVES, herd=0, open_to_others=1.):  # herd: followers per animal. 0 lets every need reach everyone.
@@ -59,16 +60,40 @@ def days60(vals, cost, size, know, start, base, quick, reps, waves=WAVES, herd=0
     return {'paid': round(out[0] / reps, 1), 'came': round(out[1] / reps), 'raised': round(out[2] / reps), 'asked': round(out[3] / reps)}
 # How big the waves are was chosen on the learning file. Everything reported below comes from the other files.
 base, right, guess = [(len(yL), int(yL.sum()), float(aL.sum()), False)], (rate, gift), (.0065, gift); few = np.where(rng.random(len(aL)) < .0065 / rate, aL, 0.)
-tune = ((aL, 200, right, base), (aL, 200, guess, []), (aL, 1000, guess, []), (aL, 200, right, []), (few, 200, right, []), (few, 200, guess, [])); SHARE, HOPE = (.7, .7, 1, 1.5), 3
-res['tuning'] = {f'shares {sh}, hope {h}': [days60(v, G, capped(shares(sh, h)), learn, st, b, .8, 40)['paid'] for v, G, st, b in tune] for sh in ((.7, .7, 1), (.7, .7, 1, 1.5), (1,)) for h in (0, 1, 2, 3)}
+SHARE, HOPE = (.7, .7, 1, 1.5), 4; firsts = (.002, .0065, .02, .05, .1)
+tune = [(aL, 200, g) for g in firsts] + [(aL, 1000, g) for g in firsts] + [(few, 200, g) for g in firsts]
+res['tuning'] = {f'{n}, shares {sh}, hope {h}': [days60(v, G, capped(shares(sh, h)), f, (g, gift), [], .8, 40)['paid'] for v, G, g in tune] for n, f, sh, h in (('average', learn, SHARE, 0), ('average', learn, SHARE, 2), ('average', learn, SHARE, 3), ('average', learn, SHARE, 4), ('average', learn, SHARE, 5), ('average', learn, (.7, .7, 1), 4), ('average', learn, (1,), 4), ('bayes', bayes, SHARE, 3))}
 simple = lambda rest, k, w, free: int(np.ceil(rest / (rate * gift)))
 thin = np.where(rng.random(N) < .0065 / a.astype(bool).mean(), a, 0.)  # the same gifts, but only as many as an ordinary email appeal brings in
 worlds = {'$200': (a, 200, right, base), '$1,000': (a, 1000, right, base), '$200, starts too low': (a, 200, guess, []), 'second charity, $200': (S.a, 200, right, []), 'few answers, $200': (thin, 200, right, [])}
-rules = {'everyone at once': (lambda rest, k, w, free: free, None, 1), 'simple sum, once': (simple, None, 1), 'simple sum, topped up': (simple, None, WAVES), 'waves of 100': (lambda *_: 100, None, WAVES), 'waves of 300': (lambda *_: 300, None, WAVES), 'Postpaws': (capped(shares(SHARE, HOPE)), learn, WAVES), 'Postpaws, plain average': (capped(shares(SHARE)), average, WAVES)}
+rules = {'everyone at once': (lambda rest, k, w, free: free, None, 1), 'simple sum, once': (simple, None, 1), 'simple sum, topped up': (simple, None, WAVES), 'waves of 100': (lambda *_: 100, None, WAVES), 'waves of 300': (lambda *_: 300, None, WAVES), 'Postpaws': (capped(shares(SHARE, HOPE)), learn, WAVES), 'Postpaws, no caution': (capped(shares(SHARE)), careless, WAVES), 'Postpaws, Bayesian model': (capped(shares(SHARE, 3)), bayes, WAVES)}
 res['calendar'] = {w: {r: {f'{int(q * 100)} % quick': days60(v, G, f, k, st, bs, q, 60, n) for q in (.8, .5)} for r, (f, k, n) in rules.items()} for w, (v, G, st, bs) in worlds.items()}
 # The same people, but each follows one animal. Can a need reach only that animal's followers, or also people who follow others and said yes to that?
 res['herds'] = {f'{h} followers each': {t: days60(a, 200, capped(shares(SHARE, HOPE)), learn, right, base, .8, 60, herd=h, open_to_others=o) for t, o in (('own followers only', 0), ('one in four open to others', .25), ('half open to others', .5))} for h in (50, 200, 1000)}
-res['learn_checks'] = [{'in': [list(d) for d in ds], 'out': [float(v) for v in learn(ds, .0065, 25)]} for ds in ([], [(303, 5, 110., True)], [(300, 6, 150., False), (90, 4, 60., True)])]
+# A year on a platform, in ringgit. 20,000 people, 200 followers per animal, one in five never asked. Needs of RM 240 come in all year, a quarter more than the money could pay for. A need stays open until it is paid for.
+# Gifts have the shape of the real ones, scaled to RM 25 on average. People leave: 0.45% a month anyway and 1% each time they are asked, about what the milder worlds of timing.py lose. Everyone can be asked again after 60 days (12 ticks of five days).
+def year(p, opens, match=0., reps=40, need=240, herd=200):
+    out = []; pos = a[a > 0] * 25 / a[a > 0].mean()
+    for _ in range(reps):
+        ask = rng.random(POOL) < .8; ok = rng.random(POOL) < opens; free = np.zeros(POOL, int); here = np.ones(POOL, bool); owner = np.arange(POOL) // herd; came = rng.poisson(1.25 * .8 * POOL * 6 * p * 25 * (1 + match) / need / 73, 73); N1 = []; late = []; K = []; asked = 0
+        for tick in range(73 + 1):
+            now = rng.random(len(late)) < .8
+            for i in rng.permutation(np.flatnonzero(now)):
+                v, d, w = late[i]
+                if need - d['got'] >= 1: v = min(v, need - d['got']); m = min(v * match, need - d['got'] - v); d['got'] += v + m; d['own'] += v; w[1] += 1; w[2] += v
+            late = [late[i] for i in np.flatnonzero(~now)]
+            if tick == 73: break
+            here &= rng.random(POOL) > .0045 / 6; k = learn(K, .0065, 25); N1 += [{'got': 0., 'own': 0., 'pet': rng.integers(0, POOL // herd), 'waves': []} for _ in range(came[tick])]
+            for d in N1:
+                rest = need - d['got']; mine = rest / (1 + match)
+                if rest < 1 or sum(t > tick - 12 for t in d['waves']) >= WAVES: continue
+                can = ask & here & (free <= tick); own = np.flatnonzero(can & (owner == d['pet'])); others = np.flatnonzero(can & ok & (owner != d['pet'])); can = np.concatenate([rng.permutation(own), rng.permutation(others)])
+                if not len(can): continue
+                who = can[:capped(shares(SHARE, HOPE))(mine, k, sum(t > tick - 12 for t in d['waves']), len(can))]; free[who] = tick + 12; gave = who[rng.random(len(who)) < p]; w = [len(who), 0, 0.]; K.append(w); d['waves'].append(tick); asked += len(who); late += [(v, d, w) for v in rng.choice(pos, len(gave))]; here[who] &= rng.random(len(who)) > .01
+        done = [d for d in N1 if need - d['got'] < 1]; out.append([len(done), sum(d['own'] for d in N1) * .98, sum(d['got'] for d in N1 if need - d['got'] >= 1), here.mean(), len(N1), asked])
+    o = np.array(out); return {'needs_paid': round(o[:, 0].mean(), 1), 'from_to': [int(v) for v in np.quantile(o[:, 0], [.1, .9])], 'given': round(o[:, 1].mean()), 'in_unfinished': round(o[:, 2].mean()), 'still_following': round(o[:, 3].mean(), 3), 'needs_that_came': round(o[:, 4].mean()), 'asked': round(o[:, 5].mean())}
+res['year'] = {f'{p * 100:.2f} %': {n: year(p, o, m) for n, o, m in (('own followers only', 0, 0), ('one in four open to others', .25, 0), ('half open to others', .5, 0), ('half open, a sponsor doubles', .5, 1.))} for p in (.0006, .0035, .0065, .018)}
+res['learn_checks'] = [{'in': [list(d) for d in ds], 'out': [float(v) for v in learn(ds, .0065, 25)]} for ds in ([], [(303, 5, 110.)], [(300, 6, 150.), (90, 4, 60.)])]
 res['wave_checks'] = [{'in': [rest, r, g, s, w, f], 'out': int(capped(shares(SHARE, HOPE))(rest, (r, g, s), w, f))} for rest, r, g, s, w, f in ((200, .05, 25, 60, 0, 5000), (120, .0065, 25, .6, 1, 400), (40, .02, 30, 5, 5, 30))]
 res['checks'] = [{'in': [need, r, g, s, 5000], 'out': enough(need, r, g, s, 5000)} for need, r, g, s in ((140, .05, 25, 60), (240, .0065, 25, 5), (60, .1, 25, 12), (1, .5, 50, 5))]  # the app must give the same numbers (tests/)
 pathlib.Path(__file__).with_name('enough.json').write_text(json.dumps(res, indent=1)); print(json.dumps(res, indent=1))

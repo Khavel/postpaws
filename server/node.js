@@ -11,7 +11,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
 export function serve(env, site = path.join(here, '../site')) {
   return http.createServer(async (rq, rs) => {
     try {
-      const url = new URL(rq.url, 'http://local');
+      const url = new URL(rq.url, 'http://' + (rq.headers.host || 'localhost'));
       if (url.pathname.startsWith('/api/')) {
         const chunks = []; let size = 0; for await (const c of rq) { size += c.length; if (size > 4e6) { rs.writeHead(413).end(); return; } chunks.push(c); }
         const r = await handle(new Request(url, { method: rq.method, headers: rq.headers, body: rq.method === 'POST' ? Buffer.concat(chunks) : undefined }), env); rs.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer())); return;

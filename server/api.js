@@ -24,6 +24,8 @@ const cleanCard = b => JSON.stringify({ g: text(b.g, 90), b: text(b.b, 420), s: 
 // Test data goes a week after its space was opened: when someone opens a test desk, and once a day (worker.js).
 export async function clean(env, now = Date.now()) {
   const old = now - SANDBOX_DAYS * DAY, stale = 'SELECT space FROM desks WHERE sandbox=1 GROUP BY space HAVING min(made)<?', del = t => env.DB.prepare(`DELETE FROM ${t}`).bind(old);
+  // Addresses go as soon as they are of no use: never confirmed, stopped, or following nobody.
+  await env.DB.batch([env.DB.prepare('DELETE FROM waits WHERE made<?').bind(now - 2 * DAY), env.DB.prepare('DELETE FROM sent WHERE made<?').bind(now - 7 * DAY), env.DB.prepare("DELETE FROM mails WHERE EXISTS (SELECT 1 FROM marks m WHERE m.space=mails.space AND m.k=mails.k AND m.kind='stop') OR NOT EXISTS (SELECT 1 FROM follows f WHERE f.space=mails.space AND f.k=mails.k AND f.ended IS NULL)")]);
   await env.DB.batch([...CLEAN.map(t => del(`${t} (${stale}))`)), ...['cards', 'marks', 'desks'].map(t => del(`${t} WHERE space IN (${stale})`))]);
 }
 
@@ -32,9 +34,10 @@ export async function handle(req, env, now = Date.now()) {
   let body = {};
   if (req.method === 'POST') {
     const raw = await req.text(); if (raw.length > (path[0] === 'people' ? 2e6 : path[0] === 'animals' && !path[1] ? 1.2e5 : LIMIT.body)) return fail(413, 'too large');
-    try { body = JSON.parse(raw || '{}'); } catch { return fail(400, 'bad json'); }
+    try { body = raw === 'List-Unsubscribe=One-Click' && path[2] === 'stop' ? {} : JSON.parse(raw || '{}'); } catch { return fail(400, 'bad json'); }
     if (!body || typeof body !== 'object') return fail(400, 'bad json');
   }
+  path.site = url.origin;
   const route = `${req.method} ${path[0]}${path[2] ? '/' + path[2] : ''}`, mac = await keyed(env);
   const mark = (space, k, kind, desk, card, until) => q('INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,?,?,?,?,?) ON CONFLICT DO UPDATE SET until=excluded.until', space, k, kind, desk, card, until);
 
@@ -78,7 +81,7 @@ export async function handle(req, env, now = Date.now()) {
     return json({ ...JSON.parse(c.body), answer: c.answer, stopped: !!c.stopped, amount: c.amount, monthly: c.monthly === 1, sandbox: !!c.sandbox, preview: c.mode === 'preview', from: c.sandbox ? '' : c.desk_name, ref: c.id.slice(0, 6).toUpperCase(), ...await matching(q, c) });
   }
 
-  const shared = { route, path, body, q, db, mac, now, json, fail, text, hashes, token }, open = await follow(shared); if (open) return open;
+  const shared = { env, sha, ip: req.headers.get('cf-connecting-ip'), route, path, body, q, db, mac, now, json, fail, text, hashes, token }, open = await follow(shared); if (open) return open;
 
   // Everything below belongs to one desk.
   const key = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), desk = key && await q('SELECT * FROM desks WHERE key_hash=?', await sha(key)).first();

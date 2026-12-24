@@ -1,5 +1,6 @@
 // Following an animal. A visitor presses Follow; every update the rescuer writes reaches each follower as a postcard.
 // Postcards are ordinary cards (api.js), so an answer, a stop and the 60-day limit work the same for followers and past donors.
+import { ready, confirmation, postcard, lock, sendOne } from './mail.js';
 import { ladder, learn, enough, wave, WAVES, WAIT, hash } from '../site/engine.js';
 export const WINDOW = 60 * 864e5, FOREVER = 9e15, LADDER = [10, 25, 50]; // for people who have never given
 const MAX = { animals: 30, followers: 500, updates: 60 }, KINDS = ['news', 'ask', 'home'], LANGS = ['en', 'ms', 'zh'];
@@ -12,23 +13,25 @@ export const CLEAN = ['wider WHERE (space IN', 'photos WHERE animal IN (SELECT i
 const SAME = u => `(SELECT s.id FROM updates s JOIN updates o ON o.animal=s.animal WHERE o.id=${u} AND s.ask IS NOT NULL AND coalesce(json_extract(s.ask,'$.root'),s.id)=coalesce(json_extract(o.ask,'$.root'),o.id))`;
 const SUMS = `SELECT coalesce(sum(c.amount),0) sum, coalesce(sum(p.match),0) used, count(c.id) gave FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd IN ${SAME('?')} AND c.answer='GAVE'`;
 const progress = (ask, { sum, used, gave }) => { const f = money(ask.had + sum + used), short = Math.max(0, ask.goal - f); return { f, left: money(Math.max(0, Math.min(ask.cap - used, short / 2))), cap: money(Math.max(0, ask.cap - used)), gave }; };
+const met = (goal, f) => goal - f < 1; // nobody can give less than RM 1, so a need short of that is paid for
 export async function matching(q, card) {
   const u = await q('SELECT u.id,u.ask,p.follow,p.match,a.home,a.id pet,(SELECT 1 FROM photos WHERE animal=a.id) photo FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd JOIN animals a ON a.id=coalesce(u.animal,f.animal) WHERE p.card=?', card.id).first(); if (!u) return {};
   if (!u.ask || card.mode !== 'ask') return { inbox: u.follow, photo: u.photo ? u.pet : '' };
-  const a = JSON.parse(u.ask), { f, left, cap } = progress(a, await q(SUMS, u.id).first()); return { inbox: u.follow, photo: u.photo ? u.pet : '', rest: money(a.goal - f), f, left, cap, sponsor: a.sponsor, match: u.match || 0, closed: u.home ? 'home' : f >= a.goal ? 'funded' : '' };
+  const a = JSON.parse(u.ask), { f, left, cap } = progress(a, await q(SUMS, u.id).first()); return { inbox: u.follow, photo: u.photo ? u.pet : '', rest: money(a.goal - f), f, left, cap, sponsor: a.sponsor, match: u.match || 0, closed: u.home ? 'home' : met(a.goal, f) ? 'funded' : '' };
 }
 // Runs in the same transaction as the gift, after it, so the amount shown to the giver never changes later.
 export const matchGift = (q, id) => q(`UPDATE posts SET match=(SELECT round(max(0,min(me.amount, json_extract(u.ask,'$.cap')-t.used, json_extract(u.ask,'$.goal')-json_extract(u.ask,'$.had')-t.sum-t.used)),2) FROM updates u, cards me, (SELECT coalesce(sum(c.amount),0) sum, coalesce(sum(p.match),0) used FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd IN ${SAME('(SELECT upd FROM posts WHERE card=?1)')} AND c.answer='GAVE') t WHERE u.id=posts.upd AND me.id=?1) WHERE card=?1 AND match IS NULL AND EXISTS (SELECT 1 FROM cards WHERE id=?1 AND answer='GAVE')`, id);
 
 
-// How many people the next wave goes to. Every earlier wave in this space teaches the reply rate once it is five days old; the one that met its need only shows that at least that many would give.
+// How many people the next wave goes to. Every earlier wave in this space teaches the reply rate once it is five days old.
+// The same need sent again within five days asks nobody: the news goes out, and the next wave keeps its day.
 async function size(q, space, ask, root, free, now) {
   const { results } = await q("SELECT u.id,u.ask,a.home,c.made t,coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) sum,coalesce(sum(p.match),0) used,sum(c.mode='ask') asks,sum(f.grp=1 AND c.mode='ask') n,coalesce(sum(f.grp=1 AND c.mode='ask' AND c.answer='GAVE'),0) yes,coalesce(sum(CASE WHEN f.grp=1 AND c.mode='ask' AND c.answer='GAVE' THEN c.amount END),0) got FROM updates u JOIN animals a ON a.id=u.animal JOIN posts p ON p.upd=u.id JOIN cards c ON c.id=p.card AND (c.mode='ask' OR c.mode='gift') JOIN follows f ON f.id=p.follow WHERE a.space=? GROUP BY u.id,c.made ORDER BY c.made DESC LIMIT 400", space).all(), needs = {};
   for (const w of results) { const o = JSON.parse(w.ask), d = needs[o.root || w.id] ??= { ask: o, home: w.home, sum: 0, used: 0, gave: 0, waves: [] }; d.sum += w.sum; d.used += w.used; if (w.asks) d.waves.push(w); }
-  const past = Object.values(needs).flatMap(d => { const shut = !!d.home || progress(d.ask, d).f >= d.ask.goal; return d.waves.filter(w => w.n).map((w, i) => ({ asked: w.n, gave: w.yes, sum: w.got, closed: shut && !i, t: w.t })); }).filter(w => w.t <= now - WAIT);
+  const past = Object.values(needs).flatMap(d => d.waves).filter(w => w.n && w.t <= now - WAIT).map(w => ({ asked: w.n, gave: w.yes, sum: w.got }));
   const own = needs[root] || { sum: 0, used: 0, gave: 0, waves: [] }, { f, cap } = progress(ask, own), rest = Math.max(1, ask.goal - f), mine = Math.max(rest / 2, rest - cap), know = learn(past); // `mine` is what followers must give once the sponsor has doubled what it can
-  const n = ask.urgent && !own.waves.length ? enough(mine, know, free) : { n: wave(mine, know, own.waves.length, free), covered: false };
-  return { ...n, wave: own.waves.length + 1, done: f >= ask.goal, from: past.reduce((t, d) => t + d.asked, 0), rate: +know.rate.toFixed(5), hope: Math.round(free * know.rate * know.gift + Math.min(cap, free * know.rate * know.gift)), rest: money(rest) };
+  const lately = own.waves.filter(w => w.t > now - WINDOW).length, n = own.waves.some(w => w.t > now - WAIT) || lately >= WAVES ? { n: 0, covered: false } : ask.urgent && !own.waves.length ? enough(mine, know, free) : { n: wave(mine, know, lately, free), covered: false };
+  return { ...n, wave: own.waves.length + 1, done: met(ask.goal, f), from: past.reduce((t, d) => t + d.asked, 0), rate: +know.rate.toFixed(5), hope: Math.round(free * know.rate * know.gift + Math.min(cap, free * know.rate * know.gift)), rest: money(rest) };
 }
 // Someone who has given is offered amounts around their last gift. On real donors that predicted the next gift better than our model did (analysis/train.py).
 // Only gifts made from this same inbox count: whoever follows with someone else's address must not learn what that person gave.
@@ -55,19 +58,21 @@ const deliver = (q, id, rows, now) => q(`INSERT INTO posts (card,follow,upd,made
 // Runs every hour (worker.js). A request that is still short five days after its last wave goes to a few more followers. Four needs a run: the free plan allows 50 queries.
 export async function nextWaves(env, now = Date.now(), space = '') {
   const q = (sql, ...x) => env.DB.prepare(sql).bind(...x), token = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(15)))).replace(/\+/g, '-').replace(/\//g, '_'), sent = [];
-  const { results } = await q(`SELECT u.id,u.ask,u.body,a.id animal,a.name,a.kind,a.desk,a.space,d.name desk_name FROM updates u JOIN animals a ON a.id=u.animal JOIN desks d ON d.id=a.desk WHERE u.ask IS NOT NULL AND json_extract(u.ask,'$.over') IS NULL AND a.home IS NULL AND (?1='' OR a.space=?1) AND coalesce((SELECT max(c.made) FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd=u.id AND c.mode='ask'),u.made)<=?2 ORDER BY u.made LIMIT 4`, space, now - WAIT).all();
+  const { results } = await q(`SELECT u.id,u.ask,u.body,a.id animal,a.name,a.kind,a.desk,a.space,d.name desk_name FROM updates u JOIN animals a ON a.id=u.animal JOIN desks d ON d.id=a.desk WHERE u.ask IS NOT NULL AND json_extract(u.ask,'$.over') IS NULL AND coalesce(json_extract(u.ask,'$.wait'),0)<=?3 AND a.home IS NULL AND (?1='' OR a.space=?1) AND coalesce((SELECT max(c.made) FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd=u.id AND c.mode='ask'),u.made)<=?2 ORDER BY u.made LIMIT 4`, space, now - WAIT, now).all();
   for (const u of results) {
     const ask = JSON.parse(u.ask), a = { id: u.animal, name: u.name, kind: u.kind }, { results: to } = await q(FOLLOWERS, now, a.id, now).all(), may = await reachable(q, to, u.id, u.space, a.id, now), s = await size(q, u.space, ask, ask.root || u.id, may.length, now);
-    if (s.done || !may.length || s.wave > WAVES) { await q("UPDATE updates SET ask=json_set(ask,'$.over',1) WHERE id=?", u.id).run(); sent.push({ id: u.id, animal: a.id, need: ask.need, asked: 0, over: s.done ? 'funded' : 'nobody left' }); continue; }
+    if (s.done) { await q("UPDATE updates SET ask=json_set(ask,'$.over',1) WHERE id=?", u.id).run(); sent.push({ id: u.id, animal: a.id, need: ask.need, asked: 0, over: 'funded' }); continue; }
+    if (!s.n) { await q("UPDATE updates SET ask=json_set(ask,'$.wait',?) WHERE id=?", now + 2 * WAIT, u.id).run(); sent.push({ id: u.id, animal: a.id, need: ask.need, asked: 0, over: 'nobody left' }); continue; } // everyone has been asked: look again in ten days, when some have had their 60 days of rest
     // The new text of the request carries a word of its own. If two runs meet, only the one whose word was saved sends anything.
-    const run = token(), next = JSON.stringify({ ...ask, run, plan: planOf(s, to, may) }), some = may.slice(0, s.n), rows = rowsFor(a, u.desk_name, u.body, ask, some, new Set(some.map(f => f.id)), await lastGifts(q, a.id), now + await clock(q, u.space), token);
+    const run = token(), next = JSON.stringify({ ...ask, wait: 0, run, plan: planOf(s, to, may) }), some = may.slice(0, s.n), rows = rowsFor(a, u.desk_name, u.body, ask, some, new Set(some.map(f => f.id)), await lastGifts(q, a.id), now + await clock(q, u.space), token);
     await env.DB.batch([q('UPDATE updates SET ask=? WHERE id=? AND ask=?', next, u.id, u.ask), ...requests(q, u.desk, u.space, rows, now, "EXISTS (SELECT 1 FROM updates u JOIN animals a ON a.id=u.animal WHERE u.id=? AND a.home IS NULL AND json_extract(u.ask,'$.run')=?)", u.id, run), deliver(q, u.id, rows, now)]);
     sent.push({ id: u.id, animal: a.id, need: ask.need, asked: some.length, wave: s.wave, others: some.filter(f => f.other).length });
   }
   return sent;
 }
 
-export async function follow({ route, path, body, q, db, mac, desk, now, json, fail, text, hashes, token }) {
+const SAMENEED = "SELECT 1 FROM updates WHERE animal=? AND lower(json_extract(ask,'$.need'))=lower(?) AND json_extract(ask,'$.goal')=? AND made>?";
+export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk, now, json, fail, text, hashes, token }) {
   const animal = async id => q('SELECT a.*, d.name desk_name, d.sandbox, (SELECT 1 FROM photos WHERE animal=a.id) photo FROM animals a JOIN desks d ON d.id=a.desk WHERE a.id=?', id || '').first();
   const pub = a => ({ id: a.id, name: a.name, kind: a.kind, about: a.about, home: !!a.home, photo: a.photo ? a.id : '', from: a.sandbox ? '' : a.desk_name });
   const join = async (a, k, lang, demo, wide) => {
@@ -90,18 +95,32 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
   if (route === 'GET sponsors') {
     const u = await q('SELECT u.id,u.ask,u.made,a.id pet,a.name,a.kind,a.home,d.name desk_name,d.sandbox,(SELECT 1 FROM photos WHERE animal=a.id) photo FROM updates u JOIN animals a ON a.id=u.animal JOIN desks d ON d.id=a.desk WHERE u.id=?', path[1] || '').first(), ask = u?.ask && JSON.parse(u.ask); if (!ask?.sponsor) return fail(404, 'no such sponsor');
     const s = await q(SUMS, u.id).first(), t = await q(`SELECT count(*) n FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd IN ${SAME('?')} AND c.mode='ask'`, u.id).first();
-    return json({ sponsor: ask.sponsor, name: u.name, kind: u.kind, photo: u.photo ? u.pet : '', home: !!u.home, need: ask.need, goal: ask.goal, had: ask.had, cap: ask.cap, given: money(s.sum), used: money(s.used), gave: s.gave, told: t.n, open: !u.home && progress(ask, s).f < ask.goal, sandbox: !!u.sandbox, from: u.sandbox ? '' : u.desk_name });
+    return json({ sponsor: ask.sponsor, name: u.name, kind: u.kind, photo: u.photo ? u.pet : '', home: !!u.home, need: ask.need, goal: ask.goal, had: ask.had, cap: ask.cap, given: money(s.sum), used: money(s.used), gave: s.gave, told: t.n, open: !u.home && !met(ask.goal, progress(ask, s).f), sandbox: !!u.sandbox, from: u.sandbox ? '' : u.desk_name });
   }
   if (route === 'GET animals' && path[1]) {
     const a = await animal(path[1]); if (!a) return fail(404, 'no such animal');
     const { results } = await q("SELECT body,kind,made FROM updates WHERE animal=? ORDER BY made DESC LIMIT 5", a.id).all(), ahead = await clock(q, a.space); return json({ ...pub(a), news: results.map(n => ({ ...n, made: n.made + ahead })) });
   }
   if (route === 'POST animals/follow') {
-    const a = await animal(path[1]), h = hashes([body.who])[0]; if (!a) return fail(404, 'no such animal'); if (!h) return fail(400, 'bad follower');
-    if (!a.sandbox) return fail(501, 'real followers must confirm their address by email first'); // anyone could type someone else's address
+    const a = await animal(path[1]); if (!a) return fail(404, 'no such animal');
+    if (!a.sandbox) { // anyone could type someone else's address, so a real follower starts only from the link in an email
+      if (!ready(env)) return fail(501, 'real followers must confirm their address by email first'); if (a.home) return fail(409, 'already home');
+      const to = text(body.email, 120).trim().toLowerCase(); if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(to)) return fail(400, 'bad email');
+      const k = await mac(a.space, await sha('e:' + to)), from = ip ? await mac('ip', ip) : null, id = token(), lang = LANGS.includes(body.lang) ? body.lang : 'en', n = await q('SELECT coalesce(sum(k=?),0) same, coalesce(sum(ip=?),0) mine, coalesce(sum(k=? AND animal=?),0) this FROM waits WHERE made>?', k, from, k, a.id, now - 864e5).first();
+      if (n.this || n.same >= 3) return json({ confirm: true }); if (n.mine >= 20) return fail(429, 'too many addresses today'); // nobody's inbox can be filled with confirmations
+      await q('INSERT INTO waits (id,animal,space,k,lang,wide,addr,ip,made) VALUES (?,?,?,?,?,?,?,?,?)', id, a.id, a.space, k, lang, body.wider === true ? 1 : 0, await lock(env, to), from, now).run();
+      try { await sendOne(env, to, confirmation(env.SITE, id, a.name, lang), 'confirm-' + id); } catch (e) { console.error(e.message); await q('DELETE FROM waits WHERE id=?', id).run(); return fail(502, 'email not sent'); } return json({ confirm: true });
+    }
+    const h = hashes([body.who])[0]; if (!h) return fail(400, 'bad follower');
     return join(a, await mac(a.space, h), LANGS.includes(body.lang) ? body.lang : 'en', body.demo === true, body.wider === true);
   }
 
+  // The button in the confirmation email. Whoever presses it can read that address, so a link that got lost is handed back too.
+  if (route === 'POST follows/confirm') {
+    const w = await q('SELECT * FROM waits WHERE id=? AND made>?', path[1], now - 2 * 864e5).first(), a = w && await animal(w.animal); if (!a) return fail(404, 'no such link');
+    const r = await join(a, w.k, w.lang, false, !!w.wide), old = r.status === 409 && await q('SELECT id FROM follows WHERE animal=? AND k=?', a.id, w.k).first(); if (r.status !== 200 && !old) return r;
+    await db.batch([q('INSERT INTO mails (space,k,addr) VALUES (?,?,?) ON CONFLICT DO UPDATE SET addr=excluded.addr', w.space, w.k, w.addr), q('DELETE FROM waits WHERE id=?', w.id), ...(old ? [q('UPDATE follows SET ended=NULL WHERE id=?', old.id)] : [])]); return old ? json({ inbox: old.id }) : r;
+  }
   // The follower's side. The inbox id is the only secret, 120 random bits.
   if (path[0] === 'follows') {
     const f = await q('SELECT * FROM follows WHERE id=?', path[1] || '').first(); if (!f) return fail(404, 'no such inbox'); const a = await animal(f.animal), mine = "kind='stop' AND card IN (SELECT id FROM follows WHERE k=? AND space=? UNION SELECT p.card FROM posts p JOIN follows g ON g.id=p.follow WHERE g.k=? AND g.space=?)";
@@ -110,7 +129,12 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
         q('SELECT c.id,c.mode,c.body,c.made,c.answer,c.amount,c.monthly,p.match,u.kind,u.animal,(SELECT animal FROM photos WHERE animal=coalesce(u.animal,?)) photo FROM posts p JOIN cards c ON c.id=p.card LEFT JOIN updates u ON u.id=p.upd WHERE p.follow=? ORDER BY c.made DESC, c.id', f.animal, f.id).all(),
         q('SELECT id,name,kind,about,(SELECT animal FROM photos WHERE animal=animals.id) photo FROM animals WHERE space=? AND home IS NULL AND id NOT IN (SELECT animal FROM follows WHERE k=?) ORDER BY made LIMIT 6', f.space, f.k).all(), q("SELECT 1 x FROM marks WHERE space=? AND k=? AND kind='stop' AND until>?", f.space, f.k, now).first(), q('SELECT 1 x FROM wider WHERE space=? AND k=?', f.space, f.k).first(), clock(q, f.space)]);
       // The latest request stays within reach until it is answered or closed, however much news came after it.
-      const last = cards.results.find(c => c.mode === 'ask'), ask = last ? await matching(q, last) : {}; return json({ animal: pub(a), open: last && !last.answer && !ask.closed ? last.id : '', closed: ask.closed || '', sponsor: ask.sponsor || '', lang: f.lang, ended: !!f.ended, stopped: !!stop, wider: !!wide, cards: cards.results.map(c => ({ id: c.id, mode: c.mode, kind: c.kind, other: !!c.animal && c.animal !== f.animal, photo: c.photo || '', made: c.made + ahead, answer: c.answer, amount: c.amount, monthly: c.monthly === 1, over: c.monthly === 2, match: c.match || 0, ...JSON.parse(c.body) })), others: others.results });
+      const last = cards.results.find(c => c.mode === 'ask'), ask = last ? await matching(q, last) : {}; return json({ animal: pub(a), open: last && !last.answer && !ask.closed ? last.id : '', closed: ask.closed || '', sponsor: ask.sponsor || '', lang: f.lang, test: !!a.sandbox, ended: !!f.ended, stopped: !!stop, wider: !!wide, cards: cards.results.map(c => ({ id: c.id, mode: c.mode, kind: c.kind, other: !!c.animal && c.animal !== f.animal, photo: c.photo || '', made: c.made + ahead, answer: c.answer, amount: c.amount, monthly: c.monthly === 1, over: c.monthly === 2, match: c.match || 0, ...JSON.parse(c.body) })), others: others.results });
+    }
+    // Test desks only: the emails this follower would have had, exactly as they would be sent.
+    if (route === 'GET follows/mail') {
+      if (!a.sandbox) return fail(404, 'no such route'); const site = path.site, { results } = await q("SELECT c.id,c.mode,c.body,c.made FROM posts p JOIN cards c ON c.id=p.card WHERE p.follow=? AND c.mode<>'gift' ORDER BY c.made DESC, c.id LIMIT 50", f.id).all(), ahead = await clock(q, f.space);
+      return json({ mails: [...results.map(c => ({ made: c.made + ahead, ...postcard(site, c, f.id) })), { made: Math.min(f.made + ahead, now + ahead), first: true, ...confirmation(site, 'test', a.name, f.lang) }] });
     }
     if (route === 'POST follows/leave') { await q('UPDATE follows SET ended=? WHERE id=?', now, f.id).run(); return json({ ok: true }); }
     if (route === 'POST follows/stop') { await q("INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,?,'stop',?,?,?) ON CONFLICT DO NOTHING", f.space, f.k, f.desk, f.id, FOREVER).run(); return json({ ok: true }); }
@@ -122,7 +146,7 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
     // A gift nobody asked for. Open to everyone, also to the people who are never asked. If the animal has an open need the gift fits in, it counts towards it and the sponsor doubles it.
     if (route === 'POST follows/give') {
       const v = money(body.amount), id = /^[\w-]{20}$/.test(body.id) ? body.id : token(); if (!(v >= 1 && v <= 1e4)) return fail(400, 'bad amount');
-      const last = a.home ? null : await q('SELECT id,ask FROM updates WHERE animal=? AND ask IS NOT NULL ORDER BY made DESC LIMIT 1', a.id).first(), o = last && JSON.parse(last.ask), left = o ? o.goal - progress(o, await q(SUMS, last.id).first()).f : 0, to = left > 0 && v <= left ? last.id : '';
+      const last = a.home ? null : await q('SELECT id,ask FROM updates WHERE animal=? AND ask IS NOT NULL ORDER BY made DESC LIMIT 1', a.id).first(), o = last && JSON.parse(last.ask), left = o ? o.goal - progress(o, await q(SUMS, last.id).first()).f : 0, to = left >= 1 && v <= left ? last.id : '';
       await db.batch([q("INSERT INTO cards (id,desk,space,donor,who,mode,body,made,answer,amount,monthly,answered) VALUES (?,?,?,?,?,'gift',?,?,'GAVE',?,0,?) ON CONFLICT DO NOTHING", id, f.desk, f.space, f.k, 'f:' + f.id, JSON.stringify({ a: a.name, k: a.kind, w: f.lang }), now, v, now), q("INSERT INTO posts (card,follow,upd,made) SELECT id,?,?,? FROM cards WHERE id=? AND who=? ON CONFLICT DO NOTHING", f.id, to, now, id, 'f:' + f.id), ...(to ? [matchGift(q, id)] : [])]);
       const c = await q("SELECT amount FROM cards WHERE id=? AND who=? AND mode='gift'", id, 'f:' + f.id).first(); return c ? json({ ok: true, amount: c.amount }) : fail(400, 'bad id');
     }
@@ -142,8 +166,8 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
       q("SELECT f.grp, count(DISTINCT f.k) people, count(DISTINCT CASE WHEN c.answer='GAVE' THEN f.k END) gave, coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) amount FROM follows f LEFT JOIN posts p ON p.follow=f.id LEFT JOIN cards c ON c.id=p.card WHERE f.desk=? GROUP BY f.grp", desk.id).all(),
       q("SELECT u.id,u.animal,u.ask,coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) sum,coalesce(sum(p.match),0) used,coalesce(sum(c.answer='GAVE'),0) gave,coalesce(sum(c.mode='ask'),0) asked,count(DISTINCT CASE WHEN c.mode='ask' THEN c.made END) waves,max(CASE WHEN c.mode='ask' THEN c.made END) last,u.made FROM updates u JOIN animals a ON a.id=u.animal LEFT JOIN posts p ON p.upd=u.id LEFT JOIN cards c ON c.id=p.card AND c.mode<>'news' WHERE a.desk=? AND u.ask IS NOT NULL GROUP BY u.id ORDER BY u.made", desk.id).all(), clock(q, desk.space)]);
     // The newest request of each animal comes first. Older ones stay on the list while money is still missing.
-    const tot = {}, needs = {}; for (const u of asks.results) { const a = JSON.parse(u.ask), root = a.root || u.id, t = tot[root] ??= { sum: 0, used: 0, gave: 0, asked: 0, waves: 0 }; for (const k in t) t[k] += u[k]; (needs[u.animal] ??= new Map()).delete(root); needs[u.animal].set(root, { id: u.id, need: a.need, goal: a.goal, sponsor: a.sponsor, used: money(t.used), asked: t.asked, waves: t.waves, spare: a.plan?.spare || 0, next: a.over ? 0 : (u.last || u.made) + WAIT + ahead, ...progress(a, t) }); }
-    const need = { get: id => { const [first, ...rest] = [...(needs[id]?.values() || [])].reverse(); return first && { ...first, more: rest.filter(n => n.f < n.goal) }; } };
+    const tot = {}, needs = {}; for (const u of asks.results) { const a = JSON.parse(u.ask), root = a.root || u.id, t = tot[root] ??= { sum: 0, used: 0, gave: 0, asked: 0, waves: 0, last: 0 }; for (const k of ['sum', 'used', 'gave', 'asked', 'waves']) t[k] += u[k]; t.last = Math.max(t.last, u.last || 0); (needs[u.animal] ??= new Map()).delete(root); needs[u.animal].set(root, { id: u.id, need: a.need, goal: a.goal, sponsor: a.sponsor, used: money(t.used), asked: t.asked, waves: t.waves, spare: a.plan?.spare || 0, next: a.over ? 0 : Math.max(a.wait || 0, (t.last || u.made) + WAIT) + ahead, waiting: !!a.wait, full: met(a.goal, progress(a, t).f), ...progress(a, t) }); }
+    const need = { get: id => { const [first, ...rest] = [...(needs[id]?.values() || [])].reverse(); return first && { ...first, more: rest.filter(n => !n.full) }; } };
     const g = n => { const r = tally.results.find(x => x.grp === n) || {}; return { people: r.people || 0, gave: r.gave || 0, amount: r.amount || 0 }; }; return json({ today: now + ahead, animals: list.results.map(a => ({ ...a, need: need.get(a.id) || null })), asked: g(1), never: g(0), you: g(2) });
   }
   if (route === 'POST animals/updates') {
@@ -154,22 +178,24 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
       if (!KINDS.includes(kind) || !say) return fail(400, 'bad update'); if (a.home) return fail(409, 'already home');
       if (kind === 'ask' && !(text(body.need, 60).trim() && goal >= 1 && goal <= 1e6 && had >= 0 && had < goal && cap >= 0 && cap <= 1e6)) return fail(400, 'a request needs what it is for and a cost');
       if (kind !== 'home' && (await q('SELECT count(*) n FROM updates WHERE animal=?', a.id).first()).n >= MAX.updates) return fail(429, 'too many updates');
+      // Two tabs, or two people at the same desk: one need goes out once a minute at most.
+      if (kind === 'ask' && await q(SAMENEED, a.id, text(body.need, 60).trim(), goal, now - 6e4).first()) return fail(409, 'just sent');
     } else if (old.animal !== a.id) return fail(400, 'bad id');
     else return json({ id, ...await reach(q, id) }); // the first reply got lost
     const ask = kind === 'ask' ? { need: text(body.need, 60).trim(), goal, had, cap: sponsor ? cap : 0, sponsor: cap ? sponsor : '', ...(body.urgent === true ? { urgent: 1 } : {}) } : null, prior = ask && await q('SELECT id,ask FROM updates WHERE animal=? AND ask IS NOT NULL ORDER BY made DESC LIMIT 1', a.id).first();
     const { results: to } = await q(FOLLOWERS, now, a.id, now).all(), chosen = new Set(), date = now + await clock(q, a.space); let guests = [];
-    if (prior) { const o = JSON.parse(prior.ask); if (o.need.toLowerCase() === ask.need.toLowerCase() && o.goal === goal && progress(o, await q(SUMS, prior.id).first()).f < goal) { ask.root = o.root || prior.id; ask.had = o.had; } }
+    if (prior) { const o = JSON.parse(prior.ask); if (o.need.toLowerCase() === ask.need.toLowerCase() && o.goal === goal && !met(goal, progress(o, await q(SUMS, prior.id).first()).f)) { ask.root = o.root || prior.id; ask.had = o.had; } }
     if (ask) { const may = await reachable(q, to, id, a.space, a.id, now), s = await size(q, a.space, ask, ask.root || id, may.length, now); may.slice(0, s.n).forEach(x => chosen.add(x.id)); guests = may.slice(0, s.n).filter(x => x.other); ask.plan = planOf(s, to, may); }
     // One transaction. Everyone who is not asked gets the same news without the request.
     // Whatever changed since the list was read counts: a person who left or stopped gets nothing, and an animal that found a home sends nothing more.
     const rows = rowsFor(a, a.desk_name, say, ask, to, chosen, ask ? await lastGifts(q, a.id) : new Map(), date, token), more = rowsFor(a, a.desk_name, say, ask, guests, chosen, new Map(), date, token), live = `EXISTS (SELECT 1 FROM updates WHERE id=?) AND EXISTS (SELECT 1 FROM follows WHERE id=${v(0)} AND ended IS NULL)`, run = () => db.batch([
-      q('INSERT INTO updates (id,animal,kind,body,ask,made) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM animals WHERE id=? AND home IS NULL)', id, a.id, kind, say, ask && JSON.stringify(ask), now, a.id), ...(kind === 'home' ? [q('UPDATE animals SET home=? WHERE id=? AND home IS NULL', now, a.id), q("UPDATE cards SET monthly=2 WHERE monthly=1 AND id IN (SELECT p.card FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd WHERE coalesce(u.animal,f.animal)=?)", a.id), q("DELETE FROM marks WHERE kind='monthly' AND space=? AND card IN (SELECT p.card FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd WHERE coalesce(u.animal,f.animal)=?)", a.space, a.id)] : []), // a monthly gift was for this animal, so it ends too
+      q('INSERT INTO updates (id,animal,kind,body,ask,made) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM animals WHERE id=? AND home IS NULL)' + (ask ? ` AND NOT EXISTS (${SAMENEED})` : ''), id, a.id, kind, say, ask && JSON.stringify(ask), now, a.id, ...(ask ? [a.id, ask.need, goal, now - 6e4] : [])), ...(kind === 'home' ? [q('UPDATE animals SET home=? WHERE id=? AND home IS NULL', now, a.id), q("UPDATE cards SET monthly=2 WHERE monthly=1 AND id IN (SELECT p.card FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd WHERE coalesce(u.animal,f.animal)=?)", a.id), q("DELETE FROM marks WHERE kind='monthly' AND space=? AND card IN (SELECT p.card FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd WHERE coalesce(u.animal,f.animal)=?)", a.space, a.id)] : []), // a monthly gift was for this animal, so it ends too
       ...(ask?.root ? [q("UPDATE updates SET ask=json_set(ask,'$.over',1) WHERE animal=? AND id<>? AND ask IS NOT NULL AND coalesce(json_extract(ask,'$.root'),id)=?", a.id, id, ask.root)] : []), // the newest one carries the need on
       ...(ask ? requests(q, desk.id, desk.space, rows, now, live, id) : []),
       q(put('news', 3, `${live} AND NOT EXISTS (SELECT 1 FROM cards WHERE id=${v(1)}) AND NOT EXISTS (SELECT 1 FROM marks m WHERE m.space=? AND m.k=${v(2)} AND m.kind='stop' AND m.until>?)`), desk.id, desk.space, now, rows, id, desk.space, now),
       deliver(q, id, rows, now), ...(guests.length ? [...requests(q, desk.id, desk.space, more, now, live, id), deliver(q, id, more, now)] : []) // people who follow other animals get the request, not the news
     ]);
-    try { if (!(await run())[0].meta.changes) return fail(409, 'already home'); } catch (e) { if ((await q('SELECT animal FROM updates WHERE id=?', id).first())?.animal !== a.id) throw e; } // the same update twice at once: the other one went out
+    try { if (!(await run())[0].meta.changes) return fail(409, (await q('SELECT home FROM animals WHERE id=?', a.id).first()).home ? 'already home' : 'just sent'); } catch (e) { if ((await q('SELECT animal FROM updates WHERE id=?', id).first())?.animal !== a.id) throw e; } // the same update twice at once: the other one went out
     return json({ id, ...await reach(q, id) });
   }
   // A pledge whose money never came. The rescuer takes it back, the sponsor's part goes with it, and the request opens again.
@@ -186,9 +212,9 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
     if (body.past && (await q('SELECT count(*) n FROM desks WHERE sandbox=1 AND made>?', now - 864e5).first()).n > 12) return json({ added: 0 });
     const some = Array.from({ length: add }, () => { const k = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); return [token(), k, parseInt(k.slice(-8), 16) % 5 ? 1 : 0]; }), rows = JSON.stringify(some), then = now - 90 * 864e5;
     const list = [q(`INSERT INTO follows (id,animal,desk,space,k,grp,lang,made) SELECT ${v(0)},?,?,?,${v(1)},${v(2)},'en',? FROM json_each(?)`, a.id, a.desk, a.space, body.past ? then : now, rows), q(`INSERT INTO marks (space,k,kind,desk,card,until) SELECT ?,${v(1)},'quiet','','',? FROM json_each(?) WHERE ${v(2)}=0`, a.space, FOREVER, rows), q(`INSERT INTO wider (space,k) SELECT ?,${v(1)} FROM json_each(?) WHERE key%2=0`, a.space, rows)];
-    if (body.past) { // a request from three months ago: 60 made-up followers asked, 6 gave
-      const id = token(), ask = { need: 'First vet visit', goal: 300, had: 0, cap: 150, sponsor: 'Sample Pet Shop', over: 1 }, say = 'I saw the vet today. I was very brave until the thermometer.', asked = new Set(some.filter(f => f[2]).slice(0, 60).map(f => f[0])), to = some.map(f => ({ id: f[0], k: f[1], lang: 'en' })), old = JSON.parse(rowsFor(a, a.desk_name, say, ask, to, asked, new Map(), then + await clock(q, a.space), token)), yes = old.filter(o => o[4]).slice(0, 6).map(o => o[1]), all = JSON.stringify(old);
-      list.push(q('INSERT INTO updates (id,animal,kind,body,ask,made) VALUES (?,?,?,?,?,?)', id, a.id, 'ask', say, JSON.stringify(ask), then), q(put('ask', 4, `${v(4)}<>''`), a.desk, a.space, then, all), q(put('news', 3, `${v(4)}=''`), a.desk, a.space, then, all), deliver(q, id, all, then), q("UPDATE cards SET answer='GAVE',amount=25,monthly=0,answered=? WHERE id IN (SELECT value FROM json_each(?))", then + 2 * 864e5, JSON.stringify(yes)), q('UPDATE posts SET match=25 WHERE card IN (SELECT value FROM json_each(?))', JSON.stringify(yes)));
+    if (body.past) { // a request from three months ago: 100 made-up followers asked, 10 gave
+      const id = token(), ask = { need: 'First vet visit', goal: 250, had: 0, cap: 0, sponsor: '', over: 1 }, say = 'I saw the vet today. I was very brave until the thermometer.', asked = new Set(some.filter(f => f[2]).slice(0, 100).map(f => f[0])), to = some.map(f => ({ id: f[0], k: f[1], lang: 'en' })), old = JSON.parse(rowsFor(a, a.desk_name, say, ask, to, asked, new Map(), then + await clock(q, a.space), token)), yes = old.filter(o => o[4]).slice(0, 10).map(o => o[1]), all = JSON.stringify(old);
+      list.push(q('INSERT INTO updates (id,animal,kind,body,ask,made) VALUES (?,?,?,?,?,?)', id, a.id, 'ask', say, JSON.stringify(ask), then), q(put('ask', 4, `${v(4)}<>''`), a.desk, a.space, then, all), q(put('news', 3, `${v(4)}=''`), a.desk, a.space, then, all), deliver(q, id, all, then), q("UPDATE cards SET answer='GAVE',amount=25,monthly=0,answered=? WHERE id IN (SELECT value FROM json_each(?))", then + 2 * 864e5, JSON.stringify(yes)));
     }
     await db.batch(list); return json({ added: add });
   }
@@ -202,7 +228,7 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
     for (const c of said) { const a = JSON.parse(c.ask), key = a.root || c.upd, s = state[key] ??= Object.keys(state).length < 12 ? { a, ...await q(SUMS, c.upd).first() } : { a, sum: a.goal, used: 0 }, { f } = progress(s.a, s), rest = money(s.a.goal - f); if (rest < 1) continue; const v = Math.min(c.amount || 25, rest), m = money(Math.max(0, Math.min(v, s.a.cap - s.used, rest - v))); s.sum += v; s.used += m; rows.push([c.id, v, m]); gave++; }
     const pay = JSON.stringify(rows), of = (i, id) => `(SELECT json_extract(value,'$[${i}]') FROM json_each(?1) WHERE json_extract(value,'$[0]')=${id})`; if (rows.length) await db.batch([q(`UPDATE cards SET answer='GAVE',monthly=0,answered=?2,amount=${of(1, 'cards.id')} WHERE answer IS NULL AND id IN (SELECT json_extract(value,'$[0]') FROM json_each(?1))`, pay, now), q(`UPDATE posts SET match=${of(2, 'posts.card')} WHERE card IN (SELECT json_extract(value,'$[0]') FROM json_each(?1))`, pay)]);
     const mine = 'space=?', back = (t, col, w = mine) => q(`UPDATE ${t} SET ${col}=${col}-? WHERE ${col} IS NOT NULL AND ${w}`, by, desk.space), pets = 'animal IN (SELECT id FROM animals WHERE space=?)';
-    await db.batch([...['made', 'answered', 'stopped'].map(c => back('cards', c)), ...['made', 'ended'].map(c => back('follows', c)), back('animals', 'made'), back('animals', 'home'), back('updates', 'made', pets), back('posts', 'made', 'follow IN (SELECT id FROM follows WHERE space=?)'), q('UPDATE marks SET until=until-? WHERE space=? AND until<? AND kind<>\'clock\'', by, desk.space, 4e15), q("INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,'','clock','','',?) ON CONFLICT DO UPDATE SET until=until+excluded.until", desk.space, by)]); return json({ gave });
+    await db.batch([...['made', 'answered', 'stopped'].map(c => back('cards', c)), ...['made', 'ended'].map(c => back('follows', c)), back('animals', 'made'), back('animals', 'home'), back('updates', 'made', pets), q(`UPDATE updates SET ask=json_set(ask,'$.wait',json_extract(ask,'$.wait')-?) WHERE json_extract(ask,'$.wait')>0 AND ${pets}`, by, desk.space), back('posts', 'made', 'follow IN (SELECT id FROM follows WHERE space=?)'), q('UPDATE marks SET until=until-? WHERE space=? AND until<? AND kind<>\'clock\'', by, desk.space, 4e15), q("INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,'','clock','','',?) ON CONFLICT DO UPDATE SET until=until+excluded.until", desk.space, by)]); return json({ gave });
   }
   return null;
 }

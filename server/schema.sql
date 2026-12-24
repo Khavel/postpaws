@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS follows (id TEXT PRIMARY KEY, animal TEXT NOT NULL, d
 CREATE TABLE IF NOT EXISTS posts (card TEXT PRIMARY KEY, follow TEXT NOT NULL, upd TEXT NOT NULL, made INTEGER NOT NULL, match REAL);
 -- People who said other animals may write to them too.
 CREATE TABLE IF NOT EXISTS wider (space TEXT NOT NULL, k TEXT NOT NULL, PRIMARY KEY (space, k)) WITHOUT ROWID;
+-- Email (mail.js). `waits` holds an address for two days until its owner confirms it, `mails` the confirmed ones. Both are encrypted. `sent` lists the postcards that went out by email.
+CREATE TABLE IF NOT EXISTS waits (id TEXT PRIMARY KEY, animal TEXT NOT NULL, space TEXT NOT NULL, k TEXT NOT NULL, lang TEXT NOT NULL, wide INTEGER NOT NULL, addr TEXT NOT NULL, ip TEXT, made INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mails (space TEXT NOT NULL, k TEXT NOT NULL, addr TEXT NOT NULL, PRIMARY KEY (space, k)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS sent (card TEXT PRIMARY KEY, made INTEGER NOT NULL) WITHOUT ROWID;
 -- A small JPEG the rescuer adds, re-encoded in the browser, so it carries no location or camera data.
 CREATE TABLE IF NOT EXISTS photos (animal TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS animals_space ON animals (space, made);

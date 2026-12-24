@@ -7,7 +7,8 @@ Live demo: https://postpaws.ceja-pontejos.workers.dev
 - `npm start` runs everything on http://localhost:8140 (Node 22.5 or newer, no packages to install)
 - `site/` the app. Static files, no build step. It also works alone on any static host; answers then come back by WhatsApp
 - `server/` the shared desk: card links, answers, and one 60-day limit across rescuers. `npm run deploy` puts it all on Cloudflare after `npx wrangler login`
-- `site/rescue.html`, `site/follow.html`, `server/follow.js` following an animal: one update reaches every follower, with requests under the same 60-day limit. A demo: postcards arrive on a page, not by email, and only test animals can be followed
+- `site/rescue.html`, `site/follow.html`, `server/follow.js` following an animal: one update reaches every follower, with requests under the same 60-day limit. On test desks postcards arrive on a page
+- `server/mail.js` postcards by email, with confirmation, one-press unsubscribe and encrypted addresses. It sends through Resend once `MAIL_KEY`, `MAIL_FROM` and `SITE` are set (`npx wrangler secret put MAIL_KEY`). Until then real animals can't be followed, and `site/mailbox.html` shows what would be sent. Bounces are not handled yet
 - `analysis/enough.py` how many people one request should go to, tested on real answers. `site/engine.js` (`learn`, `wave`, `enough`) gives the same numbers. `server/follow.js` (`nextWaves`) sends the next wave from an hourly job
 - `analysis/second.py` the same model on a second charity, where its lead goes away, and what a sponsor added there
 - `analysis/timing.py` how often to ask followers, tried on simulated worlds (3,000 to pick a rule, 6,000 to test it) because no public data records it. It compares rules, it does not predict income
