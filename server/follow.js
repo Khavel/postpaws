@@ -16,8 +16,8 @@ const progress = (ask, { sum, used, gave }) => { const f = money(ask.had + sum +
 const met = (goal, f) => goal - f < 1; // nobody can give less than RM 1, so a need short of that is paid for
 // True while `amount` still fits in what the need lacks. For use inside a transaction, with the update's id and the amount as values.
 export const FITS = u => `(SELECT a.home IS NULL AND json_extract(u.ask,'$.goal')-json_extract(u.ask,'$.had')-(SELECT coalesce(sum(c.amount),0)+coalesce(sum(p.match),0) FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd IN ${SAME('u.id')} AND c.answer='GAVE')>=?-.005 FROM updates u JOIN animals a ON a.id=u.animal WHERE u.id=${u})`;
-// A bank number or "please donate" inside plain news would get round the 60 days.
-const BEGS = /\d(?:[ -]?\d){8,}|\b(donate|chip in|send (us )?money|transfer|duitnow)\b|\b(sila|tolong|mohon)\b.{0,20}\b(derma|sumbang)|捐款|转账|轉帳/i;
+// Updates reach everybody, also people who may not be asked. So an account number, a link or a plain request for money has no place in one: the card adds the cost and the button itself. This can't catch every wording.
+const BEGS = /\d(?:[ -]?\d){7,}|https?:|www\.|\b[\w.]+@\w|\b\w+\.(com|my|ly|me|link)\/|\b(paypal|duitnow|maybank|cimb|bank in|qr|gofundme|chip in)\b|\b(please|kindly|pls|can you|could you|to|must)\b.{0,20}\b(donate|give (rm|money|what|any)|send (us |me )?(rm|money)|support me financially|transfer (rm|money))|\bneed(s|ed)? (rm ?\d|money|cash|funds)|^\W*(donate|give (rm|money))\b|\b(donate|give) (rm ?\d|now|today|here)|\b(sila|tolong|mohon|perlukan)\b.{0,20}\b(derma|sumbang|duit|wang|rm ?\d)|捐款|请捐|請捐|转账|轉帳|转帐|需要.{0,4}(\d+ ?(令吉|块|元)|钱|錢)/i;
 export async function matching(q, card) {
   const u = await q('SELECT u.id,u.ask,p.match,a.home,a.id pet,(SELECT 1 FROM photos WHERE animal=a.id) photo FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd JOIN animals a ON a.id=coalesce(u.animal,f.animal) WHERE p.card=?', card.id).first(); if (!u) return {};
   if (!u.ask || card.mode !== 'ask') return { follower: true, pet: u.pet, photo: u.photo ? u.pet : '' };
@@ -30,7 +30,7 @@ export const matchGift = (q, id) => q(`UPDATE posts SET match=(SELECT round(max(
 // How many people the next wave goes to. Every earlier wave in this space teaches the reply rate once it is five days old.
 // The same need sent again within five days asks nobody: the news goes out, and the next wave keeps its day.
 async function size(q, space, ask, root, free, now) {
-  const { results } = await q("SELECT u.id,u.ask,a.home,c.made t,coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) sum,coalesce(sum(p.match),0) used,sum(c.mode='ask') asks,sum(f.grp=1 AND c.mode='ask') n,coalesce(sum(f.grp=1 AND c.mode='ask' AND c.answer='GAVE'),0) yes,coalesce(sum(CASE WHEN f.grp=1 AND c.mode='ask' AND c.answer='GAVE' THEN c.amount END),0) got FROM updates u JOIN animals a ON a.id=u.animal JOIN posts p ON p.upd=u.id JOIN cards c ON c.id=p.card AND (c.mode='ask' OR c.mode='gift') JOIN follows f ON f.id=p.follow WHERE a.space=? GROUP BY u.id,c.made ORDER BY c.made DESC LIMIT 400", space).all(), needs = {};
+  const { results } = await q("SELECT u.id,u.ask,a.home,c.made t,coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) sum,coalesce(sum(p.match),0) used,sum(c.mode='ask') asks,sum(f.grp=1 AND c.mode='ask') n,coalesce(sum(f.grp=1 AND c.mode='ask' AND c.answer='GAVE'),0) yes,coalesce(sum(CASE WHEN f.grp=1 AND c.mode='ask' AND c.answer='GAVE' THEN c.amount END),0) got FROM updates u JOIN animals a ON a.id=u.animal JOIN posts p ON p.upd=u.id JOIN cards c ON c.id=p.card AND (c.mode='ask' OR c.mode='gift') JOIN follows f ON f.id=p.follow WHERE a.space=? GROUP BY u.id,CASE WHEN c.mode='ask' THEN c.made ELSE 0 END ORDER BY u.id=? OR coalesce(json_extract(u.ask,'$.root'),'')=? DESC,c.made DESC LIMIT 400", space, root, root).all(), needs = {};
   for (const w of results) { const o = JSON.parse(w.ask), d = needs[o.root || w.id] ??= { ask: o, home: w.home, sum: 0, used: 0, gave: 0, waves: [] }; d.sum += w.sum; d.used += w.used; if (w.asks) d.waves.push(w); }
   const past = Object.values(needs).flatMap(d => d.waves).filter(w => w.n && w.t <= now - WAIT).map(w => ({ asked: w.n, gave: w.yes, sum: w.got }));
   const own = needs[root] || { sum: 0, used: 0, gave: 0, waves: [] }, { f, cap } = progress(ask, own), rest = Math.max(1, ask.goal - f), mine = Math.max(rest / 2, rest - cap), know = learn(past); // `mine` is what followers must give once the sponsor has doubled what it can
@@ -160,7 +160,7 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
 
   if (!desk) return null;
   if (route === 'POST animals') {
-    if (!text(body.name, 40).trim()) return fail(400, 'an animal needs a name'); if (desk.sandbox && (await q('SELECT count(*) n FROM animals WHERE desk=?', desk.id).first()).n >= MAX.animals) return fail(429, 'this test desk is full');
+    if (!text(body.name, 40).trim()) return fail(400, 'an animal needs a name'); if (BEGS.test(text(body.about, 300))) return fail(400, 'words ask for money'); if (desk.sandbox && (await q('SELECT count(*) n FROM animals WHERE desk=?', desk.id).first()).n >= MAX.animals) return fail(429, 'this test desk is full');
     const photo = typeof body.photo === 'string' ? body.photo : ''; if (photo && !(photo.length <= 1e5 && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo) && photo.length % 4 === 0)) return fail(400, 'bad photo');
     const id = token(); await db.batch([q('INSERT INTO animals (id,desk,space,name,kind,about,made) VALUES (?,?,?,?,?,?,?)', id, desk.id, desk.space, text(body.name, 40).trim(), body.kind === 'cat' ? 'cat' : 'dog', text(body.about, 300), now), ...(photo ? [q('INSERT INTO photos (animal,data) VALUES (?,?)', id, photo)] : [])]); return json({ id });
   }
@@ -180,10 +180,10 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
     const id = /^[\w-]{20}$/.test(body.id) ? body.id : token(), kind = body.kind, say = text(body.body, 260).trim(), goal = money(body.goal), had = money(body.had || 0), cap = money(body.cap || 0), sponsor = text(body.sponsor, 60).trim();
     const old = await q('SELECT animal FROM updates WHERE id=?', id).first();
     if (!old) {
-      if (!KINDS.includes(kind) || !say) return fail(400, 'bad update'); if (a.home) return fail(409, 'already home');
+      if (!KINDS.includes(kind) || !say) return fail(400, 'bad update'); if (BEGS.test(say)) return fail(400, 'words ask for money'); if (a.home) return fail(409, 'already home');
       if (kind === 'ask' && !(text(body.need, 60).trim() && goal >= 1 && goal <= 1e6 && had >= 0 && had < goal && cap >= 0 && cap <= 1e6)) return fail(400, 'a request needs what it is for and a cost');
       if (kind !== 'home' && (await q('SELECT count(*) n FROM updates WHERE animal=?', a.id).first()).n >= MAX.updates) return fail(429, 'too many updates');
-      if (kind === 'news' && BEGS.test(say)) return fail(400, 'news asks for money'); if (kind === 'news' && (await q("SELECT count(*) n FROM updates WHERE animal=? AND kind='news' AND made>?", a.id, now - 864e5).first()).n >= MAX.news) return fail(429, 'too much news today');
+       if (kind === 'news' && (await q("SELECT count(*) n FROM updates WHERE animal=? AND kind='news' AND made>?", a.id, now - 864e5).first()).n >= MAX.news) return fail(429, 'too much news today');
       // Two tabs, or two people at the same desk: one need goes out once a minute at most.
       if (kind === 'ask' && await q(SAMENEED, a.id, text(body.need, 60).trim(), goal, now - 6e4).first()) return fail(409, 'just sent');
     } else if (old.animal !== a.id) return fail(400, 'bad id');

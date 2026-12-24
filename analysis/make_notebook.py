@@ -51,7 +51,7 @@ md("""**What it says.** Writing to the 15% the carried-over model picks would ha
 md("""## 8. How many people should one request go to?
 This is the model in the main part of Postpaws. A request for RM 200 does not need every follower, and everyone who is asked is then left alone for 60 days. So the app asks in waves: some people first, five days of waiting, and more people only while money is still missing.
 
-It learns two numbers from earlier waves: the reply rate (people who gave over people asked) and the typical gift. Both start from a guess worth one giver. A wave is 0.7, 0.7, 1 and then 1.5 times what should pay for the rest. **The wave is then divided by 1 + 4/√givers.** While few people have given, it asks fewer. Too few can be mended in five days, too many can't. The sizes and the 4 were chosen on the learning file, from first guesses between 0.2% and 10% (`tuning`).
+It learns two numbers from earlier waves: the reply rate (people who gave over people asked) and the typical gift. Both start from a guess worth one giver. A wave is 0.7, 0.7, 1 and then 1.5 times what should pay for the rest. **Two cautions, because too few can be mended in five days and too many can't.** The wave is divided by 1 + 2/√givers. And it goes to no more than 400 people for each giver so far, plus one: 400 while nobody has given, 800 after one gift. The sizes, the 2 and the 400 were chosen on the learning file, from first guesses between 0.2% and 10% (`tuning`).
 
 **The test** follows a calendar. 20,000 people, 60 days, needs that come in during the first 45, a quarter more of them than everyone could pay for. All open needs send their waves from the same pool, nobody is asked twice, and only waves at least five days old teach the rate.
 
@@ -59,17 +59,19 @@ It learns two numbers from earlier waves: the reply rate (people who gave over p
 code(enough),
 md("""**What it says.** `calendar` and `year_rules` hold the needs paid for. Every rule that needs a rate starts from the same guess as Postpaws.
 
-On familiar ground Postpaws is no better than the simple sum (cost divided by the average gift per letter) topped up every five days: both pay for about 55 of 99 needs. That sum breaks when its rate is wrong. It pays for 11 or 14 needs instead of 55 when the first guess is far too low or too high, and for almost none where people answer as rarely as to an email. Doubling each wave rescues that last case but wastes people elsewhere. Waves of 100 never pay for a $1,000 need, although they win when many people answer. Waves of 300 never collapse, but get about half of the best in one case.
+On familiar ground Postpaws is no better than the simple sum (cost divided by the average gift per letter) topped up every five days: both pay for about 55 of 99 needs. That sum never learns. It pays for 4 or 15 needs instead of about 55 when the first guess is far too low or too high, and for almost none where people answer as rarely as to an email. Waves of 100 never pay for a $1,000 need, although they win when many people answer.
 
-**So compare each rule with the best one in every column.** In its worst column Postpaws still pays for 89% of what the best rule there does. The next best simple rule, waves of 300, gets 49%, and the others 32% or less. In our central case, a year at 0.35%, the sensible rules are level (12 to 14 needs) and the differences could be chance.
+**So compare each rule with the best one in every column.** In its worst column Postpaws still pays for 89% of what the best rule there does. The next best are a learned average with a ceiling of 500 people (72%) and waves of 50 that double (69%). In our central case, a year at 0.35%, the sensible rules are level (12 to 14 needs) and the differences could be chance.
 
-**Do we need something cleverer?** We built a Bayesian model of the rate, with a wide prior and a likelihood that knows a paid need closes early. It holds up as well as the average with its margin (88% in its worst column), so the app uses the average. **The margin does matter.** Without it, a first guess that is far too low makes the app ask far too many people at once, and it pays for 18 needs against 55.
+**Where it does not hold.** We left one column out of those percentages: a year at 0.06%. There no rule pays for two needs. Postpaws pays for 1.1 and asking everyone for 1.8.
 
-When only half of the gifts arrive in time every rule that waits loses. Postpaws then trails the best rule by up to 4 needs, and its worst column is still 89%.
+**Do we need something cleverer?** We built a Bayesian model of the rate, with a wide prior and a likelihood that knows a paid need closes early. It does no better than the average with its caution (86% in its worst column), so the app uses the average. **The caution does matter.** Without it, a first guess that is far too low makes the app ask far too many people at once, and it pays for 12 needs against 54. An earlier version had only the first caution and paid for 35 there, which a reviewer found and the ceiling mended.
+
+When only half of the gifts arrive in time every rule that waits loses. Postpaws then trails the best rule by up to 3 or 4 needs, and its worst column is still 89%.
 
 **One animal rarely has enough followers.** `herds` gives each person one animal to follow. With 200 followers each, an animal that can only ask its own pays for 11 of 99 needs. If half the people let other animals write to them, 37 are paid for. This is why the app asks for that permission.
 
-**A year in ringgit** (`year`) runs the same rules with needs of RM 240, gifts of RM 25, people leaving, and needs that stay open until they are paid for. At 0.35%, our central case, 20,000 followers pay for about 13 needs a year if half let other animals write, and 27 with a sponsor who doubles every gift and never runs out. If animals can only ask their own 200 followers, almost none is completed.
+**A year in ringgit** (`year`) runs the same rules with needs of RM 240, gifts of RM 25, people leaving, and needs that stay open until they are paid for. At 0.35%, our central case, 20,000 followers pay for about 13 needs a year if half let other animals write, and 25 with a sponsor who doubles every gift and never runs out. If animals can only ask their own 200 followers, almost none is completed.
 
 **When a need cannot wait** the app asks once, with a margin for luck. `one_need` shows that this covers the need 79 to 80 times in 100, against an aim of 80. The simple sum covers 43 to 46 in 100.
 

@@ -39,7 +39,7 @@ def learn(needs, rate0, gift0): n, k, m = (sum(d[i] for d in needs) for i in (0,
 def fixed(needs, rate0, gift0): return rate0, gift0, 1e9  # never learns
 def careless(*a): return *learn(*a)[:2], 1e9  # the same average, taken at its word
 def shares(sh, hope=0): return lambda rest, k, w, free: max(1, int(np.ceil(sh[min(w, len(sh) - 1)] * rest / (k[0] * (1 + hope / np.sqrt(k[2])) * k[1]))))  # `hope`: while the rate is uncertain, count on one this many standard deviations better. Too few people asked can be mended in five days, too many can't.
-def capped(f): return lambda rest, k, w, free: min(f(rest, k, w, free), max(20, int(np.ceil(free / 2))), free, 2000)  # no wave takes more than half of the people who are left, or more than 2,000
+def capped(f, first=400): return lambda rest, k, w, free: max(1, min(f(rest, k, w, free), int(first * k[2]) if k else 10**9, max(20, int(np.ceil(free / 2))), 2000, free))  # while nobody has given, no more than 400 people in a wave, then 800 after one gift, and so on. Never more than half of the people who are left, or 2,000
 def days60(vals, cost, size, know, start, base, quick, reps, waves=WAVES, herd=0, open_to_others=1.):  # herd: followers per animal. 0 lets every need reach everyone.
     out = np.zeros(4)
     for _ in range(reps):
@@ -60,14 +60,14 @@ def days60(vals, cost, size, know, start, base, quick, reps, waves=WAVES, herd=0
         out += [paid.sum(), came, got.sum(), POOL - free.sum()]
     return {'paid': round(out[0] / reps, 1), 'came': round(out[1] / reps), 'raised': round(out[2] / reps), 'asked': round(out[3] / reps)}
 # How big the waves are was chosen on the learning file. Everything reported below comes from the other files.
-base, right, guess = [(len(yL), int(yL.sum()), float(aL.sum()), False)], (rate, gift), (.0065, gift); few = np.where(rng.random(len(aL)) < .0065 / rate, aL, 0.)
-SHARE, HOPE = (.7, .7, 1, 1.5), 4; firsts = (.002, .0065, .02, .05, .1)
+base, right, guess = [(len(yL), int(yL.sum()), float(aL.sum()), False)], (rate, gift), (.002, gift); few = np.where(rng.random(len(aL)) < .0065 / rate, aL, 0.)
+SHARE, HOPE = (.7, .7, 1, 1.5), 2; firsts = (.002, .0065, .02, .05, .1)
 tune = [(aL, 200, g) for g in firsts] + [(aL, 1000, g) for g in firsts] + [(few, 200, g) for g in firsts]
-res['tuning'] = {f'{n}, shares {sh}, hope {h}': [days60(v, G, capped(shares(sh, h)), f, (g, gift), [], .8, 40)['paid'] for v, G, g in tune] for n, f, sh, h in (('average', learn, SHARE, 0), ('average', learn, SHARE, 2), ('average', learn, SHARE, 3), ('average', learn, SHARE, 4), ('average', learn, SHARE, 5), ('average', learn, (.7, .7, 1), 4), ('average', learn, (1,), 4), ('bayes', bayes, SHARE, 3))}
+res['tuning'] = {f'{n}, shares {sh}, hope {h}, first {c}': [days60(v, G, capped(shares(sh, h), c), f, (g, gift), [], .8, 25)['paid'] for v, G, g in tune] for n, f, sh, h, c in [('average', learn, SHARE, h, c) for h, c in ((0, 400), (2, 200), (2, 300), (2, 400), (2, 500), (2, 700), (3, 400), (4, 400), (4, 10**9))] + [('average', learn, (1,), 2, 400), ('bayes', bayes, SHARE, 2, 400)]}
 simple = lambda rest, k, w, free: int(np.ceil(rest / (k[0] * k[1])))
 thin = np.where(rng.random(N) < .0065 / a.astype(bool).mean(), a, 0.)  # the same gifts, but only as many as an ordinary email appeal brings in
 worlds = {'$200': (a, 200, right, base), '$1,000': (a, 1000, right, base), '$200, starts too low': (a, 200, guess, []), '$200, starts too high': (a, 200, (.2, gift), []), 'second charity, $200': (S.a, 200, right, []), 'few answers, $200': (thin, 200, right, [])}
-rules = {'everyone at once': (lambda rest, k, w, free: free, None, 1), 'simple sum, once': (simple, fixed, 1), 'simple sum, topped up': (simple, fixed, WAVES), 'simple sum, doubled each time': (lambda rest, k, w, free: simple(rest, k, w, free) * 2 ** w, fixed, WAVES), 'waves of 100': (lambda *_: 100, None, WAVES), 'waves of 300': (lambda *_: 300, None, WAVES), 'Postpaws': (capped(shares(SHARE, HOPE)), learn, WAVES), 'Postpaws, no caution': (capped(shares(SHARE)), careless, WAVES), 'Postpaws, Bayesian model': (capped(shares(SHARE, 3)), bayes, WAVES)}
+rules = {'everyone at once': (lambda rest, k, w, free: free, None, 1), 'simple sum, once': (simple, fixed, 1), 'simple sum, topped up': (simple, fixed, WAVES), 'simple sum, doubled each time': (lambda rest, k, w, free: simple(rest, k, w, free) * 2 ** w, fixed, WAVES), 'waves of 50, doubled each time': (lambda rest, k, w, free: 50 * 2 ** w, None, WAVES), 'learned average, 500 at most': (lambda rest, k, w, free: min(500, simple(rest, k, w, free)), careless, WAVES), 'waves of 100': (lambda *_: 100, None, WAVES), 'waves of 300': (lambda *_: 300, None, WAVES), 'Postpaws': (capped(shares(SHARE, HOPE)), learn, WAVES), 'Postpaws, no caution': (capped(shares(SHARE)), careless, WAVES), 'Postpaws, Bayesian model': (capped(shares(SHARE, HOPE)), bayes, WAVES)}
 res['calendar'] = {w: {r: {f'{int(q * 100)} % quick': days60(v, G, f, k, st, bs, q, 60, n) for q in (.8, .5)} for r, (f, k, n) in rules.items()} for w, (v, G, st, bs) in worlds.items()}
 # The same people, but each follows one animal. Can a need reach only that animal's followers, or also people who follow others and said yes to that?
 res['herds'] = {f'{h} followers each': {t: days60(a, 200, capped(shares(SHARE, HOPE)), learn, right, base, .8, 60, herd=h, open_to_others=o) for t, o in (('own followers only', 0), ('one in four open to others', .25), ('half open to others', .5))} for h in (50, 200, 1000)}
@@ -95,7 +95,7 @@ def year(p, opens, match=0., size=capped(shares(SHARE, HOPE)), know=learn, waves
     o = np.array(out); return {'needs_paid': round(o[:, 0].mean(), 1), 'from_to': [int(v) for v in np.quantile(o[:, 0], [.1, .9])], 'given': round(o[:, 1].mean()), 'in_unfinished': round(o[:, 2].mean()), 'still_following': round(o[:, 3].mean(), 3), 'needs_that_came': round(o[:, 4].mean()), 'asked': round(o[:, 5].mean())}
 res['year'] = {f'{p * 100:.2f} %': {n: year(p, o, m) for n, o, m in (('own followers only', 0, 0), ('one in four open to others', .25, 0), ('half open to others', .5, 0), ('half open, a sponsor doubles', .5, 1.))} for p in (.0006, .0035, .0065, .018)}
 # The same year for every rule, half of the people open to other animals and no sponsor. All start from the same guess, 0.65%.
-res['year_rules'] = {r: {f'{p * 100:.2f} %': year(p, .5, 0., f, k or learn, n) for p in (.0035, .0065, .018)} for r, (f, k, n) in rules.items()}
+res['year_rules'] = {r: {f'{p * 100:.2f} %': year(p, .5, 0., f, k or learn, n, reps=80 if p < .001 else 40) for p in (.0006, .0035, .0065, .018)} for r, (f, k, n) in rules.items()}
 res['learn_checks'] = [{'in': [list(d) for d in ds], 'out': [float(v) for v in learn(ds, .0065, 25)]} for ds in ([], [(303, 5, 110.)], [(300, 6, 150.), (90, 4, 60.)])]
 res['wave_checks'] = [{'in': [rest, r, g, s, w, f], 'out': int(capped(shares(SHARE, HOPE))(rest, (r, g, s), w, f))} for rest, r, g, s, w, f in ((200, .05, 25, 60, 0, 5000), (120, .0065, 25, .6, 1, 400), (40, .02, 30, 5, 5, 30))]
 res['checks'] = [{'in': [need, r, g, s, 5000], 'out': enough(need, r, g, s, 5000)} for need, r, g, s in ((140, .05, 25, 60), (240, .0065, 25, 5), (60, .1, 25, 12), (1, .5, 50, 5))]  # the app must give the same numbers (tests/)

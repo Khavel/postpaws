@@ -1,5 +1,5 @@
 // Local server: the static site and the API on one port. `npm start`, then http://localhost:8140
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { DatabaseSync } from 'node:sqlite'; import { randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { handle } from './api.js';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { DatabaseSync } from 'node:sqlite'; import { randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { handle, clean } from './api.js'; import { nextWaves } from './follow.js'; import { sendPostcards } from './mail.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 // The small part of Cloudflare's D1 interface that api.js uses, on SQLite.
 export function openDB(file = ':memory:') {
@@ -24,5 +24,8 @@ export function serve(env, site = path.join(here, '../site')) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.env.PEPPER) console.log('No PEPPER set. Using a random one, so donor limits are forgotten on restart.');
-  const port = +process.env.PORT || 8140; serve({ DB: openDB(process.env.DB_FILE), PEPPER: process.env.PEPPER || randomBytes(24).toString('hex'), ADMIN_KEY: process.env.ADMIN_KEY }).listen(port, () => console.log(`http://localhost:${port}`));
+  const port = +process.env.PORT || 8140, env = { ...process.env, DB: openDB(process.env.DB_FILE), PEPPER: process.env.PEPPER || randomBytes(24).toString('hex') };
+  // The hourly job of worker.js: the next waves, the emails, and a clean-up.
+  setInterval(() => nextWaves(env).then(() => sendPostcards(env)).then(() => clean(env)).catch(console.error), 36e5);
+  serve(env).listen(port, () => console.log(`http://localhost:${port}`));
 }

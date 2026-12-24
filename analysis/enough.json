@@ -49,141 +49,192 @@
  },
  "one_period": {},
  "tuning": {
-  "average, shares (0.7, 0.7, 1, 1.5), hope 0": [
-   11.8,
-   17.0,
-   51.5,
-   56.8,
-   56.4,
-   11.2,
-   11.2,
-   11.5,
-   12.7,
-   12.6,
-   7.2,
-   7.0,
-   7.1,
-   6.8,
-   6.8
-  ],
-  "average, shares (0.7, 0.7, 1, 1.5), hope 2": [
-   17.1,
-   52.5,
-   56.5,
+  "average, shares (0.7, 0.7, 1, 1.5), hope 0, first 400": [
+   52.8,
+   53.8,
+   53.1,
    56.6,
    56.3,
-   11.6,
-   11.5,
-   12.8,
-   12.6,
-   12.2,
-   7.0,
-   7.2,
-   7.0,
-   6.9,
-   6.6
-  ],
-  "average, shares (0.7, 0.7, 1, 1.5), hope 3": [
-   25.2,
-   55.6,
-   57.0,
-   55.4,
-   57.2,
-   11.5,
-   12.2,
-   12.4,
-   12.8,
-   12.2,
-   7.1,
-   6.8,
-   6.8,
-   6.9,
-   6.6
-  ],
-  "average, shares (0.7, 0.7, 1, 1.5), hope 4": [
-   37.1,
-   55.7,
-   55.6,
-   56.0,
-   54.8,
-   11.6,
-   12.2,
-   12.8,
-   12.5,
-   12.2,
-   7.0,
-   6.6,
-   6.2,
-   6.2,
-   6.8
-  ],
-  "average, shares (0.7, 0.7, 1, 1.5), hope 5": [
-   41.9,
-   55.5,
-   56.4,
-   54.8,
-   55.4,
-   11.6,
-   12.6,
-   11.9,
-   12.2,
-   12.4,
-   6.4,
-   6.2,
-   6.8,
-   6.3,
-   6.3
-  ],
-  "average, shares (0.7, 0.7, 1), hope 4": [
-   36.0,
-   56.6,
-   55.7,
-   55.4,
-   56.2,
    11.8,
+   12.3,
    12.4,
-   12.4,
-   12.4,
+   12.1,
    12.5,
-   6.6,
-   6.4,
-   6.2,
-   6.0,
-   5.8
+   7.0,
+   6.9,
+   7.0,
+   7.4,
+   6.7
   ],
-  "average, shares (1,), hope 4": [
-   18.4,
-   52.1,
+  "average, shares (0.7, 0.7, 1, 1.5), hope 2, first 200": [
+   56.1,
+   56.1,
+   56.2,
+   56.1,
    56.6,
-   56.8,
-   57.5,
-   10.8,
-   11.3,
-   12.5,
+   11.9,
+   12.4,
    12.6,
    12.4,
-   6.8,
-   7.0,
-   6.4,
-   6.7,
-   6.4
-  ],
-  "bayes, shares (0.7, 0.7, 1, 1.5), hope 3": [
-   35.8,
-   55.8,
-   55.4,
-   55.4,
-   54.7,
-   11.6,
    12.4,
-   12.7,
-   12.3,
-   12.7,
-   7.0,
-   6.6,
+   6.8,
    6.6,
    6.5,
+   6.8,
+   6.6
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 2, first 300": [
+   56.1,
+   56.0,
+   56.2,
+   56.8,
+   56.0,
+   11.8,
+   12.9,
+   12.6,
+   12.4,
+   12.8,
+   6.4,
+   7.0,
+   6.7,
+   6.6,
+   6.7
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 2, first 400": [
+   53.1,
+   53.7,
+   56.8,
+   57.1,
+   56.8,
+   12.4,
+   12.6,
+   13.1,
+   12.3,
+   12.8,
+   7.4,
+   7.1,
+   7.0,
+   7.0,
    6.5
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 2, first 500": [
+   50.5,
+   49.9,
+   57.0,
+   57.3,
+   55.9,
+   11.9,
+   12.7,
+   12.6,
+   12.4,
+   12.7,
+   7.4,
+   6.9,
+   6.9,
+   6.8,
+   6.9
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 2, first 700": [
+   41.9,
+   52.0,
+   56.2,
+   55.9,
+   57.6,
+   12.8,
+   12.1,
+   12.5,
+   12.5,
+   12.6,
+   6.6,
+   6.8,
+   6.7,
+   7.0,
+   6.6
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 3, first 400": [
+   53.9,
+   54.8,
+   56.1,
+   56.6,
+   54.8,
+   12.3,
+   12.7,
+   12.4,
+   12.6,
+   12.4,
+   7.0,
+   6.9,
+   6.5,
+   6.8,
+   6.6
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 4, first 400": [
+   53.5,
+   56.6,
+   56.7,
+   55.6,
+   55.7,
+   12.8,
+   12.7,
+   12.6,
+   12.3,
+   12.5,
+   6.6,
+   6.1,
+   5.8,
+   6.5,
+   6.4
+  ],
+  "average, shares (0.7, 0.7, 1, 1.5), hope 4, first 1000000000": [
+   34.9,
+   56.0,
+   56.0,
+   56.8,
+   55.4,
+   11.5,
+   12.4,
+   12.6,
+   12.3,
+   12.4,
+   6.8,
+   6.6,
+   6.9,
+   6.9,
+   6.4
+  ],
+  "average, shares (1,), hope 2, first 400": [
+   48.8,
+   49.8,
+   54.9,
+   55.0,
+   56.3,
+   10.3,
+   11.7,
+   12.0,
+   12.1,
+   11.8,
+   6.8,
+   7.0,
+   7.2,
+   7.2,
+   7.0
+  ],
+  "bayes, shares (0.7, 0.7, 1, 1.5), hope 2, first 400": [
+   55.8,
+   56.2,
+   55.4,
+   56.0,
+   56.0,
+   12.6,
+   12.5,
+   12.6,
+   12.4,
+   12.8,
+   6.6,
+   6.5,
+   6.7,
+   6.6,
+   6.8
   ]
  },
  "calendar": {
@@ -192,125 +243,153 @@
     "80 % quick": {
      "paid": 1.0,
      "came": 99,
-     "raised": 215,
+     "raised": 214,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 1.0,
      "came": 99,
-     "raised": 214,
+     "raised": 213,
      "asked": 20000
     }
    },
    "simple sum, once": {
     "80 % quick": {
-     "paid": 35.6,
+     "paid": 36.0,
      "came": 99,
-     "raised": 14145,
+     "raised": 14099,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 34.8,
+     "paid": 34.2,
      "came": 99,
-     "raised": 14077,
+     "raised": 14022,
      "asked": 20000
     }
    },
    "simple sum, topped up": {
     "80 % quick": {
-     "paid": 55.6,
+     "paid": 56.1,
      "came": 99,
-     "raised": 12999,
+     "raised": 13028,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 47.5,
+     "paid": 47.3,
      "came": 99,
-     "raised": 10717,
+     "raised": 10722,
      "asked": 20000
     }
    },
    "simple sum, doubled each time": {
     "80 % quick": {
-     "paid": 49.6,
+     "paid": 50.1,
      "came": 99,
-     "raised": 11129,
+     "raised": 11181,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 37.7,
+     "paid": 37.2,
      "came": 99,
-     "raised": 8484,
+     "raised": 8506,
+     "asked": 20000
+    }
+   },
+   "waves of 50, doubled each time": {
+    "80 % quick": {
+     "paid": 41.2,
+     "came": 99,
+     "raised": 9978,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 31.0,
+     "came": 99,
+     "raised": 7861,
+     "asked": 20000
+    }
+   },
+   "learned average, 500 at most": {
+    "80 % quick": {
+     "paid": 56.1,
+     "came": 99,
+     "raised": 12864,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 46.6,
+     "came": 99,
+     "raised": 10585,
      "asked": 20000
     }
    },
    "waves of 100": {
     "80 % quick": {
-     "paid": 51.8,
+     "paid": 51.0,
      "came": 99,
-     "raised": 12960,
+     "raised": 12879,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 44.4,
+     "paid": 44.6,
      "came": 99,
-     "raised": 11478,
+     "raised": 11588,
      "asked": 20000
     }
    },
    "waves of 300": {
     "80 % quick": {
-     "paid": 41.7,
+     "paid": 41.2,
      "came": 99,
-     "raised": 9198,
+     "raised": 9183,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 34.0,
+     "paid": 33.9,
      "came": 99,
-     "raised": 7591,
+     "raised": 7646,
      "asked": 20000
     }
    },
    "Postpaws": {
     "80 % quick": {
-     "paid": 54.8,
+     "paid": 55.0,
      "came": 99,
-     "raised": 14031,
+     "raised": 13878,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 48.3,
+     "paid": 48.8,
      "came": 99,
-     "raised": 11619,
+     "raised": 11526,
      "asked": 20000
     }
    },
    "Postpaws, no caution": {
     "80 % quick": {
-     "paid": 55.7,
+     "paid": 55.8,
      "came": 99,
-     "raised": 14027,
+     "raised": 13967,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 48.9,
      "came": 99,
-     "raised": 11593,
+     "raised": 11603,
      "asked": 20000
     }
    },
    "Postpaws, Bayesian model": {
     "80 % quick": {
-     "paid": 54.6,
+     "paid": 54.8,
      "came": 99,
-     "raised": 13828,
+     "raised": 13860,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 48.5,
+     "paid": 48.8,
      "came": 99,
-     "raised": 11721,
+     "raised": 11626,
      "asked": 20000
     }
    }
@@ -320,55 +399,83 @@
     "80 % quick": {
      "paid": 1.0,
      "came": 20,
-     "raised": 1010,
+     "raised": 1009,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 1.0,
      "came": 20,
-     "raised": 1018,
+     "raised": 1011,
      "asked": 20000
     }
    },
    "simple sum, once": {
     "80 % quick": {
-     "paid": 7.0,
+     "paid": 7.4,
      "came": 20,
-     "raised": 14959,
+     "raised": 14996,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 6.9,
+     "paid": 6.8,
      "came": 20,
-     "raised": 14855,
+     "raised": 14896,
      "asked": 20000
     }
    },
    "simple sum, topped up": {
     "80 % quick": {
-     "paid": 12.4,
+     "paid": 12.2,
      "came": 20,
-     "raised": 13383,
+     "raised": 13416,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 9.9,
      "came": 20,
-     "raised": 10822,
+     "raised": 10815,
      "asked": 20000
     }
    },
    "simple sum, doubled each time": {
     "80 % quick": {
-     "paid": 10.7,
+     "paid": 10.8,
      "came": 20,
-     "raised": 11811,
+     "raised": 11866,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 8.0,
+     "paid": 7.7,
      "came": 20,
-     "raised": 8838,
+     "raised": 8621,
+     "asked": 20000
+    }
+   },
+   "waves of 50, doubled each time": {
+    "80 % quick": {
+     "paid": 8.8,
+     "came": 20,
+     "raised": 10937,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 6.6,
+     "came": 20,
+     "raised": 8685,
+     "asked": 20000
+    }
+   },
+   "learned average, 500 at most": {
+    "80 % quick": {
+     "paid": 11.9,
+     "came": 20,
+     "raised": 14473,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 10.0,
+     "came": 20,
+     "raised": 12512,
      "asked": 20000
     }
    },
@@ -376,27 +483,27 @@
     "80 % quick": {
      "paid": 0.0,
      "came": 20,
-     "raised": 8328,
-     "asked": 10787
+     "raised": 8284,
+     "asked": 10815
     },
     "50 % quick": {
      "paid": 0.0,
      "came": 20,
-     "raised": 7844,
-     "asked": 10880
+     "raised": 7747,
+     "asked": 10680
     }
    },
    "waves of 300": {
     "80 % quick": {
-     "paid": 10.2,
+     "paid": 10.1,
      "came": 20,
-     "raised": 14156,
+     "raised": 14121,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 9.0,
+     "paid": 9.4,
      "came": 20,
-     "raised": 13151,
+     "raised": 13105,
      "asked": 20000
     }
    },
@@ -404,27 +511,27 @@
     "80 % quick": {
      "paid": 12.7,
      "came": 20,
-     "raised": 14687,
-     "asked": 20000
-    },
-    "50 % quick": {
-     "paid": 10.4,
-     "came": 20,
-     "raised": 11941,
-     "asked": 20000
-    }
-   },
-   "Postpaws, no caution": {
-    "80 % quick": {
-     "paid": 12.4,
-     "came": 20,
-     "raised": 14531,
+     "raised": 14563,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 10.3,
      "came": 20,
-     "raised": 11702,
+     "raised": 11843,
+     "asked": 20000
+    }
+   },
+   "Postpaws, no caution": {
+    "80 % quick": {
+     "paid": 12.5,
+     "came": 20,
+     "raised": 14374,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 10.2,
+     "came": 20,
+     "raised": 11778,
      "asked": 20000
     }
    },
@@ -432,13 +539,13 @@
     "80 % quick": {
      "paid": 12.4,
      "came": 20,
-     "raised": 14506,
+     "raised": 14512,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 10.4,
+     "paid": 10.3,
      "came": 20,
-     "raised": 12022,
+     "raised": 11824,
      "asked": 20000
     }
    }
@@ -448,111 +555,139 @@
     "80 % quick": {
      "paid": 1.0,
      "came": 99,
-     "raised": 210,
+     "raised": 209,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 1.0,
      "came": 99,
-     "raised": 213,
+     "raised": 211,
      "asked": 20000
     }
    },
    "simple sum, once": {
     "80 % quick": {
-     "paid": 10.8,
+     "paid": 4.0,
      "came": 99,
-     "raised": 2341,
+     "raised": 860,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 10.6,
+     "paid": 4.0,
      "came": 99,
-     "raised": 2316,
+     "raised": 862,
      "asked": 20000
     }
    },
    "simple sum, topped up": {
     "80 % quick": {
-     "paid": 10.7,
+     "paid": 4.0,
      "came": 99,
-     "raised": 2317,
+     "raised": 862,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 10.7,
+     "paid": 4.0,
      "came": 99,
-     "raised": 2339,
+     "raised": 851,
      "asked": 20000
     }
    },
    "simple sum, doubled each time": {
     "80 % quick": {
-     "paid": 10.8,
+     "paid": 4.0,
      "came": 99,
-     "raised": 2319,
+     "raised": 845,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 10.6,
+     "paid": 4.0,
      "came": 99,
-     "raised": 2329,
+     "raised": 860,
+     "asked": 20000
+    }
+   },
+   "waves of 50, doubled each time": {
+    "80 % quick": {
+     "paid": 41.1,
+     "came": 99,
+     "raised": 10048,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 31.7,
+     "came": 99,
+     "raised": 8046,
+     "asked": 20000
+    }
+   },
+   "learned average, 500 at most": {
+    "80 % quick": {
+     "paid": 40.2,
+     "came": 99,
+     "raised": 8671,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 34.2,
+     "came": 99,
+     "raised": 7353,
      "asked": 20000
     }
    },
    "waves of 100": {
     "80 % quick": {
-     "paid": 51.3,
+     "paid": 51.8,
      "came": 99,
-     "raised": 12805,
+     "raised": 13000,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 44.7,
+     "paid": 44.6,
      "came": 99,
-     "raised": 11586,
+     "raised": 11563,
      "asked": 20000
     }
    },
    "waves of 300": {
     "80 % quick": {
-     "paid": 41.4,
+     "paid": 41.2,
      "came": 99,
-     "raised": 9214,
+     "raised": 9185,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 33.5,
+     "paid": 34.1,
      "came": 99,
-     "raised": 7575,
+     "raised": 7639,
      "asked": 20000
     }
    },
    "Postpaws": {
     "80 % quick": {
-     "paid": 55.2,
+     "paid": 53.5,
      "came": 99,
-     "raised": 13855,
+     "raised": 12631,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 45.6,
+     "paid": 42.5,
      "came": 99,
-     "raised": 10408,
+     "raised": 9527,
      "asked": 20000
     }
    },
    "Postpaws, no caution": {
     "80 % quick": {
-     "paid": 17.7,
+     "paid": 12.1,
      "came": 99,
-     "raised": 4011,
+     "raised": 2811,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 17.6,
+     "paid": 11.8,
      "came": 99,
-     "raised": 3974,
+     "raised": 2734,
      "asked": 20000
     }
    },
@@ -560,13 +695,13 @@
     "80 % quick": {
      "paid": 55.6,
      "came": 99,
-     "raised": 13998,
+     "raised": 13776,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 45.7,
+     "paid": 45.6,
      "came": 99,
-     "raised": 10477,
+     "raised": 10348,
      "asked": 20000
     }
    }
@@ -576,13 +711,13 @@
     "80 % quick": {
      "paid": 1.0,
      "came": 99,
-     "raised": 216,
+     "raised": 217,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 1.0,
      "came": 99,
-     "raised": 220,
+     "raised": 218,
      "asked": 20000
     }
    },
@@ -590,111 +725,139 @@
     "80 % quick": {
      "paid": 0.6,
      "came": 99,
-     "raised": 5180,
+     "raised": 5103,
      "asked": 6435
     },
     "50 % quick": {
      "paid": 0.4,
      "came": 99,
-     "raised": 4867,
+     "raised": 4889,
      "asked": 6435
     }
    },
    "simple sum, topped up": {
     "80 % quick": {
-     "paid": 14.2,
+     "paid": 14.7,
      "came": 99,
-     "raised": 15511,
-     "asked": 19992
+     "raised": 15551,
+     "asked": 19974
     },
     "50 % quick": {
-     "paid": 24.1,
+     "paid": 23.0,
      "came": 99,
-     "raised": 15030,
+     "raised": 14797,
      "asked": 20000
     }
    },
    "simple sum, doubled each time": {
     "80 % quick": {
-     "paid": 52.4,
+     "paid": 53.7,
      "came": 99,
-     "raised": 13010,
+     "raised": 13217,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 43.0,
+     "paid": 42.2,
      "came": 99,
-     "raised": 10651,
+     "raised": 10523,
+     "asked": 20000
+    }
+   },
+   "waves of 50, doubled each time": {
+    "80 % quick": {
+     "paid": 40.7,
+     "came": 99,
+     "raised": 10017,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 31.2,
+     "came": 99,
+     "raised": 7978,
+     "asked": 20000
+    }
+   },
+   "learned average, 500 at most": {
+    "80 % quick": {
+     "paid": 50.7,
+     "came": 99,
+     "raised": 11080,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 35.8,
+     "came": 99,
+     "raised": 7670,
      "asked": 20000
     }
    },
    "waves of 100": {
     "80 % quick": {
-     "paid": 52.4,
+     "paid": 51.4,
      "came": 99,
-     "raised": 13026,
+     "raised": 13005,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 44.4,
+     "paid": 45.2,
      "came": 99,
-     "raised": 11556,
+     "raised": 11559,
      "asked": 20000
     }
    },
    "waves of 300": {
     "80 % quick": {
-     "paid": 41.5,
+     "paid": 41.7,
      "came": 99,
-     "raised": 9149,
+     "raised": 9180,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 33.9,
      "came": 99,
-     "raised": 7559,
+     "raised": 7555,
      "asked": 20000
     }
    },
    "Postpaws": {
     "80 % quick": {
-     "paid": 55.4,
+     "paid": 55.5,
      "came": 99,
-     "raised": 13865,
+     "raised": 13596,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 44.0,
+     "paid": 42.8,
      "came": 99,
-     "raised": 10055,
+     "raised": 9635,
      "asked": 20000
     }
    },
    "Postpaws, no caution": {
     "80 % quick": {
-     "paid": 54.9,
+     "paid": 55.9,
      "came": 99,
-     "raised": 13156,
+     "raised": 13256,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 39.1,
+     "paid": 38.8,
      "came": 99,
-     "raised": 8714,
+     "raised": 8599,
      "asked": 20000
     }
    },
    "Postpaws, Bayesian model": {
     "80 % quick": {
-     "paid": 55.1,
+     "paid": 54.3,
      "came": 99,
-     "raised": 13899,
+     "raised": 13687,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 44.4,
+     "paid": 44.1,
      "came": 99,
-     "raised": 10179,
+     "raised": 10007,
      "asked": 20000
     }
    }
@@ -704,125 +867,153 @@
     "80 % quick": {
      "paid": 1.0,
      "came": 114,
-     "raised": 240,
+     "raised": 243,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 1.0,
      "came": 114,
-     "raised": 234,
+     "raised": 232,
      "asked": 20000
     }
    },
    "simple sum, once": {
     "80 % quick": {
-     "paid": 42.9,
+     "paid": 42.0,
      "came": 114,
-     "raised": 14606,
+     "raised": 14366,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 42.4,
+     "paid": 41.5,
      "came": 114,
-     "raised": 14403,
+     "raised": 14479,
      "asked": 20000
     }
    },
    "simple sum, topped up": {
     "80 % quick": {
-     "paid": 50.9,
+     "paid": 51.7,
      "came": 114,
-     "raised": 13517,
+     "raised": 13611,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 45.4,
+     "paid": 45.5,
      "came": 114,
-     "raised": 11667,
+     "raised": 11632,
      "asked": 20000
     }
    },
    "simple sum, doubled each time": {
     "80 % quick": {
-     "paid": 47.6,
+     "paid": 47.2,
      "came": 114,
-     "raised": 11972,
+     "raised": 11869,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 36.6,
      "came": 114,
-     "raised": 9279,
+     "raised": 9182,
+     "asked": 20000
+    }
+   },
+   "waves of 50, doubled each time": {
+    "80 % quick": {
+     "paid": 43.3,
+     "came": 114,
+     "raised": 11531,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 35.0,
+     "came": 114,
+     "raised": 9588,
+     "asked": 20000
+    }
+   },
+   "learned average, 500 at most": {
+    "80 % quick": {
+     "paid": 48.0,
+     "came": 114,
+     "raised": 12160,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 36.1,
+     "came": 114,
+     "raised": 8761,
      "asked": 20000
     }
    },
    "waves of 100": {
     "80 % quick": {
-     "paid": 52.9,
+     "paid": 53.4,
      "came": 114,
-     "raised": 14776,
+     "raised": 14746,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 47.9,
+     "paid": 47.0,
      "came": 114,
-     "raised": 13401,
+     "raised": 13422,
      "asked": 20000
     }
    },
    "waves of 300": {
     "80 % quick": {
-     "paid": 43.3,
+     "paid": 43.6,
      "came": 114,
-     "raised": 10708,
+     "raised": 10719,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 35.8,
+     "paid": 35.5,
      "came": 114,
-     "raised": 8855,
+     "raised": 8776,
      "asked": 20000
     }
    },
    "Postpaws": {
     "80 % quick": {
-     "paid": 52.1,
+     "paid": 54.4,
      "came": 114,
-     "raised": 15083,
+     "raised": 15029,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 43.8,
+     "paid": 43.6,
      "came": 114,
-     "raised": 11554,
+     "raised": 11354,
      "asked": 20000
     }
    },
    "Postpaws, no caution": {
     "80 % quick": {
-     "paid": 54.0,
+     "paid": 53.4,
      "came": 114,
-     "raised": 14411,
+     "raised": 14326,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 41.6,
+     "paid": 41.9,
      "came": 114,
-     "raised": 10458,
+     "raised": 10464,
      "asked": 20000
     }
    },
    "Postpaws, Bayesian model": {
     "80 % quick": {
-     "paid": 52.6,
+     "paid": 52.9,
      "came": 114,
-     "raised": 15332,
+     "raised": 14889,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 44.4,
+     "paid": 44.7,
      "came": 114,
-     "raised": 11711,
+     "raised": 11733,
      "asked": 20000
     }
    }
@@ -831,126 +1022,154 @@
    "everyone at once": {
     "80 % quick": {
      "paid": 1.0,
-     "came": 12,
-     "raised": 209,
+     "came": 13,
+     "raised": 215,
      "asked": 20000
     },
     "50 % quick": {
      "paid": 1.0,
-     "came": 12,
-     "raised": 213,
+     "came": 13,
+     "raised": 211,
      "asked": 20000
     }
    },
    "simple sum, once": {
     "80 % quick": {
      "paid": 0.0,
-     "came": 12,
-     "raised": 294,
-     "asked": 3036
+     "came": 13,
+     "raised": 320,
+     "asked": 3289
     },
     "50 % quick": {
      "paid": 0.0,
-     "came": 12,
-     "raised": 274,
-     "asked": 3036
+     "came": 13,
+     "raised": 316,
+     "asked": 3289
     }
    },
    "simple sum, topped up": {
     "80 % quick": {
-     "paid": 0.2,
-     "came": 12,
-     "raised": 1182,
-     "asked": 12721
+     "paid": 0.4,
+     "came": 13,
+     "raised": 1403,
+     "asked": 13543
     },
     "50 % quick": {
-     "paid": 0.2,
-     "came": 12,
-     "raised": 1192,
-     "asked": 13369
+     "paid": 0.6,
+     "came": 13,
+     "raised": 1417,
+     "asked": 14120
     }
    },
    "simple sum, doubled each time": {
     "80 % quick": {
-     "paid": 6.2,
-     "came": 12,
-     "raised": 1685,
+     "paid": 6.8,
+     "came": 13,
+     "raised": 1799,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 5.2,
-     "came": 12,
-     "raised": 1382,
+     "paid": 5.4,
+     "came": 13,
+     "raised": 1503,
+     "asked": 20000
+    }
+   },
+   "waves of 50, doubled each time": {
+    "80 % quick": {
+     "paid": 5.5,
+     "came": 13,
+     "raised": 1572,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 5.3,
+     "came": 13,
+     "raised": 1465,
+     "asked": 20000
+    }
+   },
+   "learned average, 500 at most": {
+    "80 % quick": {
+     "paid": 5.7,
+     "came": 13,
+     "raised": 1965,
+     "asked": 20000
+    },
+    "50 % quick": {
+     "paid": 5.8,
+     "came": 13,
+     "raised": 1764,
      "asked": 20000
     }
    },
    "waves of 100": {
     "80 % quick": {
-     "paid": 0.0,
-     "came": 12,
-     "raised": 628,
-     "asked": 6567
+     "paid": 0.2,
+     "came": 13,
+     "raised": 731,
+     "asked": 7007
     },
     "50 % quick": {
-     "paid": 0.0,
-     "came": 12,
-     "raised": 595,
-     "asked": 6470
+     "paid": 0.2,
+     "came": 13,
+     "raised": 707,
+     "asked": 7078
     }
    },
    "waves of 300": {
     "80 % quick": {
-     "paid": 3.2,
-     "came": 12,
-     "raised": 1769,
-     "asked": 18750
+     "paid": 3.4,
+     "came": 13,
+     "raised": 1956,
+     "asked": 19733
     },
     "50 % quick": {
-     "paid": 2.4,
-     "came": 12,
-     "raised": 1658,
-     "asked": 18962
+     "paid": 3.2,
+     "came": 13,
+     "raised": 1830,
+     "asked": 19737
     }
    },
    "Postpaws": {
     "80 % quick": {
-     "paid": 6.3,
-     "came": 12,
-     "raised": 1765,
+     "paid": 7.1,
+     "came": 13,
+     "raised": 1825,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 5.5,
-     "came": 12,
-     "raised": 1391,
+     "paid": 5.6,
+     "came": 13,
+     "raised": 1416,
      "asked": 20000
     }
    },
    "Postpaws, no caution": {
     "80 % quick": {
-     "paid": 6.5,
-     "came": 12,
-     "raised": 1622,
+     "paid": 7.0,
+     "came": 13,
+     "raised": 1756,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 5.1,
-     "came": 12,
-     "raised": 1246,
+     "paid": 5.4,
+     "came": 13,
+     "raised": 1329,
      "asked": 20000
     }
    },
    "Postpaws, Bayesian model": {
     "80 % quick": {
-     "paid": 6.3,
-     "came": 12,
-     "raised": 1768,
+     "paid": 6.6,
+     "came": 13,
+     "raised": 1790,
      "asked": 20000
     },
     "50 % quick": {
-     "paid": 5.4,
-     "came": 12,
-     "raised": 1379,
+     "paid": 5.8,
+     "came": 13,
+     "raised": 1441,
      "asked": 20000
     }
    }
@@ -959,62 +1178,62 @@
  "herds": {
   "50 followers each": {
    "own followers only": {
-    "paid": 0.5,
+    "paid": 0.3,
     "came": 99,
-    "raised": 3462,
-    "asked": 4379
+    "raised": 3409,
+    "asked": 4373
    },
    "one in four open to others": {
-    "paid": 12.4,
+    "paid": 12.3,
     "came": 99,
-    "raised": 6240,
-    "asked": 8282
+    "raised": 6246,
+    "asked": 8288
    },
    "half open to others": {
-    "paid": 26.6,
+    "paid": 27.2,
     "came": 99,
-    "raised": 8721,
-    "asked": 12185
+    "raised": 8787,
+    "asked": 12193
    }
   },
   "200 followers each": {
    "own followers only": {
-    "paid": 11.1,
+    "paid": 11.0,
     "came": 99,
-    "raised": 9404,
-    "asked": 12259
+    "raised": 9370,
+    "asked": 12172
    },
    "one in four open to others": {
-    "paid": 25.1,
+    "paid": 25.4,
     "came": 99,
-    "raised": 10524,
-    "asked": 14330
+    "raised": 10637,
+    "asked": 14404
    },
    "half open to others": {
-    "paid": 37.0,
+    "paid": 36.7,
     "came": 99,
-    "raised": 11697,
-    "asked": 16250
+    "raised": 11568,
+    "asked": 16316
    }
   },
   "1000 followers each": {
    "own followers only": {
-    "paid": 47.0,
+    "paid": 47.4,
     "came": 99,
-    "raised": 13151,
-    "asked": 18384
+    "raised": 13055,
+    "asked": 18436
    },
    "one in four open to others": {
-    "paid": 50.1,
+    "paid": 50.7,
     "came": 99,
-    "raised": 13665,
-    "asked": 19259
+    "raised": 13564,
+    "asked": 19112
    },
    "half open to others": {
-    "paid": 52.8,
+    "paid": 52.1,
     "came": 99,
-    "raised": 13873,
-    "asked": 19558
+    "raised": 13729,
+    "asked": 19624
    }
   }
  },
@@ -1030,209 +1249,221 @@
     "in_unfinished": 50,
     "still_following": 0.945,
     "needs_that_came": 8,
-    "asked": 3529
+    "asked": 3668
    },
    "one in four open to others": {
-    "needs_paid": 0.5,
+    "needs_paid": 0.2,
     "from_to": [
      0,
      1
     ],
-    "given": 329,
-    "in_unfinished": 222,
+    "given": 338,
+    "in_unfinished": 285,
     "still_following": 0.935,
-    "needs_that_came": 7,
-    "asked": 22749
+    "needs_that_came": 8,
+    "asked": 24092
    },
    "half open to others": {
-    "needs_paid": 1.2,
+    "needs_paid": 1.1,
     "from_to": [
      0,
      2
     ],
-    "given": 607,
-    "in_unfinished": 325,
+    "given": 608,
+    "in_unfinished": 356,
     "still_following": 0.926,
-    "needs_that_came": 8,
-    "asked": 41821
+    "needs_that_came": 7,
+    "asked": 41137
    },
    "half open, a sponsor doubles": {
-    "needs_paid": 3.2,
+    "needs_paid": 3.0,
     "from_to": [
-     2,
-     4
+     1,
+     5
     ],
-    "given": 638,
-    "in_unfinished": 453,
+    "given": 629,
+    "in_unfinished": 514,
     "still_following": 0.925,
     "needs_that_came": 14,
-    "asked": 45178
+    "asked": 45968
    }
   },
   "0.35 %": {
    "own followers only": {
-    "needs_paid": 0.1,
+    "needs_paid": 0.2,
     "from_to": [
      0,
-     0
+     1
     ],
-    "given": 1511,
-    "in_unfinished": 1524,
+    "given": 1477,
+    "in_unfinished": 1471,
     "still_following": 0.937,
-    "needs_that_came": 45,
-    "asked": 19014
+    "needs_that_came": 42,
+    "asked": 17947
    },
    "one in four open to others": {
-    "needs_paid": 5.9,
+    "needs_paid": 6.4,
     "from_to": [
-     4,
-     8
+     5,
+     9
     ],
-    "given": 2806,
-    "in_unfinished": 1447,
+    "given": 2836,
+    "in_unfinished": 1352,
     "still_following": 0.929,
     "needs_that_came": 44,
-    "asked": 36173
+    "asked": 36179
    },
    "half open to others": {
-    "needs_paid": 12.5,
+    "needs_paid": 12.7,
     "from_to": [
-     10,
-     14
+     11,
+     15
     ],
-    "given": 3927,
-    "in_unfinished": 1001,
+    "given": 3967,
+    "in_unfinished": 1006,
     "still_following": 0.921,
-    "needs_that_came": 43,
-    "asked": 53042
+    "needs_that_came": 44,
+    "asked": 53810
    },
    "half open, a sponsor doubles": {
-    "needs_paid": 27.0,
+    "needs_paid": 25.4,
     "from_to": [
-     22,
-     30
+     23,
+     28
     ],
-    "given": 4344,
-    "in_unfinished": 1822,
+    "given": 4186,
+    "in_unfinished": 1908,
     "still_following": 0.918,
-    "needs_that_came": 89,
-    "asked": 59755
+    "needs_that_came": 87,
+    "asked": 59767
    }
   },
   "0.65 %": {
    "own followers only": {
-    "needs_paid": 1.7,
+    "needs_paid": 1.8,
     "from_to": [
      0,
      4
     ],
     "given": 4818,
-    "in_unfinished": 4514,
+    "in_unfinished": 4490,
     "still_following": 0.932,
     "needs_that_came": 80,
-    "asked": 30963
+    "asked": 30420
    },
    "one in four open to others": {
-    "needs_paid": 15.2,
+    "needs_paid": 14.9,
     "from_to": [
-     13,
+     12,
      17
     ],
-    "given": 6494,
-    "in_unfinished": 2967,
-    "still_following": 0.926,
-    "needs_that_came": 81,
-    "asked": 44084
+    "given": 6347,
+    "in_unfinished": 2901,
+    "still_following": 0.925,
+    "needs_that_came": 82,
+    "asked": 44745
    },
    "half open to others": {
-    "needs_paid": 25.6,
+    "needs_paid": 25.9,
     "from_to": [
-     22,
-     28
+     23,
+     29
     ],
-    "given": 7745,
-    "in_unfinished": 1747,
-    "still_following": 0.919,
-    "needs_that_came": 79,
-    "asked": 58213
+    "given": 7883,
+    "in_unfinished": 1822,
+    "still_following": 0.918,
+    "needs_that_came": 82,
+    "asked": 59025
    },
    "half open, a sponsor doubles": {
-    "needs_paid": 55.0,
+    "needs_paid": 52.6,
     "from_to": [
-     49,
-     60
+     47,
+     58
     ],
-    "given": 8913,
-    "in_unfinished": 3861,
+    "given": 8670,
+    "in_unfinished": 4029,
     "still_following": 0.914,
     "needs_that_came": 162,
-    "asked": 66900
+    "asked": 67352
    }
   },
   "1.80 %": {
    "own followers only": {
-    "needs_paid": 45.7,
+    "needs_paid": 46.5,
     "from_to": [
-     40,
-     52
+     38,
+     54
     ],
-    "given": 23172,
-    "in_unfinished": 12677,
+    "given": 23385,
+    "in_unfinished": 12697,
     "still_following": 0.919,
-    "needs_that_came": 223,
-    "asked": 55989
+    "needs_that_came": 227,
+    "asked": 56169
    },
    "one in four open to others": {
-    "needs_paid": 66.8,
+    "needs_paid": 64.4,
     "from_to": [
-     61,
-     72
+     58,
+     70
     ],
-    "given": 24692,
-    "in_unfinished": 9152,
+    "given": 24434,
+    "in_unfinished": 9477,
     "still_following": 0.915,
-    "needs_that_came": 227,
-    "asked": 64444
+    "needs_that_came": 224,
+    "asked": 64559
    },
    "half open to others": {
-    "needs_paid": 82.2,
+    "needs_paid": 81.3,
     "from_to": [
-     77,
-     87
+     76,
+     86
     ],
-    "given": 25137,
-    "in_unfinished": 5910,
+    "given": 24865,
+    "in_unfinished": 5867,
     "still_following": 0.911,
-    "needs_that_came": 228,
-    "asked": 71913
+    "needs_that_came": 221,
+    "asked": 72161
    },
    "half open, a sponsor doubles": {
-    "needs_paid": 182.9,
+    "needs_paid": 181.6,
     "from_to": [
-     171,
-     195
+     172,
+     192
     ],
-    "given": 27810,
-    "in_unfinished": 9221,
-    "still_following": 0.907,
-    "needs_that_came": 449,
-    "asked": 80822
+    "given": 27629,
+    "in_unfinished": 9140,
+    "still_following": 0.908,
+    "needs_that_came": 451,
+    "asked": 81453
    }
   }
  },
  "year_rules": {
   "everyone at once": {
+   "0.06 %": {
+    "needs_paid": 1.8,
+    "from_to": [
+     1,
+     2
+    ],
+    "given": 497,
+    "in_unfinished": 81,
+    "still_following": 0.926,
+    "needs_that_came": 7,
+    "asked": 43381
+   },
    "0.35 %": {
     "needs_paid": 6.3,
     "from_to": [
      6,
      7
     ],
-    "given": 2274,
-    "in_unfinished": 802,
+    "given": 2276,
+    "in_unfinished": 816,
     "still_following": 0.919,
-    "needs_that_came": 45,
-    "asked": 57195
+    "needs_that_came": 46,
+    "asked": 57543
    },
    "0.65 %": {
     "needs_paid": 7.0,
@@ -1240,327 +1471,523 @@
      6,
      8
     ],
-    "given": 3908,
-    "in_unfinished": 2313,
+    "given": 3979,
+    "in_unfinished": 2380,
     "still_following": 0.914,
-    "needs_that_came": 81,
-    "asked": 66718
+    "needs_that_came": 79,
+    "asked": 65988
    },
    "1.80 %": {
-    "needs_paid": 21.2,
+    "needs_paid": 21.0,
     "from_to": [
-     16,
-     25
+     17,
+     26
     ],
-    "given": 14109,
-    "in_unfinished": 9309,
+    "given": 13960,
+    "in_unfinished": 9211,
     "still_following": 0.906,
-    "needs_that_came": 228,
-    "asked": 83000
+    "needs_that_came": 226,
+    "asked": 83232
    }
   },
   "simple sum, once": {
-   "0.35 %": {
-    "needs_paid": 7.1,
+   "0.06 %": {
+    "needs_paid": 0.1,
     "from_to": [
-     4,
-     10
+     0,
+     0
     ],
-    "given": 4255,
-    "in_unfinished": 2632,
+    "given": 458,
+    "in_unfinished": 452,
+    "still_following": 0.932,
+    "needs_that_came": 8,
+    "asked": 31073
+   },
+   "0.35 %": {
+    "needs_paid": 7.7,
+    "from_to": [
+     5,
+     11
+    ],
+    "given": 4388,
+    "in_unfinished": 2629,
     "still_following": 0.92,
     "needs_that_came": 43,
-    "asked": 53809
+    "asked": 54354
    },
    "0.65 %": {
     "needs_paid": 22.0,
     "from_to": [
-     18,
+     19,
      25
     ],
-    "given": 8489,
-    "in_unfinished": 3376,
+    "given": 8422,
+    "in_unfinished": 3314,
     "still_following": 0.917,
-    "needs_that_came": 82,
-    "asked": 61577
+    "needs_that_came": 84,
+    "asked": 61524
    },
    "1.80 %": {
-    "needs_paid": 51.5,
+    "needs_paid": 51.3,
     "from_to": [
      47,
-     54
+     57
     ],
-    "given": 20551,
-    "in_unfinished": 8617,
+    "given": 20459,
+    "in_unfinished": 8565,
     "still_following": 0.908,
-    "needs_that_came": 224,
-    "asked": 78685
+    "needs_that_came": 221,
+    "asked": 78832
    }
   },
   "simple sum, topped up": {
+   "0.06 %": {
+    "needs_paid": 0.7,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 602,
+    "in_unfinished": 443,
+    "still_following": 0.927,
+    "needs_that_came": 8,
+    "asked": 41333
+   },
    "0.35 %": {
-    "needs_paid": 13.2,
+    "needs_paid": 13.4,
     "from_to": [
      11,
      15
     ],
-    "given": 4135,
-    "in_unfinished": 1040,
-    "still_following": 0.921,
-    "needs_that_came": 43,
-    "asked": 54081
-   },
-   "0.65 %": {
-    "needs_paid": 27.0,
-    "from_to": [
-     25,
-     29
-    ],
-    "given": 7929,
-    "in_unfinished": 1611,
-    "still_following": 0.917,
-    "needs_that_came": 83,
-    "asked": 60489
-   },
-   "1.80 %": {
-    "needs_paid": 59.2,
-    "from_to": [
-     53,
-     64
-    ],
-    "given": 20376,
-    "in_unfinished": 6584,
-    "still_following": 0.909,
-    "needs_that_came": 223,
-    "asked": 77818
-   }
-  },
-  "simple sum, doubled each time": {
-   "0.35 %": {
-    "needs_paid": 12.0,
-    "from_to": [
-     10,
-     13
-    ],
-    "given": 3376,
-    "in_unfinished": 571,
+    "given": 4080,
+    "in_unfinished": 959,
     "still_following": 0.92,
-    "needs_that_came": 44,
-    "asked": 53870
+    "needs_that_came": 42,
+    "asked": 53917
    },
    "0.65 %": {
-    "needs_paid": 19.8,
-    "from_to": [
-     18,
-     22
-    ],
-    "given": 6251,
-    "in_unfinished": 1632,
-    "still_following": 0.917,
-    "needs_that_came": 80,
-    "asked": 60330
-   },
-   "1.80 %": {
-    "needs_paid": 44.2,
-    "from_to": [
-     38,
-     49
-    ],
-    "given": 17682,
-    "in_unfinished": 7435,
-    "still_following": 0.909,
-    "needs_that_came": 224,
-    "asked": 78702
-   }
-  },
-  "waves of 100": {
-   "0.35 %": {
-    "needs_paid": 9.4,
-    "from_to": [
-     6,
-     12
-    ],
-    "given": 4033,
-    "in_unfinished": 1872,
-    "still_following": 0.922,
-    "needs_that_came": 44,
-    "asked": 49992
-   },
-   "0.65 %": {
-    "needs_paid": 25.8,
-    "from_to": [
-     22,
-     30
-    ],
-    "given": 8371,
-    "in_unfinished": 2350,
-    "still_following": 0.919,
-    "needs_that_came": 82,
-    "asked": 58490
-   },
-   "1.80 %": {
-    "needs_paid": 92.6,
-    "from_to": [
-     86,
-     99
-    ],
-    "given": 26880,
-    "in_unfinished": 5217,
-    "still_following": 0.912,
-    "needs_that_came": 224,
-    "asked": 71659
-   }
-  },
-  "waves of 300": {
-   "0.35 %": {
-    "needs_paid": 14.2,
-    "from_to": [
-     12,
-     16
-    ],
-    "given": 4129,
-    "in_unfinished": 812,
-    "still_following": 0.921,
-    "needs_that_came": 43,
-    "asked": 53329
-   },
-   "0.65 %": {
-    "needs_paid": 27.8,
-    "from_to": [
-     25,
-     31
-    ],
-    "given": 8161,
-    "in_unfinished": 1655,
-    "still_following": 0.918,
-    "needs_that_came": 83,
-    "asked": 59259
-   },
-   "1.80 %": {
-    "needs_paid": 78.4,
-    "from_to": [
-     74,
-     83
-    ],
-    "given": 24072,
-    "in_unfinished": 5747,
-    "still_following": 0.911,
-    "needs_that_came": 225,
-    "asked": 73025
-   }
-  },
-  "Postpaws": {
-   "0.35 %": {
-    "needs_paid": 12.8,
-    "from_to": [
-     11,
-     15
-    ],
-    "given": 4051,
-    "in_unfinished": 1061,
-    "still_following": 0.921,
-    "needs_that_came": 45,
-    "asked": 53608
-   },
-   "0.65 %": {
-    "needs_paid": 25.9,
+    "needs_paid": 26.4,
     "from_to": [
      23,
      29
     ],
-    "given": 7787,
-    "in_unfinished": 1736,
-    "still_following": 0.918,
-    "needs_that_came": 81,
-    "asked": 58519
+    "given": 7819,
+    "in_unfinished": 1648,
+    "still_following": 0.917,
+    "needs_that_came": 83,
+    "asked": 60303
    },
    "1.80 %": {
-    "needs_paid": 82.2,
+    "needs_paid": 58.2,
     "from_to": [
-     74,
-     88
+     53,
+     63
     ],
-    "given": 25131,
-    "in_unfinished": 5904,
-    "still_following": 0.912,
-    "needs_that_came": 228,
-    "asked": 72008
+    "given": 20058,
+    "in_unfinished": 6511,
+    "still_following": 0.909,
+    "needs_that_came": 222,
+    "asked": 77032
    }
   },
-  "Postpaws, no caution": {
+  "simple sum, doubled each time": {
+   "0.06 %": {
+    "needs_paid": 1.6,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 596,
+    "in_unfinished": 224,
+    "still_following": 0.926,
+    "needs_that_came": 7,
+    "asked": 42982
+   },
+   "0.35 %": {
+    "needs_paid": 11.8,
+    "from_to": [
+     9,
+     14
+    ],
+    "given": 3395,
+    "in_unfinished": 626,
+    "still_following": 0.92,
+    "needs_that_came": 43,
+    "asked": 53981
+   },
+   "0.65 %": {
+    "needs_paid": 20.2,
+    "from_to": [
+     18,
+     22
+    ],
+    "given": 6301,
+    "in_unfinished": 1570,
+    "still_following": 0.917,
+    "needs_that_came": 81,
+    "asked": 60715
+   },
+   "1.80 %": {
+    "needs_paid": 44.0,
+    "from_to": [
+     38,
+     50
+    ],
+    "given": 17661,
+    "in_unfinished": 7468,
+    "still_following": 0.908,
+    "needs_that_came": 230,
+    "asked": 79519
+   }
+  },
+  "waves of 50, doubled each time": {
+   "0.06 %": {
+    "needs_paid": 1.4,
+    "from_to": [
+     1,
+     2
+    ],
+    "given": 547,
+    "in_unfinished": 223,
+    "still_following": 0.928,
+    "needs_that_came": 8,
+    "asked": 39475
+   },
+   "0.35 %": {
+    "needs_paid": 11.9,
+    "from_to": [
+     10,
+     14
+    ],
+    "given": 3610,
+    "in_unfinished": 833,
+    "still_following": 0.921,
+    "needs_that_came": 44,
+    "asked": 53549
+   },
+   "0.65 %": {
+    "needs_paid": 21.9,
+    "from_to": [
+     19,
+     24
+    ],
+    "given": 7246,
+    "in_unfinished": 2138,
+    "still_following": 0.917,
+    "needs_that_came": 84,
+    "asked": 60072
+   },
+   "1.80 %": {
+    "needs_paid": 72.0,
+    "from_to": [
+     66,
+     79
+    ],
+    "given": 22947,
+    "in_unfinished": 6124,
+    "still_following": 0.911,
+    "needs_that_came": 223,
+    "asked": 72304
+   }
+  },
+  "learned average, 500 at most": {
+   "0.06 %": {
+    "needs_paid": 0.8,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 539,
+    "in_unfinished": 355,
+    "still_following": 0.928,
+    "needs_that_came": 8,
+    "asked": 39314
+   },
+   "0.35 %": {
+    "needs_paid": 14.0,
+    "from_to": [
+     12,
+     15
+    ],
+    "given": 4054,
+    "in_unfinished": 789,
+    "still_following": 0.921,
+    "needs_that_came": 43,
+    "asked": 53569
+   },
+   "0.65 %": {
+    "needs_paid": 27.5,
+    "from_to": [
+     24,
+     30
+    ],
+    "given": 8105,
+    "in_unfinished": 1670,
+    "still_following": 0.918,
+    "needs_that_came": 81,
+    "asked": 59430
+   },
+   "1.80 %": {
+    "needs_paid": 82.8,
+    "from_to": [
+     78,
+     87
+    ],
+    "given": 25141,
+    "in_unfinished": 5788,
+    "still_following": 0.911,
+    "needs_that_came": 225,
+    "asked": 73138
+   }
+  },
+  "waves of 100": {
+   "0.06 %": {
+    "needs_paid": 0.0,
+    "from_to": [
+     0,
+     0
+    ],
+    "given": 201,
+    "in_unfinished": 202,
+    "still_following": 0.94,
+    "needs_that_came": 7,
+    "asked": 14181
+   },
+   "0.35 %": {
+    "needs_paid": 9.0,
+    "from_to": [
+     6,
+     12
+    ],
+    "given": 3925,
+    "in_unfinished": 1833,
+    "still_following": 0.923,
+    "needs_that_came": 43,
+    "asked": 49211
+   },
+   "0.65 %": {
+    "needs_paid": 25.4,
+    "from_to": [
+     22,
+     28
+    ],
+    "given": 8423,
+    "in_unfinished": 2487,
+    "still_following": 0.919,
+    "needs_that_came": 82,
+    "asked": 57778
+   },
+   "1.80 %": {
+    "needs_paid": 92.6,
+    "from_to": [
+     88,
+     98
+    ],
+    "given": 26879,
+    "in_unfinished": 5210,
+    "still_following": 0.912,
+    "needs_that_came": 222,
+    "asked": 71706
+   }
+  },
+  "waves of 300": {
+   "0.06 %": {
+    "needs_paid": 0.4,
+    "from_to": [
+     0,
+     1
+    ],
+    "given": 483,
+    "in_unfinished": 388,
+    "still_following": 0.931,
+    "needs_that_came": 6,
+    "asked": 31681
+   },
+   "0.35 %": {
+    "needs_paid": 13.6,
+    "from_to": [
+     11,
+     15
+    ],
+    "given": 4042,
+    "in_unfinished": 866,
+    "still_following": 0.92,
+    "needs_that_came": 45,
+    "asked": 53393
+   },
+   "0.65 %": {
+    "needs_paid": 26.8,
+    "from_to": [
+     24,
+     30
+    ],
+    "given": 7915,
+    "in_unfinished": 1633,
+    "still_following": 0.917,
+    "needs_that_came": 82,
+    "asked": 59186
+   },
+   "1.80 %": {
+    "needs_paid": 78.2,
+    "from_to": [
+     73,
+     83
+    ],
+    "given": 24111,
+    "in_unfinished": 5835,
+    "still_following": 0.911,
+    "needs_that_came": 228,
+    "asked": 73304
+   }
+  },
+  "Postpaws": {
+   "0.06 %": {
+    "needs_paid": 1.1,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 569,
+    "in_unfinished": 308,
+    "still_following": 0.927,
+    "needs_that_came": 8,
+    "asked": 40934
+   },
    "0.35 %": {
     "needs_paid": 12.6,
     "from_to": [
      11,
      14
     ],
-    "given": 3906,
-    "in_unfinished": 956,
-    "still_following": 0.92,
+    "given": 4015,
+    "in_unfinished": 1061,
+    "still_following": 0.921,
     "needs_that_came": 43,
-    "asked": 53890
+    "asked": 53368
    },
    "0.65 %": {
-    "needs_paid": 25.2,
+    "needs_paid": 25.8,
     "from_to": [
-     22,
+     23,
      28
     ],
-    "given": 7645,
-    "in_unfinished": 1759,
-    "still_following": 0.917,
+    "given": 7815,
+    "in_unfinished": 1777,
+    "still_following": 0.918,
     "needs_that_came": 82,
-    "asked": 59668
+    "asked": 59061
    },
    "1.80 %": {
-    "needs_paid": 74.4,
+    "needs_paid": 82.6,
     "from_to": [
-     70,
+     77,
+     87
+    ],
+    "given": 25036,
+    "in_unfinished": 5729,
+    "still_following": 0.912,
+    "needs_that_came": 227,
+    "asked": 72091
+   }
+  },
+  "Postpaws, no caution": {
+   "0.06 %": {
+    "needs_paid": 1.2,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 559,
+    "in_unfinished": 288,
+    "still_following": 0.927,
+    "needs_that_came": 7,
+    "asked": 40967
+   },
+   "0.35 %": {
+    "needs_paid": 13.2,
+    "from_to": [
+     11,
+     15
+    ],
+    "given": 3979,
+    "in_unfinished": 886,
+    "still_following": 0.921,
+    "needs_that_came": 43,
+    "asked": 53709
+   },
+   "0.65 %": {
+    "needs_paid": 24.9,
+    "from_to": [
+     22,
+     29
+    ],
+    "given": 7640,
+    "in_unfinished": 1820,
+    "still_following": 0.918,
+    "needs_that_came": 81,
+    "asked": 59620
+   },
+   "1.80 %": {
+    "needs_paid": 74.2,
+    "from_to": [
+     66,
      79
     ],
-    "given": 23466,
-    "in_unfinished": 6095,
+    "given": 23427,
+    "in_unfinished": 6097,
     "still_following": 0.91,
-    "needs_that_came": 225,
-    "asked": 74269
+    "needs_that_came": 223,
+    "asked": 74042
    }
   },
   "Postpaws, Bayesian model": {
+   "0.06 %": {
+    "needs_paid": 1.1,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 558,
+    "in_unfinished": 306,
+    "still_following": 0.926,
+    "needs_that_came": 8,
+    "asked": 41706
+   },
    "0.35 %": {
     "needs_paid": 13.2,
     "from_to": [
      12,
      15
     ],
-    "given": 4032,
-    "in_unfinished": 934,
+    "given": 4007,
+    "in_unfinished": 909,
     "still_following": 0.921,
-    "needs_that_came": 44,
-    "asked": 53779
+    "needs_that_came": 43,
+    "asked": 53370
    },
    "0.65 %": {
-    "needs_paid": 25.2,
+    "needs_paid": 24.8,
     "from_to": [
      22,
      28
     ],
-    "given": 7761,
-    "in_unfinished": 1865,
-    "still_following": 0.919,
-    "needs_that_came": 82,
-    "asked": 59100
+    "given": 7503,
+    "in_unfinished": 1698,
+    "still_following": 0.918,
+    "needs_that_came": 80,
+    "asked": 58471
    },
    "1.80 %": {
-    "needs_paid": 81.4,
+    "needs_paid": 80.0,
     "from_to": [
-     75,
+     71,
      87
     ],
-    "given": 24940,
-    "in_unfinished": 5902,
+    "given": 24565,
+    "in_unfinished": 5861,
     "still_following": 0.912,
-    "needs_that_came": 225,
-    "asked": 71549
+    "needs_that_came": 224,
+    "asked": 71230
    }
   }
  },
@@ -1617,7 +2044,7 @@
     0,
     5000
    ],
-   "out": 74
+   "out": 90
   },
   {
    "in": [
@@ -1628,7 +2055,7 @@
     1,
     400
    ],
-   "out": 84
+   "out": 145
   },
   {
    "in": [

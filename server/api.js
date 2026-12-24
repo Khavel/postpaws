@@ -35,7 +35,7 @@ export async function handle(req, env, real = Date.now()) {
   let body = {};
   if (req.method === 'POST') {
     const raw = await req.text(); if (raw.length > (path[0] === 'people' ? 2e6 : path[0] === 'animals' && !path[1] ? 1.2e5 : LIMIT.body)) return fail(413, 'too large');
-    try { body = raw === 'List-Unsubscribe=One-Click' && path[2] === 'stop' ? {} : JSON.parse(raw || '{}'); } catch { return fail(400, 'bad json'); }
+    try { body = path[0] === 'follows' && path[2] === 'stop' ? {} : JSON.parse(raw || '{}'); } catch { return fail(400, 'bad json'); }
     if (!body || typeof body !== 'object') return fail(400, 'bad json');
   }
   path.site = url.origin;
