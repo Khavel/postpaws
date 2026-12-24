@@ -5,6 +5,7 @@ s=s[s.index('import json,sys'):]; s=re.sub(r"D=sys\.argv\[1\].*?OUT=sys\.argv\[2
 cuts=['L=pd.read_csv','X,XV=F(L),F(V)','res={\'unit\'','m=Simple().fit(X,y,a); p,q=m.ev(XV)','b=pd.qcut(e,10','r6=lambda'] ; idx=[0]+[s.index(c) for c in cuts]+[len(s)]; part=[s[a:b].strip() for a,b in zip(idx,idx[1:])]
 part[-1]=part[-1].replace("print(json.dumps(res,indent=1))","print(open('model.json').read()[:700])")
 second=open(H+'/second.py').read(); second=second[second.index('import json'):].replace("D = sys.argv[1]; OUT = pathlib.Path(__file__).with_name('second.json')","OUT = pathlib.Path('second.json')")
+enough=open(H+'/enough.py').read(); enough=enough[enough.index('import json'):].replace('import second as S','import types; S = types.SimpleNamespace(**{k: globals()[k] for k in ("L", "month", "model", "facts", "last", "now", "y", "a", "N")})').replace(', sys.argv[1]',', "kdd98"').replace("pathlib.Path(__file__).with_name('enough.json')","pathlib.Path('enough.json')"); assert 'S = types' in enough and 'argv' not in enough
 timing=open(H+'/timing.py').read(); timing=timing[timing.index('import json'):].replace("pathlib.Path(__file__).with_name('timing.json')","pathlib.Path('timing.json')").replace("if __name__ == '__main__': print(json.dumps(main(), indent=1))","out = main(); display(pd.DataFrame({(w, k): {r: v.get(k) for r, v in out[w].items()} for w in ('new worlds', 'harsher worlds') for k in ('share_of_best', 'worst_tenth', 'still_following')})); print({k: v for k, v in out.items() if 'worlds' not in k or k.startswith('chosen')})")
 C=[md("""# Postpaws: who should a shelter write to?
 Shelters have more past donors than time, and donors have limited patience. This notebook trains and tests the model behind **Postpaws**, which decides who gets a postcard this week.
@@ -47,7 +48,21 @@ code(second),
 md("""**What it says.** Writing to the 15% the carried-over model picks would have reached 3.3 times what a random pick does. But the plain rule *biggest gift first* reaches more (the interval is entirely on its side), and *most gifts a year first* finds more givers. Retrained on this charity's own donors, the model only draws level. So: choosing matters a lot, our model is one good way to choose, and a new place needs its own data before anyone trusts it over a simple rule.
 
 **The sponsor.** With a sponsor, 23% more people gave (95% interval 8% to 41%). Money per letter rose 19%, just short of conclusive. This is why Postpaws lets a named sponsor double gifts."""),
-md("""## 8. How often may a follower be asked?
+md("""## 8. How many people should one request go to?
+This is the model in the main part of Postpaws. A request for RM 200 does not need every follower, and everyone who is asked is then left alone for 60 days. So the app asks the fewest people that should cover the need 8 times in 10.
+
+It learns one reply rate and one typical gift from earlier requests. The number of givers is treated as a Poisson count and gifts vary as they do in the learning file. How unsure the rate itself still is counts too: the less we know, the more people are asked.
+
+**A trap.** A request closes when it is paid for. After that nobody else can give, so its givers are fewer than would have given. The likelihood therefore uses the chance of *at least* that many. The last rows below show what happens if you forget this."""),
+code(enough),
+md("""**What it says.** On 96,367 donors the model had never seen, needs were covered 79 to 80 times in 100, against an aim of 80. Dividing the cost by the average gift per letter, as a spreadsheet would, covers it 43 to 46 times in 100. In one 60-day period, 20,000 people can cover about 46 needs of $200 when each asks only as many as it should, 36 with the simple sum, and one if the first need asks everyone.
+
+Ranking people with the donor model from section 2 did **not** help here: the same pool covered about as many needs (45.8 against 46.4). So the app draws at random, which is simpler, and nobody is asked more because they gave before.
+
+**At the second charity** the reply rate is less than half and gifts are almost three times as big. Starting from the wrong rate, the app settles near the right size (about 360 people): 407 after 15 needs when it starts too high, 468 when it starts too low, and it errs on the side of asking more. If closed requests are counted as finished, it never stops asking everyone.
+
+**Limits.** These were past donors answering letters, not followers. All needs here have the same size, and people answer independently of each other."""),
+md("""## 9. How often may a follower be asked?
 No public data set we know of records following, news, requests and gifts together. So this part is a **simulation**, and it does not say how much following would raise. It asks which rule holds up when the unknowns are left wide open, with ranges tied to published field experiments where there are any."""),
 code(timing),
 md("""**What it says.** If money were all that counted, asking with every update would usually win: 95% of the best possible in the first set of worlds and 82% in the harsher ones. It also drives away about half the followers in the harsher worlds. Sixty days gives 79% and 90% and keeps more people. So 60 days is a choice for the followers, not the best earner, and the step that picks a rule on money alone picks "every update".

@@ -13,3 +13,5 @@ h1,h2,p,td,label,summary,b,.old,.pets span{overflow-wrap:anywhere}.thanks{backgr
 .see{color:var(--blue)}.steps li{padding:2px 0}#phone{scroll-margin-top:12px}.pets .note{align-self:center}summary{cursor:pointer;padding:8px 0;min-height:44px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 button,.btn{max-width:100%;overflow-wrap:anywhere}.stack>*,.pet>*,.write>*{min-width:0}
+.try{border:1.5px dashed var(--line);border-radius:8px;padding:10px 14px 14px;margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-width:0}.try legend{font-weight:700;font-size:15px;padding:0 6px}.try .note{flex-basis:100%;margin:0}input[type=file]{max-width:100%}
+td+td{white-space:nowrap}

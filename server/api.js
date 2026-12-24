@@ -31,7 +31,7 @@ export async function handle(req, env, now = Date.now()) {
   const url = new URL(req.url), path = url.pathname.replace(/^\/api\//, '').split('/'), db = env.DB, q = (sql, ...v) => db.prepare(sql).bind(...v);
   let body = {};
   if (req.method === 'POST') {
-    const raw = await req.text(); if (raw.length > (path[0] === 'people' ? 2e6 : LIMIT.body)) return fail(413, 'too large');
+    const raw = await req.text(); if (raw.length > (path[0] === 'people' ? 2e6 : path[0] === 'animals' && !path[1] ? 1.2e5 : LIMIT.body)) return fail(413, 'too large');
     try { body = JSON.parse(raw || '{}'); } catch { return fail(400, 'bad json'); }
     if (!body || typeof body !== 'object') return fail(400, 'bad json');
   }
@@ -60,7 +60,7 @@ export async function handle(req, env, now = Date.now()) {
     if (req.method === 'POST') {
       const what = body.what, a = Math.round(+body.amount * 100) / 100, monthly = body.monthly === true;
       if (!['GAVE', 'STOP', 'LATE', 'UNDO'].includes(what) || what === 'GAVE' && !(a >= 1 && a <= 1e4) || what === 'UNDO' && !['STOP', 'LATE'].includes(body.of)) return fail(400, 'bad answer');
-      if (what === 'GAVE' && c.who.startsWith('f:') && c.answer !== 'GAVE') { if (c.mode !== 'ask') return fail(400, 'bad answer'); const m = await matching(q, c); if (m.closed) return json({ recorded: false, ...m }); } // the need was met, or the animal went home, while the card was open
+      if (what === 'GAVE' && c.who.startsWith('f:') && c.answer !== 'GAVE') { if (c.mode !== 'ask') return fail(400, 'bad answer'); const m = await matching(q, c); if (m.closed) return json({ recorded: false, ...m }); if (what === 'GAVE' && m.rest && a > m.rest) return fail(400, 'more than is needed', { rest: m.rest }); } // the need was met, or the animal went home, while the card was open
       if (c.mode === 'preview' && !c.sandbox) return json({ recorded: false }); // staff looking at a card must not answer for the donor
       if (c.answer === 'GAVE' && what !== 'STOP' && what !== 'UNDO') return json({ recorded: true, answer: 'GAVE', amount: c.amount, monthly: c.monthly === 1, stopped: !!c.stopped }); // a gift counts once, but a stop is always heard
       // UNDO names the answer it takes back. An old tab going back on "not now" must not lift a stop made since.

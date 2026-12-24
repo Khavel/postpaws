@@ -14,7 +14,7 @@ export function serve(env, site = path.join(here, '../site')) {
       const url = new URL(rq.url, 'http://local');
       if (url.pathname.startsWith('/api/')) {
         const chunks = []; let size = 0; for await (const c of rq) { size += c.length; if (size > 4e6) { rs.writeHead(413).end(); return; } chunks.push(c); }
-        const r = await handle(new Request(url, { method: rq.method, headers: rq.headers, body: rq.method === 'POST' ? Buffer.concat(chunks) : undefined }), env); rs.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text()); return;
+        const r = await handle(new Request(url, { method: rq.method, headers: rq.headers, body: rq.method === 'POST' ? Buffer.concat(chunks) : undefined }), env); rs.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer())); return;
       }
       const file = path.join(site, path.normalize(decodeURIComponent(url.pathname)).replace(/\/$/, '/index.html'));
       if (!file.startsWith(site + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { rs.writeHead(404).end('Not found'); return; }

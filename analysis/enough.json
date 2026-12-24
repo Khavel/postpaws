@@ -1,0 +1,215 @@
+{
+ "aim": 0.8,
+ "rate": 0.0508,
+ "gift": 15.62,
+ "spread": 1.63,
+ "one_need": {
+  "50": {
+   "simple sum": {
+    "met": 0.434,
+    "asked": 64
+   },
+   "Postpaws": {
+    "met": 0.797,
+    "asked": 114
+   },
+   "donor model, best first": {
+    "met": 0.993,
+    "asked": 289
+   }
+  },
+  "200": {
+   "simple sum": {
+    "met": 0.456,
+    "asked": 253
+   },
+   "Postpaws": {
+    "met": 0.791,
+    "asked": 341
+   },
+   "donor model, best first": {
+    "met": 0.996,
+    "asked": 394
+   }
+  },
+  "1000": {
+   "simple sum": {
+    "met": 0.455,
+    "asked": 1261
+   },
+   "Postpaws": {
+    "met": 0.792,
+    "asked": 1443
+   },
+   "donor model, best first": {
+    "met": 0.992,
+    "asked": 1066
+   }
+  }
+ },
+ "one_period": {
+  "first need asks everyone": {
+   "met": 1.0,
+   "tried": 1.0
+  },
+  "simple sum": {
+   "met": 35.5,
+   "tried": 80.0
+  },
+  "Postpaws": {
+   "met": 46.4,
+   "tried": 59.0
+  },
+  "donor model, best first": {
+   "met": 45.8,
+   "tried": 56.5
+  }
+ },
+ "second": {
+  "rate": 0.0206,
+  "gift": 44.35,
+  "starts too high": {
+   "needs 1-1": {
+    "met": 1.0,
+    "asked": 1645
+   },
+   "needs 2-5": {
+    "met": 0.784,
+    "asked": 440
+   },
+   "needs 6-15": {
+    "met": 0.823,
+    "asked": 418
+   },
+   "needs 16-30": {
+    "met": 0.844,
+    "asked": 407
+   }
+  },
+  "starts too low": {
+   "needs 1-1": {
+    "met": 1.0,
+    "asked": 5000
+   },
+   "needs 2-5": {
+    "met": 1.0,
+    "asked": 2206
+   },
+   "needs 6-15": {
+    "met": 0.977,
+    "asked": 811
+   },
+   "needs 16-30": {
+    "met": 0.887,
+    "asked": 468
+   }
+  },
+  "starts too low, counts closed requests as finished": {
+   "needs 1-1": {
+    "met": 1.0,
+    "asked": 5000
+   },
+   "needs 2-5": {
+    "met": 1.0,
+    "asked": 5000
+   },
+   "needs 6-15": {
+    "met": 1.0,
+    "asked": 5000
+   },
+   "needs 16-30": {
+    "met": 1.0,
+    "asked": 5000
+   }
+  },
+  "if the rate were known": 361
+ },
+ "learn_checks": [
+  {
+   "in": [],
+   "out": [
+    0.006596464643764499,
+    25.0,
+    1.0299017724403678
+   ]
+  },
+  {
+   "in": [
+    [
+     303,
+     5,
+     110.0,
+     true
+    ]
+   ],
+   "out": [
+    0.017444603468654563,
+    22.5,
+    4.596414159143634
+   ]
+  },
+  {
+   "in": [
+    [
+     300,
+     6,
+     150.0,
+     false
+    ],
+    [
+     90,
+     4,
+     60.0,
+     true
+    ]
+   ],
+   "out": [
+    0.02116045658199895,
+    21.363636363636363,
+    10.850756123838227
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "in": [
+    140,
+    0.05,
+    25,
+    60,
+    5000
+   ],
+   "out": 180
+  },
+  {
+   "in": [
+    240,
+    0.0065,
+    25,
+    5,
+    5000
+   ],
+   "out": 2711
+  },
+  {
+   "in": [
+    60,
+    0.1,
+    25,
+    12,
+    5000
+   ],
+   "out": 52
+  },
+  {
+   "in": [
+    1,
+    0.5,
+    50,
+    5,
+    5000
+   ],
+   "out": 3
+  }
+ ]
+}
