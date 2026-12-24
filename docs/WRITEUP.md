@@ -24,7 +24,7 @@ Mei may follow five animals from five rescuers. Without a shared limit, all five
 
 **Already have past donors?** Open a spreadsheet of gifts. A model picks who to write to this week, up to the number the shelter has time for. The cards go by WhatsApp or as a file for a mailing tool.
 
-Both share one limit, one stop button and the same cards. If two rescuers press Send together, one request goes out. For now it is first come, first served. PetFinder.my said in the competition forum that it already writes to past donors, and it has the visitors. So it could be the first user of both.
+Both share one limit, one stop button and the same cards. If two rescuers press Send together, one request goes out. For now, first come, first served. PetFinder.my said in the competition forum that it already writes to past donors, and it has the visitors. So it could be the first user of both.
 
 To try it, open the [rescuer's page](https://postpaws.ceja-pontejos.workers.dev/rescue.html), follow Bobby on the phone beside it, and send an update.
 
@@ -61,7 +61,7 @@ We know of no public data on followers and their gifts. So we simulated 6,000 wo
 
 If money were all that counted, asking every time would usually win. It also loses half the followers when people tire. **Sixty days is our choice for the follower, not the best earner.** Learning the gap would do better and isn't built yet.
 
-To make it measurable, **one follower in five, drawn at random, is never asked by anyone,** but can still give. The gap between the groups shows what asking really brings. That takes thousands of followers, perhaps hundreds of thousands: a platform's job.
+To make it measurable, **one follower in five, drawn at random, is never asked by anyone,** but can still give. The gap between the groups shows what asking brings. That takes thousands of followers, perhaps hundreds of thousands: a platform's job.
 
 ## What we don't know
 
@@ -87,9 +87,9 @@ What 1,000 followers could give in a year if nobody leaves: six requests to the 
 | 0.35% (past donors of a Danish charity) | RM 412 |
 | 0.65% (same charity, two years later) | RM 764 |
 
-These are small sums. Following pays for a platform with many visitors, not for one shelter. The [evidence page](https://postpaws.ceja-pontejos.workers.dev/evidence.html) has a calculator for that. The RM 25 gift and the fee are assumptions.
+The sums are small. Following pays for a platform with many visitors, not for one shelter. The [evidence page](https://postpaws.ceja-pontejos.workers.dev/evidence.html) has a calculator for that. The RM 25 gift and the fee are assumptions.
 
-For past donors, every 1,000 written to would bring about RM 1,470 at the 5% reply rate of our test data and a RM 30 gift. Some of them would have given anyway.
+For past donors, every 1,000 written to would bring about RM 1,470 at the 5% reply rate of our test data and a RM 30 gift. Some would have given anyway.
 
 ## Safeguards
 
