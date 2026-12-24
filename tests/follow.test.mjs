@@ -64,3 +64,7 @@ test('a follower can end a monthly gift, and cannot claim someone else’s card'
   const w = await world(), c = await asked(w), me = c[0]; await w.call('POST', `cards/${me.card.id}/answer`, { body: { what: 'GAVE', amount: 10, monthly: true } }); assert.equal((await w.inbox(me.box)).cards[0].monthly, true); await w.call('POST', `follows/${me.box}/unmonthly`, { body: {} }); assert.equal((await w.inbox(me.box)).cards[0].monthly, false);
   assert.equal((await w.call('POST', `follows/${c[1].box}/give`, { body: { amount: 5, id: me.card.id } })).s, 400); assert.ok(!(await w.inbox(c[1].box)).cards.some(x => x.id === me.card.id));
 });
+test('an address used on a second animal does not open the inbox of the first', async () => {
+  const w = await world(1), spy = await w.join(w.mochi, 0), next = () => w.call('POST', `follows/${spy}/next`, { body: { animal: w.bobby } }); let r = await next(); assert.deepEqual([r.s, r.inbox], [409, undefined]); await w.call('POST', `follows/${w.box[0]}/leave`, { body: {} }); r = await next(); assert.deepEqual([r.s, r.inbox], [409, undefined]); assert.equal((await w.inbox(w.box[0])).ended, true);
+  assert.ok(!JSON.stringify(await w.inbox(spy)).includes(w.box[0])); assert.deepEqual((await w.inbox(spy)).others, []); await w.call('POST', `follows/${w.box[0]}/resume`, { body: {} }); assert.equal((await w.inbox(w.box[0])).ended, false);
+});

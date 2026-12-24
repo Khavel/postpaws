@@ -20,15 +20,15 @@ export const matchGift = (q, id) => q(`UPDATE posts SET match=(SELECT round(max(
 export async function follow({ route, path, body, q, db, mac, desk, now, json, fail, text, hashes, token }) {
   const animal = async id => q('SELECT a.*, d.name desk_name, d.sandbox FROM animals a JOIN desks d ON d.id=a.desk WHERE a.id=?', id || '').first();
   const pub = a => ({ id: a.id, name: a.name, kind: a.kind, about: a.about, home: !!a.home, from: a.sandbox ? '' : a.desk_name });
-  const join = async (a, k, lang, demo, mine) => {
+  const join = async (a, k, lang, demo) => {
     if (a.home) return fail(409, 'already home');
     const n = await q('SELECT count(*) n FROM follows WHERE animal=?', a.id).first(); if (n.n >= MAX.followers) return fail(429, 'this test animal has enough followers');
     // One person in five is never asked, by any rescuer. The draw comes from the person, so following a second animal does not change it.
     // Whoever tries the demo by hand can be asked but is not counted, or one visitor in five would never see a request.
     const old = await q('SELECT grp FROM follows WHERE space=? AND k=? LIMIT 1', a.space, k).first(), grp = old ? old.grp : demo && a.sandbox ? 2 : parseInt(k.slice(-8), 16) % 5 ? 1 : 0, id = token();
-    const [made] = await db.batch([q(`INSERT INTO follows (id,animal,desk,space,k,grp,lang,made) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (animal,k) DO ${mine ? 'UPDATE SET ended=NULL' : 'NOTHING'}`, id, a.id, a.desk, a.space, k, grp, lang, now),
+    const [made] = await db.batch([q(`INSERT INTO follows (id,animal,desk,space,k,grp,lang,made) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (animal,k) DO NOTHING`, id, a.id, a.desk, a.space, k, grp, lang, now),
       ...(grp ? [] : [q("INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,?,'quiet','','',?) ON CONFLICT DO NOTHING", a.space, k, FOREVER)])]);
-    // Someone who only knows the address must not be handed that person's inbox.
+    // Someone who only knows the address must not be handed that person's inbox, not even by way of a second animal. Coming back to an animal is done from its own inbox.
     return made.meta.changes ? json({ inbox: (await q('SELECT id FROM follows WHERE animal=? AND k=?', a.id, k).first()).id }) : fail(409, 'already following');
   };
 
@@ -48,14 +48,14 @@ export async function follow({ route, path, body, q, db, mac, desk, now, json, f
     if (route === 'GET follows') {
       const [cards, others, stop] = await Promise.all([
         q('SELECT c.id,c.mode,c.body,c.made,c.answer,c.amount,c.monthly,p.match,u.kind FROM posts p JOIN cards c ON c.id=p.card LEFT JOIN updates u ON u.id=p.upd WHERE p.follow=? ORDER BY c.made DESC, c.id', f.id).all(),
-        q('SELECT id,name,kind,about FROM animals WHERE space=? AND home IS NULL AND id NOT IN (SELECT animal FROM follows WHERE k=? AND ended IS NULL) ORDER BY made LIMIT 6', f.space, f.k).all(), q("SELECT 1 x FROM marks WHERE space=? AND k=? AND kind='stop' AND until>?", f.space, f.k, now).first()]);
+        q('SELECT id,name,kind,about FROM animals WHERE space=? AND home IS NULL AND id NOT IN (SELECT animal FROM follows WHERE k=?) ORDER BY made LIMIT 6', f.space, f.k).all(), q("SELECT 1 x FROM marks WHERE space=? AND k=? AND kind='stop' AND until>?", f.space, f.k, now).first()]);
       const last = cards.results.find(c => c.mode !== 'gift'), ask = last?.mode === 'ask' ? await matching(q, last) : {}; return json({ animal: pub(a), closed: ask.closed || '', sponsor: ask.sponsor || '', lang: f.lang, ended: !!f.ended, stopped: !!stop, cards: cards.results.map(c => ({ id: c.id, mode: c.mode, kind: c.kind, made: c.made, answer: c.answer, amount: c.amount, monthly: !!c.monthly, match: c.match || 0, ...JSON.parse(c.body) })), others: others.results });
     }
     if (route === 'POST follows/leave') { await q('UPDATE follows SET ended=? WHERE id=?', now, f.id).run(); return json({ ok: true }); }
     if (route === 'POST follows/stop') { await q("INSERT INTO marks (space,k,kind,desk,card,until) VALUES (?,?,'stop',?,?,?) ON CONFLICT DO NOTHING", f.space, f.k, f.desk, f.id, FOREVER).run(); return json({ ok: true }); }
     // Coming back lifts the stops this person made from a followed animal, not one they gave a shelter some other way.
     if (route === 'POST follows/resume') { await db.batch([q('UPDATE follows SET ended=NULL WHERE id=?', f.id), q(`DELETE FROM marks WHERE space=? AND k=? AND ${mine}`, f.space, f.k, f.k, f.space, f.k, f.space), q('UPDATE cards SET stopped=NULL WHERE id IN (SELECT p.card FROM posts p JOIN follows g ON g.id=p.follow WHERE g.k=? AND g.space=?)', f.k, f.space)]); return json({ ok: true }); }
-    if (route === 'POST follows/next') { const n = await animal(text(body.animal, 20)); return n && n.space === f.space ? join(n, f.k, f.lang, false, true) : fail(404, 'no such animal'); }
+    if (route === 'POST follows/next') { const n = await animal(text(body.animal, 20)); return n && n.space === f.space ? join(n, f.k, f.lang) : fail(404, 'no such animal'); }
     if (route === 'POST follows/unmonthly') { const own = 'SELECT card FROM posts WHERE follow=?'; await db.batch([q(`UPDATE cards SET monthly=0 WHERE id IN (${own})`, f.id), q(`DELETE FROM marks WHERE kind='monthly' AND card IN (${own})`, f.id)]); return json({ ok: true }); }
     // A gift nobody asked for. Open to everyone, also to the people who are never asked.
     if (route === 'POST follows/give') {
