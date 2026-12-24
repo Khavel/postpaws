@@ -2,7 +2,7 @@
 
 **Subtitle:** Visitors follow an animal for free and hear how it is doing. Now and then it asks for help, but nobody is asked more than once in 60 days, by all rescuers together.
 
-[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](https://www.kaggle.com/code/khavel21/postpaws-who-should-a-shelter-write-to) · [Code](https://github.com/Khavel/postpaws) · [Video](VIDEO_URL)
+[Live demo](https://postpaws.ceja-pontejos.workers.dev) · [Notebook](https://www.kaggle.com/code/khavel21/postpaws-who-should-a-shelter-write-to) · [Code](https://github.com/Khavel/postpaws) · [Video](https://youtu.be/857E6veI7Ng)
 
 ## The problem
 
@@ -18,7 +18,7 @@ Mei may follow five animals from five rescuers. Without a shared limit, all five
 
 1. **Follow.** A visitor leaves an email address and picks English, Malay or Chinese.
 2. **One update reaches everyone.** The rescuer writes a sentence or two. Postpaws makes a postcard for each follower.
-3. **A need goes only to some.** The rescuer says what it is for and what it costs. Postpaws decides who is asked: people who have had a postcard before, and whom no rescuer has asked in 60 days. Everyone else gets the news alone. People who gave before are offered amounts around their last gift.
+3. **A need goes only to some.** The rescuer says what it is for and what it costs. Postpaws decides who is asked: people who have had a postcard before, and whom no rescuer has asked in 60 days. Everyone else gets the news alone. People who gave to this animal before are offered amounts around that gift.
 4. **A sponsor can double gifts,** up to a cap or until the need is met. Then the request closes.
 5. **Adoption** closes requests and monthly gifts, with one last card and a choice of the next animal.
 
