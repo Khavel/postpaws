@@ -99,30 +99,38 @@ It would have raised 7% more than a good simple rule.
 At a second charity, that lead disappeared.
 
 26
-00:01:51,850 --> 00:01:55,210
+00:01:51,850 --> 00:01:55,150
 Nobody knows yet how often followers will give.
 
 27
-00:01:55,210 --> 00:02:00,570
-In our central case, 20,000 of them would pay for about 13 needs a year,
+00:01:55,150 --> 00:02:00,350
+In our central case, 100,000 of them would pay for 63 needs a year,
 
 28
-00:02:00,570 --> 00:02:05,200
-and running it would cost about 15% of what they give.
+00:02:00,350 --> 00:02:04,000
+or 115 if a sponsor doubles the gifts.
 
 29
-00:02:05,450 --> 00:02:09,050
-The animals, sponsors and payments here are invented,
+00:02:04,000 --> 00:02:08,000
+Running it would cost about 11% of what they give.
 
 30
-00:02:09,050 --> 00:02:12,050
-and no account for sending email is connected yet.
+00:02:08,250 --> 00:02:11,900
+The animals, sponsors and payments here are invented,
 
 31
-00:02:12,050 --> 00:02:14,570
-The rest works, and you can try it now.
+00:02:11,900 --> 00:02:13,700
+the photos show other animals,
 
 32
-00:02:14,570 --> 00:02:19,400
+00:02:13,700 --> 00:02:16,670
+and no account for sending email is connected yet.
+
+33
+00:02:16,670 --> 00:02:19,050
+The rest works, and you can try it now.
+
+34
+00:02:19,050 --> 00:02:23,600
 Postpaws. Follow a rescue animal, for free.
 

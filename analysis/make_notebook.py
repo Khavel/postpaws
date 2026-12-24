@@ -43,7 +43,7 @@ md("## 6. Export to the browser"),code(part[6]),
 md("""## 7. Another charity: choosing holds up, our lead does not
 A second charity wrote to 50,083 past donors in 2005 (Dean Karlan and John A. List, *Does Price Matter in Charitable Giving?*, American Economic Review, 2007). Five of the twelve facts exist in both files, so we fit those five on KDD Cup 1998 and carry the model over untouched.
 
-The same mailing was a randomised trial of a sponsor who matches every gift, so it also shows what a sponsor adds. The file is downloaded from a public teaching repository and is not redistributed here."""),
+The same mailing was a randomised trial of a sponsor who matches every gift, so it also shows what a sponsor adds. The authors published the data under CC0 (Harvard Dataverse, https://doi.org/10.7910/DVN/27853). We download a copy kept for teaching. We compared it with the published file: the same 50,083 people, and the same values in every column both share."""),
 code(second),
 md("""**What it says.** Writing to the 15% the carried-over model picks would have reached 3.3 times what a random pick does. But the plain rule *biggest gift first* reaches more (the interval is entirely on its side), and *most gifts a year first* finds more givers. Retrained on this charity's own donors, the model only draws level. So: choosing matters a lot, our model is one good way to choose, and a new place needs its own data before anyone trusts it over a simple rule.
 
@@ -71,7 +71,7 @@ When only half of the gifts arrive in time every rule that waits loses. Postpaws
 
 **One animal rarely has enough followers.** `herds` gives each person one animal to follow. With 200 followers each, an animal that can only ask its own pays for 11 of 99 needs. If half the people let other animals write to them, 37 are paid for. This is why the app asks for that permission.
 
-**A year in ringgit** (`year`) runs the same rules with needs of RM 240, gifts of RM 25, people leaving, and needs that stay open until they are paid for. At 0.35%, our central case, 20,000 followers pay for about 13 needs a year if half let other animals write, and 25 with a sponsor who doubles every gift and never runs out. If animals can only ask their own 200 followers, almost none is completed. Size matters a lot (`year_sizes`): 1,000 followers finish 0.1 needs a year, 5,000 finish 2.4.
+**A year in ringgit** (`year`) runs the same rules with needs of RM 240, gifts of RM 25, people leaving, and needs that stay open until they are paid for. At 0.35%, our central case, 20,000 followers pay for about 13 needs a year if half let other animals write, and 25 with a sponsor who doubles every gift and never runs out. If animals can only ask their own 200 followers, almost none is completed. Size matters a lot (`year_sizes`): 1,000 followers finish 0.1 needs a year, 5,000 finish 2.4. With 100,000 (`platform`) it is 63 needs, or 115 with the sponsor. More needs come in than the money can cover, on purpose, because that is where choosing matters: 44 come in for the 13 that are paid for, and 213 for the 63.
 
 **When a need cannot wait** the app asks once, with a margin for luck. `one_need` shows that this covers the need 79 to 80 times in 100, against an aim of 80. The simple sum covers 43 to 46 in 100.
 

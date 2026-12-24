@@ -98,6 +98,8 @@ res['year'] = {f'{p * 100:.2f} %': {n: year(p, o, m) for n, o, m in (('own follo
 res['year_rules'] = {r: {f'{p * 100:.2f} %': year(p, .5, 0., f, k or learn, n, reps=80 if p < .001 else 40) for p in (.0006, .0035, .0065, .018)} for r, (f, k, n) in rules.items()}
 res['year_rules_slow'] = {r: {f'{p * 100:.2f} %': year(p, .5, 0., f, k or learn, n, .5, reps=80 if p < .001 else 40) for p in (.0006, .0035, .0065, .018)} for r, (f, k, n) in rules.items()}  # half of the gifts arrive before the next wave
 res['year_sizes'] = {n: year(.0035, .5, POOL=n, reps=int(4e6 / n) if n < 20000 else 40) for n in (1000, 2000, 5000, 10000)}
+rng = np.random.default_rng(8)  # a draw of its own, so adding this left every number above as it was
+res['platform'] = {f'{p * 100:.2f} %, {n}': year(p, .5, m, POOL=100000, reps=5) for p in (.0035, .0065) for n, m in (('no sponsor', 0.), ('a sponsor doubles', 1.))}  # five times as many followers
 res['learn_checks'] = [{'in': [list(d) for d in ds], 'out': [float(v) for v in learn(ds, .0065, 25)]} for ds in ([], [(303, 5, 110.)], [(300, 6, 150.), (90, 4, 60.)])]
 res['wave_checks'] = [{'in': [rest, r, g, s, w, f], 'out': int(capped(shares(SHARE, HOPE))(rest, (r, g, s), w, f))} for rest, r, g, s, w, f in ((200, .05, 25, 60, 0, 5000), (120, .0065, 25, .6, 1, 400), (40, .02, 30, 5, 5, 30))]
 res['checks'] = [{'in': [need, r, g, s, 5000], 'out': enough(need, r, g, s, 5000)} for need, r, g, s in ((140, .05, 25, 60), (240, .0065, 25, 5), (60, .1, 25, 12), (1, .5, 50, 5))]  # the app must give the same numbers (tests/)

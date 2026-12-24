@@ -1,6 +1,6 @@
 # Postpaws
 
-Follow a rescue animal for free and get its postcards. When it needs money, Postpaws asks a few followers, then more only while money is missing, and nobody more than once in 60 days. It also picks which past donors a shelter should write to. Entry for PetFinder.my: AI Fur Good.
+Follow a rescue animal for free and get its postcards. When it needs money, Postpaws asks some followers, then more only while money is missing, and nobody more than once in 60 days. It also picks which past donors a shelter should write to. Entry for PetFinder.my: AI Fur Good.
 
 Live demo: https://postpaws.ceja-pontejos.workers.dev
 
@@ -17,4 +17,4 @@ Live demo: https://postpaws.ceja-pontejos.workers.dev
 - `npm test` checks the engine, including that browser scores equal the notebook's, and the shared desk
 - `docs/` the write-up and the video script
 
-Data: KDD Cup 1998, Ismail Parsa, UCI Machine Learning Repository, CC BY 4.0. Code: MIT. Text: CC BY 4.0. Fonts: Bricolage Grotesque, Atkinson Hyperlegible and Kalam, SIL Open Font License.
+Data: KDD Cup 1998, Ismail Parsa, UCI Machine Learning Repository, CC BY 4.0. Code: MIT. Text: CC BY 4.0. Second charity: Karlan and List 2007, Harvard Dataverse, CC0. Photos: CC BY 2.0, by the people listed in `site/photos.html`; they show other animals. Fonts: Bricolage Grotesque, Atkinson Hyperlegible and Kalam, SIL Open Font License.

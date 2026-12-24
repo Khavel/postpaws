@@ -1,7 +1,8 @@
 """Does choosing hold up at another charity? The model is fitted on KDD Cup 1998 and carried over untouched to 50,083 past donors
 of a different US charity, who were written to in 2005 (Karlan & List, American Economic Review 2007). Only five of the twelve facts exist in both.
 That mailing was also a randomised trial of a sponsor who matches gifts, so it shows what a sponsor adds.
-Run: python analysis/second.py path/to/kdd98/  (downloads the second file, which is not redistributed here)
+Run: python analysis/second.py path/to/kdd98/  (downloads the second file)
+The authors published the data as CC0 at Harvard Dataverse, doi.org/10.7910/DVN/27853. We download a copy that a university keeps for teaching: it has the same people and the same values in every column both files share.
 """
 import json, sys, pathlib
 import numpy as np, pandas as pd

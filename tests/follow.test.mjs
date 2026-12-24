@@ -157,3 +157,8 @@ test('a request that is no longer open is not emailed, and one refusal for all i
     await w.call('POST', `follows/${boxes[0]}/give`, { body: { amount: 100 } }); out.length = 0; await sendPostcards(w.env, T + 5); assert.equal(out.filter(m => /needs help/.test(m.Subject.Data)).length, 0); assert.equal(out.length, u.sent - u.asked);
   } finally { globalThis.fetch = keep; }
 });
+test('an invented animal on a test desk shows a credited photo, a real one never borrows it', async () => {
+  const w = await world(), { stockURL, credit, STOCK } = await import('../site/stock.js'); assert.equal((await w.call('GET', 'animals/' + w.bobby)).photo, 'demo'); assert.equal(stockURL('Bobby', 'dog'), 'photos/bobby.jpg'); assert.equal(stockURL('Bobby', 'cat'), null); assert.equal(stockURL('constructor', 'dog'), null);
+  await w.env.DB.prepare('UPDATE desks SET sandbox=0').bind().run(); assert.equal((await w.call('GET', 'animals/' + w.bobby)).photo, '');
+  const { existsSync } = await import('node:fs'); for (const [n, [kind, x, by, , url]] of Object.entries(STOCK)) { assert.ok(existsSync(`site/photos/${n.toLowerCase()}.jpg`) && x > 0 && x < 1 && url.startsWith('https://www.flickr.com/')); assert.equal(credit(n, kind), `Photo: ${by}, CC BY 2.0`); }
+});

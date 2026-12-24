@@ -2593,6 +2593,56 @@
    "asked": 26638
   }
  },
+ "platform": {
+  "0.35 %, no sponsor": {
+   "needs_paid": 63.0,
+   "from_to": [
+    60,
+    67
+   ],
+   "given": 17762,
+   "in_unfinished": 3005,
+   "still_following": 0.922,
+   "needs_that_came": 213,
+   "asked": 265943
+  },
+  "0.35 %, a sponsor doubles": {
+   "needs_paid": 114.6,
+   "from_to": [
+    110,
+    118
+   ],
+   "given": 19103,
+   "in_unfinished": 9215,
+   "still_following": 0.917,
+   "needs_that_came": 448,
+   "asked": 301758
+  },
+  "0.65 %, no sponsor": {
+   "needs_paid": 115.4,
+   "from_to": [
+    111,
+    121
+   ],
+   "given": 34583,
+   "in_unfinished": 7593,
+   "still_following": 0.918,
+   "needs_that_came": 414,
+   "asked": 295605
+  },
+  "0.65 %, a sponsor doubles": {
+   "needs_paid": 234.2,
+   "from_to": [
+    226,
+    240
+   ],
+   "given": 39784,
+   "in_unfinished": 20136,
+   "still_following": 0.914,
+   "needs_that_came": 803,
+   "asked": 338320
+  }
+ },
  "learn_checks": [
   {
    "in": [],

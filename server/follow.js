@@ -8,6 +8,9 @@ const HI = { en: n => `Hello, it's ${n}`, ms: n => `Hai, ini ${n}`, zh: n => `�
 const MON = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' '), money = v => Math.round(+v * 100) / 100;
 export const CLEAN = ['wider WHERE (space IN', 'photos WHERE animal IN (SELECT id FROM animals WHERE space IN', 'posts WHERE follow IN (SELECT id FROM follows WHERE space IN', 'updates WHERE animal IN (SELECT id FROM animals WHERE space IN', 'follows WHERE (space IN', 'animals WHERE (space IN'];
 
+// The photo of an animal: its id if the rescuer added one, 'demo' for an invented animal on a test desk (site/stock.js), otherwise nothing and the animal is drawn.
+const PIC = (id, desk) => `coalesce((SELECT animal FROM photos WHERE animal=${id}),(SELECT 'demo' FROM desks WHERE id=${desk} AND sandbox=1),'')`;
+
 // What one request for money has raised. The sponsor doubles gifts until the cap is used up or the need is met, whichever comes first.
 // The same need sent again counts as one request: every repeat names the first update as its root.
 const SAME = u => `(SELECT s.id FROM updates s JOIN updates o ON o.animal=s.animal WHERE o.id=${u} AND s.ask IS NOT NULL AND coalesce(json_extract(s.ask,'$.root'),s.id)=coalesce(json_extract(o.ask,'$.root'),o.id))`;
@@ -20,9 +23,9 @@ export const FITS = u => `(SELECT a.home IS NULL AND json_extract(u.ask,'$.goal'
 const PLEA = /\d(?:[ -]?\d){7,}|https?:|www\.|\b[\w.]+@\w|\b\w+\.(com|my|ly|me|link)\b|\b(paypal|paynow|duitnow|maybank|cimb|bank in|qr|gofundme|chip in)\b|\b(please|kindly|pls|can you|could you)\b.{0,20}\b(donate|pay|give (rm|money|what|any)|send (us |me )?(rm|money)|support me financially|transfer (rm|money))|\bhelp (me|us) (pay|with (rm|money))|\b(your|any|every) (donation|ringgit|gift)s? (help|count|will|would)|\bneed(s|ed)? (rm ?\d|money|cash|funds|your donation)|^\W*(donate|give (rm|money))\b|\b(donate|give) (rm ?\d|now|today|here)|\b(sila|tolong|mohon|perlukan|bantu)\b.{0,20}\b(derma|sumbang|duit|wang|bayar|rm ?\d)|捐款|请捐|請捐|转账|轉帳|转帐|[帮幫].{0,3}付|需要.{0,4}(\d+ ?(令吉|块|元)|钱|錢)/i;
 const BEGS = { test: v => PLEA.test(v.replace(/\b\d{4}-\d\d?-\d\d?\b|\b\d\d?[/.-]\d\d?[/.-]\d{2,4}\b/g, '')) }; // dates are not account numbers
 export async function matching(q, card) {
-  const u = await q('SELECT u.id,u.ask,p.match,a.home,a.id pet,(SELECT 1 FROM photos WHERE animal=a.id) photo FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd JOIN animals a ON a.id=coalesce(u.animal,f.animal) WHERE p.card=?', card.id).first(); if (!u) return {};
-  if (!u.ask || card.mode !== 'ask') return { follower: true, pet: u.pet, photo: u.photo ? u.pet : '' };
-  const a = JSON.parse(u.ask), { f, left, cap } = progress(a, await q(SUMS, u.id).first()); return { follower: true, pet: u.pet, photo: u.photo ? u.pet : '', rest: money(a.goal - f), f, left, cap, sponsor: a.sponsor, match: u.match || 0, closed: u.home ? 'home' : met(a.goal, f) ? 'funded' : '' };
+  const u = await q(`SELECT u.id,u.ask,p.match,a.home,a.id pet,${PIC('a.id', 'a.desk')} photo FROM posts p JOIN follows f ON f.id=p.follow LEFT JOIN updates u ON u.id=p.upd JOIN animals a ON a.id=coalesce(u.animal,f.animal) WHERE p.card=?`, card.id).first(); if (!u) return {};
+  if (!u.ask || card.mode !== 'ask') return { follower: true, pet: u.pet, photo: u.photo };
+  const a = JSON.parse(u.ask), { f, left, cap } = progress(a, await q(SUMS, u.id).first()); return { follower: true, pet: u.pet, photo: u.photo, rest: money(a.goal - f), f, left, cap, sponsor: a.sponsor, match: u.match || 0, closed: u.home ? 'home' : met(a.goal, f) ? 'funded' : '' };
 }
 // Runs in the same transaction as the gift, after it, so the amount shown to the giver never changes later.
 export const matchGift = (q, id) => q(`UPDATE posts SET match=(SELECT round(max(0,min(me.amount, json_extract(u.ask,'$.cap')-t.used, json_extract(u.ask,'$.goal')-json_extract(u.ask,'$.had')-t.sum-t.used)),2) FROM updates u, cards me, (SELECT coalesce(sum(c.amount),0) sum, coalesce(sum(p.match),0) used FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd IN ${SAME('(SELECT upd FROM posts WHERE card=?1)')} AND c.answer='GAVE') t WHERE u.id=posts.upd AND me.id=?1) WHERE card=?1 AND match IS NULL AND EXISTS (SELECT 1 FROM cards WHERE id=?1 AND answer='GAVE')`, id);
@@ -80,8 +83,8 @@ const SAMENEED = "SELECT 1 FROM updates WHERE animal=? AND lower(json_extract(as
 // Coming back lifts the stops this person made from a followed animal, not one they gave a shelter some other way.
 const unstop = (q, space, k) => [q("DELETE FROM marks WHERE space=? AND k=? AND kind='stop' AND card IN (SELECT id FROM follows WHERE k=? AND space=? UNION SELECT p.card FROM posts p JOIN follows g ON g.id=p.follow WHERE g.k=? AND g.space=?)", space, k, k, space, k, space), q('UPDATE cards SET stopped=NULL WHERE id IN (SELECT p.card FROM posts p JOIN follows g ON g.id=p.follow WHERE g.k=? AND g.space=?)', k, space)];
 export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk, now, json, fail, text, hashes, token }) {
-  const animal = async id => q('SELECT a.*, d.name desk_name, d.sandbox, (SELECT 1 FROM photos WHERE animal=a.id) photo FROM animals a JOIN desks d ON d.id=a.desk WHERE a.id=?', id || '').first();
-  const pub = a => ({ id: a.id, name: a.name, kind: a.kind, about: a.about, home: !!a.home, photo: a.photo ? a.id : '', from: a.sandbox ? '' : a.desk_name });
+  const animal = async id => q(`SELECT a.*, d.name desk_name, d.sandbox, ${PIC('a.id', 'a.desk')} photo FROM animals a JOIN desks d ON d.id=a.desk WHERE a.id=?`, id || '').first();
+  const pub = a => ({ id: a.id, name: a.name, kind: a.kind, about: a.about, home: !!a.home, photo: a.photo, from: a.sandbox ? '' : a.desk_name });
   const join = async (a, k, lang, demo, wide) => {
     if (a.home) return fail(409, 'already home');
     const n = await q('SELECT count(*) n FROM follows WHERE animal=?', a.id).first(); if (n.n >= (a.sandbox ? MAX.test : MAX.followers)) return fail(429, 'this animal has enough followers');
@@ -100,9 +103,9 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
   }
   // What a sponsor's money did. The update's id is the secret in the link. It shows sums, never people.
   if (route === 'GET sponsors') {
-    const u = await q('SELECT u.id,u.ask,u.made,a.id pet,a.name,a.kind,a.home,d.name desk_name,d.sandbox,(SELECT 1 FROM photos WHERE animal=a.id) photo FROM updates u JOIN animals a ON a.id=u.animal JOIN desks d ON d.id=a.desk WHERE u.id=?', path[1] || '').first(), ask = u?.ask && JSON.parse(u.ask); if (!ask?.sponsor) return fail(404, 'no such sponsor');
+    const u = await q(`SELECT u.id,u.ask,u.made,a.id pet,a.name,a.kind,a.home,d.name desk_name,d.sandbox,${PIC('a.id', 'a.desk')} photo FROM updates u JOIN animals a ON a.id=u.animal JOIN desks d ON d.id=a.desk WHERE u.id=?`, path[1] || '').first(), ask = u?.ask && JSON.parse(u.ask); if (!ask?.sponsor) return fail(404, 'no such sponsor');
     const s = await q(SUMS, u.id).first(), t = await q(`SELECT count(*) n FROM posts p JOIN cards c ON c.id=p.card WHERE p.upd IN ${SAME('?')} AND c.mode='ask'`, u.id).first();
-    return json({ sponsor: ask.sponsor, name: u.name, kind: u.kind, photo: u.photo ? u.pet : '', home: !!u.home, need: ask.need, goal: ask.goal, had: ask.had, cap: ask.cap, given: money(s.sum), used: money(s.used), gave: s.gave, told: t.n, open: !u.home && !met(ask.goal, progress(ask, s).f), sandbox: !!u.sandbox, from: u.sandbox ? '' : u.desk_name });
+    return json({ sponsor: ask.sponsor, name: u.name, kind: u.kind, photo: u.photo, home: !!u.home, need: ask.need, goal: ask.goal, had: ask.had, cap: ask.cap, given: money(s.sum), used: money(s.used), gave: s.gave, told: t.n, open: !u.home && !met(ask.goal, progress(ask, s).f), sandbox: !!u.sandbox, from: u.sandbox ? '' : u.desk_name });
   }
   if (route === 'GET animals' && path[1]) {
     const a = await animal(path[1]); if (!a) return fail(404, 'no such animal');
@@ -133,8 +136,8 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
     const f = await q('SELECT * FROM follows WHERE id=?', path[1] || '').first(); if (!f) return fail(404, 'no such inbox'); const a = await animal(f.animal), lost = async () => !a.sandbox && !await q('SELECT 1 x FROM mails WHERE space=? AND k=?', f.space, f.k).first(); // a stop deletes the address, so coming back later means confirming it again
     if (route === 'GET follows') {
       const [cards, others, stop, wide] = await Promise.all([
-        q('SELECT c.id,c.mode,c.body,c.made,c.answer,c.amount,c.monthly,p.match,u.kind,u.animal,(SELECT animal FROM photos WHERE animal=coalesce(u.animal,?)) photo FROM posts p JOIN cards c ON c.id=p.card LEFT JOIN updates u ON u.id=p.upd WHERE p.follow=? ORDER BY c.made DESC, c.id', f.animal, f.id).all(),
-        q('SELECT id,name,kind,about,(SELECT animal FROM photos WHERE animal=animals.id) photo FROM animals WHERE space=? AND home IS NULL AND id NOT IN (SELECT animal FROM follows WHERE k=?) ORDER BY made LIMIT 6', f.space, f.k).all(), q("SELECT 1 x FROM marks WHERE space=? AND k=? AND kind='stop' AND until>?", f.space, f.k, now).first(), q('SELECT 1 x FROM wider WHERE space=? AND k=?', f.space, f.k).first()]);
+        q(`SELECT c.id,c.mode,c.body,c.made,c.answer,c.amount,c.monthly,p.match,u.kind,u.animal,${PIC('coalesce(u.animal,?)', 'c.desk')} photo FROM posts p JOIN cards c ON c.id=p.card LEFT JOIN updates u ON u.id=p.upd WHERE p.follow=? ORDER BY c.made DESC, c.id`, f.animal, f.id).all(),
+        q(`SELECT id,name,kind,about,${PIC('animals.id', 'animals.desk')} photo FROM animals WHERE space=? AND home IS NULL AND id NOT IN (SELECT animal FROM follows WHERE k=?) ORDER BY made LIMIT 6`, f.space, f.k).all(), q("SELECT 1 x FROM marks WHERE space=? AND k=? AND kind='stop' AND until>?", f.space, f.k, now).first(), q('SELECT 1 x FROM wider WHERE space=? AND k=?', f.space, f.k).first()]);
       // The latest request stays within reach until it is answered or closed, however much news came after it.
       const last = cards.results.find(c => c.mode === 'ask'), ask = last ? await matching(q, last) : {}; return json({ animal: pub(a), open: last && !last.answer && !ask.closed ? last.id : '', closed: ask.closed || '', sponsor: ask.sponsor || '', lang: f.lang, test: !!a.sandbox, ended: !!f.ended, stopped: !!stop, wider: !!wide, cards: cards.results.map(c => ({ id: c.id, mode: c.mode, kind: c.kind, other: !!c.animal && c.animal !== f.animal, photo: c.photo || '', made: c.made, answer: c.answer, amount: c.amount, monthly: c.monthly === 1, over: c.monthly === 2, match: c.match || 0, ...JSON.parse(c.body) })), others: others.results });
     }
@@ -167,7 +170,7 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
   }
   if (route === 'GET animals') {
     const [list, tally, asks] = await Promise.all([
-      q("SELECT a.id,a.name,a.kind,a.about,a.home,(SELECT animal FROM photos WHERE animal=a.id) photo,(SELECT count(*) FROM follows f WHERE f.animal=a.id AND f.ended IS NULL) followers,(SELECT coalesce(sum(c.amount),0) FROM follows f JOIN posts p ON p.follow=f.id JOIN cards c ON c.id=p.card LEFT JOIN updates u ON u.id=p.upd WHERE f.desk=a.desk AND coalesce(u.animal,f.animal)=a.id AND c.answer='GAVE') raised FROM animals a WHERE a.desk=? ORDER BY a.made", desk.id).all(),
+      q(`SELECT a.id,a.name,a.kind,a.about,a.home,${PIC('a.id', 'a.desk')} photo,(SELECT count(*) FROM follows f WHERE f.animal=a.id AND f.ended IS NULL) followers,(SELECT coalesce(sum(c.amount),0) FROM follows f JOIN posts p ON p.follow=f.id JOIN cards c ON c.id=p.card LEFT JOIN updates u ON u.id=p.upd WHERE f.desk=a.desk AND coalesce(u.animal,f.animal)=a.id AND c.answer='GAVE') raised FROM animals a WHERE a.desk=? ORDER BY a.made`, desk.id).all(),
       // Counted per person, however many animals they follow.
       q("SELECT f.grp, count(DISTINCT f.k) people, count(DISTINCT CASE WHEN c.answer='GAVE' THEN f.k END) gave, coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) amount FROM follows f LEFT JOIN posts p ON p.follow=f.id LEFT JOIN cards c ON c.id=p.card WHERE f.desk=? GROUP BY f.grp", desk.id).all(),
       q("SELECT u.id,u.animal,u.ask,coalesce(sum(CASE WHEN c.answer='GAVE' THEN c.amount END),0) sum,coalesce(sum(p.match),0) used,coalesce(sum(c.answer='GAVE'),0) gave,coalesce(sum(c.mode='ask'),0) asked,count(DISTINCT CASE WHEN c.mode='ask' THEN c.made END) waves,max(CASE WHEN c.mode='ask' THEN c.made END) last,u.made FROM updates u JOIN animals a ON a.id=u.animal LEFT JOIN posts p ON p.upd=u.id LEFT JOIN cards c ON c.id=p.card AND c.mode<>'news' WHERE a.desk=? AND u.ask IS NOT NULL GROUP BY u.id ORDER BY u.made", desk.id).all()]);

@@ -1,6 +1,6 @@
 # Demo video
 
-2 minutes 19 seconds, 1920×1080. It is a screen recording of the app, with a synthetic voice (ElevenLabs) and burned-in captions. It was recorded against the same code running locally; requests to the public address were answered by that copy. Between and within scenes the test desk is moved forward with its own "Jump 5 days ahead", so the waves and the 60-day rule work on real gaps. The other followers are made up, and one in ten of them gives when asked. Chance decides who, so we recorded the scene with the second wave several times until the need was paid for on that wave.
+2 minutes 24 seconds, 1920×1080. It is a screen recording of the app, with a synthetic voice (ElevenLabs) and burned-in captions. It was recorded against the same code running locally; requests to the public address were answered by that copy. Between and within scenes the test desk is moved forward with its own "Jump 5 days ahead", so the waves and the 60-day rule work on real gaps. The other followers are made up, and one in ten of them gives when asked. The photos are real, by the photographers credited on each postcard, and show other animals. Chance decides who gives, so we recorded the scene with the second wave several times until the need was paid for on that wave.
 
 | Time | Narration |
 |---|---|
@@ -30,9 +30,11 @@
 | 01:43 | It would have raised 7% more than a good simple rule. |
 | 01:47 | At a second charity, that lead disappeared. |
 | 01:51 | Nobody knows yet how often followers will give. |
-| 01:55 | In our central case, 20,000 of them would pay for about 13 needs a year, |
-| 02:00 | and running it would cost about 15% of what they give. |
-| 02:05 | The animals, sponsors and payments here are invented, |
-| 02:09 | and no account for sending email is connected yet. |
-| 02:12 | The rest works, and you can try it now. |
-| 02:14 | Postpaws. Follow a rescue animal, for free. |
+| 01:55 | In our central case, 100,000 of them would pay for 63 needs a year, |
+| 02:00 | or 115 if a sponsor doubles the gifts. |
+| 02:04 | Running it would cost about 11% of what they give. |
+| 02:08 | The animals, sponsors and payments here are invented, |
+| 02:11 | the photos show other animals, |
+| 02:13 | and no account for sending email is connected yet. |
+| 02:16 | The rest works, and you can try it now. |
+| 02:19 | Postpaws. Follow a rescue animal, for free. |

@@ -19,7 +19,7 @@ const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const isHash = h => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
 // A donor arrives as the hashes of their phone and email. `also` holds hashes that count when looking but are not written.
 const hashes = v => Array.isArray(v) ? [...new Set(v.filter(isHash))].slice(0, 8) : [];
-const cleanCard = b => JSON.stringify({ g: text(b.g, 90), b: text(b.b, 420), s: text(b.s, 70), a: text(b.a, 60), k: text(b.k, 10), w: text(b.w, 2), d: text(b.d, 8), l: Array.isArray(b.l) ? b.l.filter(v => Number.isInteger(v) && v > 0 && v <= 1e4).slice(0, 3) : 0, ...(text(b.n, 60) && b.r > 0 ? { n: text(b.n, 60), r: +b.r, f: +b.f || 0 } : {}) });
+const cleanCard = b => JSON.stringify({ g: text(b.g, 90), b: text(b.b, 420), s: text(b.s, 70), a: text(b.a, 60), k: text(b.k, 10), w: text(b.w, 2), d: text(b.d, 8), ...(b.p === 1 ? { p: 1 } : {}), l: Array.isArray(b.l) ? b.l.filter(v => Number.isInteger(v) && v > 0 && v <= 1e4).slice(0, 3) : 0, ...(text(b.n, 60) && b.r > 0 ? { n: text(b.n, 60), r: +b.r, f: +b.f || 0 } : {}) });
 
 // Test data goes a week after its space was opened: when someone opens a test desk, and once a day (worker.js).
 export async function clean(env, now = Date.now()) {
