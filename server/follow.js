@@ -182,6 +182,8 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
   if (route === 'POST animals/updates') {
     const a = await animal(path[1]); if (!a || a.desk !== desk.id) return fail(404, 'no such animal');
     const id = /^[\w-]{20}$/.test(body.id) ? body.id : token(), kind = body.kind, say = text(body.body, 260).trim(), goal = money(body.goal), had = money(body.had || 0), cap = money(body.cap || 0), sponsor = text(body.sponsor, 60).trim();
+    // On a test desk, the inbox of one made-up follower who got this, so the rescuer can look at it. Someone who was asked, if anyone was.
+    const seen = async id => desk.sandbox ? { seen: (await q("SELECT p.follow FROM posts p JOIN cards c ON c.id=p.card JOIN follows f ON f.id=p.follow WHERE p.upd=? AND f.animal=? AND f.grp<2 ORDER BY c.mode='ask' DESC,p.follow LIMIT 1", id, a.id).first())?.follow || '' } : {};
     const old = await q('SELECT animal FROM updates WHERE id=?', id).first();
     if (!old) {
       if (!KINDS.includes(kind) || !say) return fail(400, 'bad update'); if ([say, ...(kind === 'ask' ? [text(body.need, 60), sponsor] : [])].some(BEGS.test)) return fail(400, 'words ask for money'); if (a.home) return fail(409, 'already home');
@@ -191,7 +193,7 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
       // Two tabs, or two people at the same desk: one need goes out once a minute at most.
       if (kind === 'ask' && await q(SAMENEED, a.id, text(body.need, 60).trim(), goal, now - 6e4).first()) return fail(409, 'just sent');
     } else if (old.animal !== a.id) return fail(400, 'bad id');
-    else return json({ id, ...await reach(q, id) }); // the first reply got lost
+    else return json({ id, ...await reach(q, id), ...await seen(id) }); // the first reply got lost
     const ask = kind === 'ask' ? { need: text(body.need, 60).trim(), goal, had, cap: sponsor ? cap : 0, sponsor: cap ? sponsor : '', ...(body.urgent === true ? { urgent: 1 } : {}) } : null, prior = ask && await q('SELECT id,ask FROM updates WHERE animal=? AND ask IS NOT NULL ORDER BY made DESC LIMIT 1', a.id).first();
     const { results: to } = await q(FOLLOWERS, now, a.id, now).all(), chosen = new Set(); let guests = [];
     if (prior) { const o = JSON.parse(prior.ask); if (o.need.toLowerCase() === ask.need.toLowerCase() && o.goal === goal && !met(goal, progress(o, await q(SUMS, prior.id).first()).f)) { ask.root = o.root || prior.id; ask.had = o.had; } }
@@ -206,7 +208,7 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
       deliver(q, id, rows, now), ...(guests.length ? [...requests(q, desk.id, desk.space, more, now, live, id), deliver(q, id, more, now)] : []) // people who follow other animals get the request, not the news
     ]);
     try { if (!(await run())[0].meta.changes) return fail(409, (await q('SELECT home FROM animals WHERE id=?', a.id).first()).home ? 'already home' : 'just sent'); } catch (e) { if ((await q('SELECT animal FROM updates WHERE id=?', id).first())?.animal !== a.id) throw e; } // the same update twice at once: the other one went out
-    return json({ id, ...await reach(q, id) });
+    return json({ id, ...await reach(q, id), ...await seen(id) });
   }
   // A pledge whose money never came. The rescuer takes it back, the sponsor's part goes with it, and the request opens again.
   if (route === 'GET animals/gifts' || route === 'POST animals/unpaid') {
@@ -217,13 +219,13 @@ export async function follow({ env, sha, ip, route, path, body, q, db, mac, desk
   // Three helpers for trying it out, on test desks only: made-up followers, a jump in time in which some of them answer, and the hourly job run by hand.
   if (route === 'POST animals/crowd') {
     const a = await animal(path[1]); if (!a || a.desk !== desk.id || !desk.sandbox) return fail(404, 'no such animal'); if (a.home) return fail(409, 'already home');
-    const n = (await q('SELECT count(*) n FROM follows WHERE animal=?', a.id).first()).n; let add = Math.min(body.past ? 160 : 100, MAX.test - n); if (add < 1 || body.past && n) return fail(429, 'this animal has enough followers');
+    const lang = LANGS.includes(body.lang) ? body.lang : 'en', n = (await q('SELECT count(*) n FROM follows WHERE animal=?', a.id).first()).n; let add = Math.min(body.past ? 160 : 100, MAX.test - n); if (add < 1 || body.past && n) return fail(429, 'this animal has enough followers');
     // The free database allows 100,000 rows written a day, and the opening example writes about 2,000. On a busy day it is smaller, never empty.
     if (body.past && (await q('SELECT count(*) n FROM desks WHERE sandbox=1 AND made>?', Date.now() - 864e5).first()).n > 15) add = 60;
     const some = Array.from({ length: add }, () => { const k = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); return [token(), k, parseInt(k.slice(-8), 16) % 5 ? 1 : 0]; }), rows = JSON.stringify(some), then = now - 90 * 864e5;
-    const list = [q(`INSERT INTO follows (id,animal,desk,space,k,grp,lang,made) SELECT ${v(0)},?,?,?,${v(1)},${v(2)},'en',? FROM json_each(?)`, a.id, a.desk, a.space, body.past ? then : now, rows), q(`INSERT INTO marks (space,k,kind,desk,card,until) SELECT ?,${v(1)},'quiet','','',? FROM json_each(?) WHERE ${v(2)}=0`, a.space, FOREVER, rows), q(`INSERT INTO wider (space,k) SELECT ?,${v(1)} FROM json_each(?) WHERE key%2=0`, a.space, rows)];
+    const list = [q(`INSERT INTO follows (id,animal,desk,space,k,grp,lang,made) SELECT ${v(0)},?,?,?,${v(1)},${v(2)},?,? FROM json_each(?)`, a.id, a.desk, a.space, lang, body.past ? then : now, rows), q(`INSERT INTO marks (space,k,kind,desk,card,until) SELECT ?,${v(1)},'quiet','','',? FROM json_each(?) WHERE ${v(2)}=0`, a.space, FOREVER, rows), q(`INSERT INTO wider (space,k) SELECT ?,${v(1)} FROM json_each(?) WHERE key%2=0`, a.space, rows)];
     if (body.past) { // a request from three months ago: 100 made-up followers asked, one in ten gave
-      const id = token(), ask = { need: 'First vet visit', goal: 250, had: 0, cap: 0, sponsor: '', over: 1 }, say = 'I saw the vet today. I was very brave until the thermometer.', asked = new Set(some.filter(f => f[2]).slice(0, 100).map(f => f[0])), to = some.map(f => ({ id: f[0], k: f[1], lang: 'en' })), old = JSON.parse(rowsFor(a, a.desk_name, say, ask, to, asked, new Map(), then, token)), yes = old.filter(o => o[4]).slice(0, Math.ceil(asked.size / 10)).map(o => o[1]), all = JSON.stringify(old);
+      const id = token(), es = lang === 'es', ask = { need: es ? 'Primera visita al veterinario' : 'First vet visit', goal: 250, had: 0, cap: 0, sponsor: '', over: 1 }, say = es ? 'Hoy he ido al veterinario. He sido muy valiente hasta que ha sacado el termómetro.' : 'I saw the vet today. I was very brave until the thermometer.', asked = new Set(some.filter(f => f[2]).slice(0, 100).map(f => f[0])), to = some.map(f => ({ id: f[0], k: f[1], lang })), old = JSON.parse(rowsFor(a, a.desk_name, say, ask, to, asked, new Map(), then, token)), yes = old.filter(o => o[4]).slice(0, Math.ceil(asked.size / 10)).map(o => o[1]), all = JSON.stringify(old);
       list.push(q('INSERT INTO updates (id,animal,kind,body,ask,made) VALUES (?,?,?,?,?,?)', id, a.id, 'ask', say, JSON.stringify(ask), then), q(put('ask', 4, `${v(4)}<>''`), a.desk, a.space, then, all), q(put('news', 3, `${v(4)}=''`), a.desk, a.space, then, all), deliver(q, id, all, then), q("UPDATE cards SET answer='GAVE',amount=25,monthly=0,answered=? WHERE id IN (SELECT value FROM json_each(?))", then + 2 * 864e5, JSON.stringify(yes)));
     }
     await db.batch(list); return json({ added: add });

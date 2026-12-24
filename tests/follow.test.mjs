@@ -163,3 +163,9 @@ test('an invented animal on a test desk shows a credited photo, a real one never
   await w.env.DB.prepare('UPDATE desks SET sandbox=0').bind().run(); assert.equal((await w.call('GET', 'animals/' + w.bobby)).photo, '');
   const { existsSync } = await import('node:fs'); for (const [n, [kind, x, by, , url]] of Object.entries(STOCK)) { assert.ok(existsSync(`site/photos/${n.toLowerCase()}.jpg`) && x > 0 && x < 1 && url.startsWith('https://www.flickr.com/')); assert.equal(credit(n, kind), `Photo: ${by}, CC BY 2.0`); }
 });
+test('after an update, a test desk names one made-up follower who got it, and a real desk names nobody', async () => {
+  const w = await world(0), p = (await w.call('POST', 'animals', { key: w.a, body: { name: 'Seen' } })).id; assert.equal((await w.call('POST', `animals/${p}/crowd`, { key: w.a, body: { past: true, lang: 'es' } })).s, 200);
+  const u = await w.post(w.a, p, { ...ASK, goal: 200 }, T + 1), d = await w.call('GET', `follows/${u.seen}`); assert.ok(u.asked > 0); assert.equal(d.lang, 'es'); assert.equal(d.cards[0].mode, 'ask'); assert.equal(d.cards[0].b, ASK.body); assert.equal(d.cards[0].g, 'Hola, soy Seen');
+  const e = (await w.call('POST', 'animals', { key: w.a, body: { name: 'Empty' } })).id; assert.equal((await w.post(w.a, e, NEWS, T + 2)).seen, '');
+  const real = await w.call('POST', 'desks', { body: { name: 'SPCA', space: 'pf' }, admin: 'boss' }), x = (await w.call('POST', 'animals', { key: real.key, body: { name: 'Rex' } })).id; assert.equal('seen' in await w.post(real.key, x, NEWS, T + 3), false);
+});
