@@ -19,7 +19,7 @@ export function serve(env, site = path.join(here, '../site')) {
       const file = path.join(site, path.normalize(decodeURIComponent(url.pathname)).replace(/\/$/, '/index.html'));
       if (!file.startsWith(site + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { rs.writeHead(404).end('Not found'); return; }
       rs.writeHead(200, { 'content-type': TYPES[file.split('.').at(-1)] || 'application/octet-stream', 'cache-control': 'no-cache' }).end(fs.readFileSync(file));
-    } catch (e) { console.error(e); if (!rs.headersSent) rs.writeHead(500); rs.end(); }
+    } catch (e) { if (!(e instanceof URIError)) console.error(e); if (!rs.headersSent) rs.writeHead(e instanceof URIError ? 400 : 500); rs.end(); }
   });
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

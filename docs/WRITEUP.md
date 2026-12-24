@@ -6,9 +6,9 @@
 
 ## The problem
 
-Mei, an invented example, finds Bobby, a rescued dog, on a listing. She can't adopt him. Today she can give once or close the page.
+Mei, an invented example, finds Bobby, a rescued dog, on a listing. She can't adopt him, so today she gives once or closes the page.
 
-With Postpaws she presses **Follow Bobby, free**. When his rescuer writes an update, Mei gets a postcard from him. Weeks later Bobby needs one more month of treatment. His card says what it costs, and a pet shop doubles her gift. When he is adopted, she picks who to follow next.
+With Postpaws she presses **Follow Bobby, free**. When his rescuer writes an update, Mei gets a postcard from him. Weeks later Bobby needs more treatment. His card says what it costs, and a pet shop doubles her gift. When he is adopted, she picks who to follow next.
 
 ## What it does
 
@@ -18,30 +18,30 @@ With Postpaws she presses **Follow Bobby, free**. When his rescuer writes an upd
 2. **One update reaches everyone** as a postcard, with the rescuer's photo or a drawing.
 3. **A need goes out in waves.** Everyone gets the news, and a few are asked for money. Five days later a few more are asked, only if money is still missing. Once an animal's own followers run out, the waves go on to people who ticked the box.
 4. **A sponsor can double gifts,** up to a cap or until the need is met. Then the request closes, and the sponsor gets a page showing what its money did.
-5. **Adoption** closes requests and monthly gifts, with one last card and a choice of the next animal.
+5. **Adoption** closes requests and monthly gifts, with one last card.
 
 **Already have past donors?** Open a spreadsheet of gifts. A second model picks who to write to this week.
 
-Both share one limit and one stop button, so five rescuers can't ask Mei in the same week, as long as they reach her at the same address or number. Updates with an account number, a link or a plain plea for money are refused, though no filter catches every wording.
+Both share one limit and one stop button, so five rescuers can't ask Mei in the same week, as long as they reach her at the same address or number. Texts with an account number, a link or a plain plea for money are refused, though no filter catches every wording.
 
-To try it, open the [rescuer's page](https://postpaws.ceja-pontejos.workers.dev/rescue.html). Follow Bobby on the phone beside the form, send news and then a need, and press "Jump 5 days ahead" to watch the waves.
+Try it on the [rescuer's page](https://postpaws.ceja-pontejos.workers.dev/rescue.html): follow Bobby, send news and then a need, and press "Jump 5 days ahead" to watch the waves.
 
 ## Model 1: who to ask, and when to stop
 
 Whoever is asked is then left alone for 60 days, so asking too many wastes them. Postpaws learns a reply rate and a typical gift from earlier requests. It asks some people, waits five days, and asks more only while money is missing. Too few can be mended in five days, too many can't. So while few have given it asks fewer: it divides by 1 + 2/√givers, and asks at most 400 people per giver so far, plus 400.
 
-We tested it on real answers: KDD Cup 1998, 191,779 lapsed donors to a US charity, all sent one letter. All settings came from the learning half. From the contest's own holdout we took 20,000 people and 60 days. Needs come in daily, draw on the same people, and nobody is asked twice. Needs paid for:
+We tested it on real answers: KDD Cup 1998, 191,779 lapsed donors to a US charity, all sent one letter. All settings were tuned on the learning half, though we added the 400 after a reviewer saw the rule fail in the "too low" column. From the contest's own holdout we took 20,000 people and 60 days. Needs come in daily, draw on the same people, and nobody is asked twice. Needs paid for:
 
-| | $200 | $1,000 | First guess too low | Too high | Second charity | Few answers | Worst, against the best rule |
+| | $200 | $1,000 | First guess too low | Too high | Second charity | Few answers (gifts thinned to 0.65%) | Worst, against the best rule |
 |---|---|---|---|---|---|---|---|
-| Needs that came | 99 | 20 | 99 | 99 | 114 | 12 | |
+| Needs that came | 99 | 20 | 99 | 99 | 114 | 13 | |
 | Cost ÷ average gift per letter, topped up (never learns) | 56.1 | 12.2 | 4.0 | 14.7 | 51.7 | 0.4 | 6% |
 | Waves of 50, 100, 200… | 41.2 | 8.8 | 41.1 | 40.7 | 43.3 | 5.5 | 69% |
 | Learned average, 500 people at most | 56.1 | 11.9 | 40.2 | 50.7 | 48.0 | 5.7 | 72% |
 | Postpaws without its caution | 55.8 | 12.5 | 12.1 | 55.9 | 53.4 | 7.0 | 22% |
 | **Postpaws** | **55.0** | **12.7** | **53.5** | **55.5** | **54.4** | **7.1** | **89%** |
 
-**Every simpler rule breaks somewhere. Postpaws gets at least 89% of the best of eleven rules,** also counting a simulated year at 0.35%, 0.65% and 1.8%. (At 0.06% no rule pays for two needs a year.) A new platform needs that, because nobody knows its rate. Where the rate is known, a topped-up sum does as well, and in our central case the sensible rules are level. A Bayesian model did no better, so we ship the simpler one. We assumed 80% of gifts arrive before the next wave. With 50% the worst is still 89%.
+**Every simpler rule breaks somewhere. Postpaws gets at least 89% of the best of eleven rules,** also counting a simulated year at 0.35%, 0.65% and 1.8%. (At 0.06% nothing works: the best rule pays for 1.8 needs a year, ours for 1.1.) A new platform needs that, because nobody knows its rate. Where the rate is known, a topped-up sum does as well, and in our central case the sensible rules are level (12 to 14 needs). A Bayesian model did no better. We assumed 80% of gifts arrive before the next wave. With 50% our worst is 78%, and the next best rule's 75%.
 
 **One animal rarely has enough followers.** With 200 each, asking only its own pays for 11 of the 99 needs. If half let other animals write, 37.
 
@@ -65,13 +65,13 @@ The two simple rules were the best of nine on the learning data. Postpaws raised
 
 ## Why 60 days
 
-No public data follows followers, so we simulated 6,000 worlds. Counting only money, asking with every update usually wins (95% of the best possible, against 79%). Where people tire fast it loses (82% against 90%), and 53% still follow after two years, against 77%. **Sixty days is our choice for the follower, not the best earner.**
+No public data follows followers, so we simulated 6,000 worlds. Counting only money, asking with every update usually wins (95% of the best possible, against 79%). Where people tire fast it loses (82% against 90%), and 53% still follow after two years, against 77%. **Sixty days is for the follower, not the best earner.**
 
 One follower in five, drawn at random, is never asked. The gap shows what asking really brings.
 
 ## Who pays, and how much
 
-Followers, past donors and sponsors pay, straight to PetFinder.my, the shelter or the rescuer through DuitNow QR or a card provider. Postpaws never holds the money.
+Followers, past donors and sponsors pay PetFinder.my, the shelter or the rescuer directly, through DuitNow QR or a card provider.
 
 Nobody knows yet how often followers give, so we ran a year at every rate we could find: 20,000 followers, 200 per animal, half open to other animals, gifts of RM 25 and needs of RM 240. People leave as they go. With a sponsor, who never runs out, twice as many needs come in.
 
@@ -82,23 +82,23 @@ Nobody knows yet how often followers give, so we ran a year at every rate we cou
 | 0.65% (same charity, two years later) | RM 7,883 | 26 | 53 |
 | 1.8% (second US charity, one letter) | RM 24,865 | 81 | 182 |
 
-In the central case a quarter of the money sits in needs not yet complete. It still goes to the animal. One RM 240 need a year takes about 1,600 followers, so this suits a platform with many visitors, not one shelter.
+In the central case a quarter of the money sits in unfinished needs (it still goes to the animal). Size matters: 1,000 followers finish almost no need (0.1 a year), 5,000 finish 2.4. This suits a platform with many visitors, not one shelter.
 
-**Cost:** one small Cloudflare Worker and a database, with no paid AI calls. Estimate: **RM 0 a month per 1,000 active users** on the free plan, plus US$4 **a year** for email (Amazon SES, a postcard every two weeks). Those 1,000 users would give about RM 200 a year in the central case. For all 20,000, server and email cost about US$140 (RM 600) a year.
+**Cost:** one small Cloudflare Worker and a database, with no paid AI calls. Estimate: **RM 0 a month per 1,000 active users** on the free plan, plus US$4 **a year** for email (Amazon SES, a postcard every two weeks). Those 1,000 users would give about RM 160 a year in the central case. For all 20,000, server and email cost about US$140 (RM 600) a year.
 
 ## What is simulated, and what we don't know
 
 **Simulated:** payments, sponsors, donors, animals, shelters. **Real:** both models, the shared limit, the matching sums, answers and stops.
 
-- How many followers will ever give decides whether this works. Our donors were American and answered letters. No shelter has used Postpaws yet.
-- Email is built (confirmation link, one-press unsubscribe, hourly sending) but no Amazon account is connected. Test postcards arrive on a page, with a mailbox showing the exact emails. Real animals can't be followed until a sending account is added.
+- How many followers will ever give decides whether this works. Our donors were Americans answering letters. No shelter has used Postpaws yet.
+- Email is built (confirmation link, one-press unsubscribe, hourly sending) but no Amazon account is connected. Test postcards arrive on a page, with a mailbox showing the exact emails. Real animals can't be followed until one is.
 
 ## Safeguards
 
 - One stop is heard by every rescuer in the group.
 - An address is kept only once confirmed, encrypted, and deleted after a stop. A rescuer sees how many follow, not who.
 - Gifts can't exceed what the need still lacks, even when several arrive at once. If the money never comes, the rescuer takes it back and the request opens again. A real payment provider would confirm it.
-- A donor list is read on the shelter's device and never uploaded.
+- A donor list is read on the shelter's device. Only hashed contacts and the text of each card reach the server.
 
 ## Data, licences and tools
 

@@ -1,5 +1,6 @@
 // Postcards by email. They go through Amazon SES, which charges per email. Nothing is sent unless MAIL_ID and MAIL_KEY (an AWS access key), MAIL_REGION, MAIL_FROM and SITE are set. Without them, test desks show the same emails on a page (site/mailbox.html) and real animals can't be followed.
 // The address is kept encrypted with the server's secret, only for people who confirmed it, and is deleted once they have stopped or follow nobody.
+import { FITS } from './follow.js';
 const T = {
   en: { sure: a => `Please confirm: follow ${a}?`, why: a => `Someone, we hope you, asked for ${a}’s postcards at this address. Press the button to start. If it wasn’t you, do nothing, and you will hear no more from us.`, yes: a => `Yes, follow ${a}`, news: a => `News from ${a}`, ask: (a, n) => `${a} needs help: ${n}`, open: 'Open the postcard', help: a => `Help ${a}`, so: r => `it costs RM ${r}`, foot: 'At most one request for money in 60 days, from all rescuers together.', stop: 'Stop all postcards' },
   ms: { sure: a => `Sila sahkan: ikuti ${a}?`, why: a => `Seseorang, mungkin anda, meminta poskad ${a} dihantar ke alamat ini. Tekan butang untuk bermula. Jika bukan anda, abaikan sahaja dan kami tidak akan menulis lagi.`, yes: a => `Ya, ikuti ${a}`, news: a => `Berita daripada ${a}`, ask: (a, n) => `${a} memerlukan bantuan: ${n}`, open: 'Buka poskad', help: a => `Bantu ${a}`, so: r => `kosnya RM ${r}`, foot: 'Paling banyak satu permintaan derma dalam 60 hari daripada semua penyelamat.', stop: 'Hentikan semua poskad' },
@@ -31,14 +32,14 @@ export async function sendOne(env, address, { subject, html, text, headers = {} 
   const r = await fetch(`https://${host}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-amz-date': stamp, authorization: `AWS4-HMAC-SHA256 Credential=${env.MAIL_ID}/${scope}, SignedHeaders=${signed}, Signature=${hex(await sign(key, `AWS4-HMAC-SHA256\n${stamp}\n${scope}\n${await sum(ask)}`))}` }, body });
   if (!r.ok) throw Object.assign(new Error('mail ' + r.status), { status: r.status });
 }
-// Runs every hour, after the waves. A card is marked before it is sent, so nobody gets it twice. An address SES refuses is not tried again. After any other failure the marks go, and later runs try for a week.
+// Runs every hour, after the waves. A card is marked before it is sent, so nobody gets it twice. A request that has been paid for since, or whose animal went home, is not sent. An address SES refuses is not tried again, unless it refused every one, which points to a setting. After any other failure the marks go, and later runs try for a week.
 // The free plan allows 50 outgoing calls a run, so 40 emails an hour, 960 a day. On the paid plan set MAIL_PER_HOUR higher.
 export async function sendPostcards(env, now = Date.now()) {
   if (!ready(env)) return 0; const q = (sql, ...v) => env.DB.prepare(sql).bind(...v), most = Math.min(+env.MAIL_PER_HOUR || 40, 900);
-  const { results } = await q("SELECT c.id,c.mode,c.body,f.id follow,m.addr FROM cards c JOIN posts p ON p.card=c.id JOIN follows f ON f.id=p.follow JOIN mails m ON m.space=f.space AND m.k=f.k LEFT JOIN sent s ON s.card=c.id WHERE c.made>? AND s.card IS NULL AND c.mode<>'gift' AND c.answer IS NULL AND f.ended IS NULL AND NOT EXISTS (SELECT 1 FROM marks x WHERE x.space=f.space AND x.k=f.k AND x.kind='stop' AND x.until>?) ORDER BY c.mode='ask' DESC,c.made,c.id LIMIT ?", now - 7 * 864e5, now, most).all(); if (!results.length) return 0;
+  const { results } = await q(`SELECT c.id,c.mode,c.body,f.id follow,m.addr FROM cards c JOIN posts p ON p.card=c.id JOIN follows f ON f.id=p.follow JOIN mails m ON m.space=f.space AND m.k=f.k LEFT JOIN sent s ON s.card=c.id WHERE c.made>? AND s.card IS NULL AND (c.mode='news' OR c.mode='ask' AND ${FITS('p.upd')}) AND c.answer IS NULL AND f.ended IS NULL AND NOT EXISTS (SELECT 1 FROM marks x WHERE x.space=f.space AND x.k=f.k AND x.kind='stop' AND x.until>?) ORDER BY c.mode='ask' DESC,c.made,c.id LIMIT ?`, now - 7 * 864e5, 1, now, most).all(); if (!results.length) return 0;
   await q('INSERT INTO sent (card,made) SELECT value,? FROM json_each(?) WHERE true ON CONFLICT DO NOTHING', now, JSON.stringify(results.map(c => c.id))).run();
-  const again = [], left = [...results]; let n = 0, down = false;
-  const work = async () => { for (let c; c = left.shift();) { if (down) { again.push(c.id); continue; } try { await sendOne(env, await unlock(env, c.addr), postcard(env.SITE, c, c.follow)); n++; } catch (e) { console.error(e.message); if (e.status !== 400) { down = true; again.push(c.id); } } } };
-  await Promise.all([1, 2, 3, 4, 5].map(work)); if (again.length) await q('DELETE FROM sent WHERE card IN (SELECT value FROM json_each(?))', JSON.stringify(again)).run();
+  const again = [], bad = [], left = [...results]; let n = 0, down = false;
+  const work = async () => { for (let c; c = left.shift();) { if (down) { again.push(c.id); continue; } try { await sendOne(env, await unlock(env, c.addr), postcard(env.SITE, c, c.follow)); n++; } catch (e) { console.error(e.message); if (e.status === 400) bad.push(c.id); else { down = true; again.push(c.id); } } } };
+  await Promise.all([1, 2, 3, 4, 5].map(work)); if (!n) again.push(...bad); if (again.length) await q('DELETE FROM sent WHERE card IN (SELECT value FROM json_each(?))', JSON.stringify(again)).run();
   return n;
 }

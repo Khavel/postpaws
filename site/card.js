@@ -47,3 +47,5 @@ else {
 }
 if (parent !== window) addEventListener('keydown', e => { if (e.key === 'Escape') parent.postMessage('pp-close', location.origin); });
 addEventListener('hashchange', () => location.reload());
+// On the test desk this page sits in the follower's phone. When something changes there, an unanswered card is drawn again.
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'pp-new' && document.querySelector('#pay')) location.reload(); });

@@ -1991,6 +1991,608 @@
    }
   }
  },
+ "year_rules_slow": {
+  "everyone at once": {
+   "0.06 %": {
+    "needs_paid": 1.7,
+    "from_to": [
+     1,
+     3
+    ],
+    "given": 499,
+    "in_unfinished": 92,
+    "still_following": 0.926,
+    "needs_that_came": 7,
+    "asked": 43148
+   },
+   "0.35 %": {
+    "needs_paid": 6.2,
+    "from_to": [
+     6,
+     7
+    ],
+    "given": 2181,
+    "in_unfinished": 731,
+    "still_following": 0.919,
+    "needs_that_came": 43,
+    "asked": 57407
+   },
+   "0.65 %": {
+    "needs_paid": 7.0,
+    "from_to": [
+     6,
+     8
+    ],
+    "given": 4000,
+    "in_unfinished": 2401,
+    "still_following": 0.915,
+    "needs_that_came": 81,
+    "asked": 66260
+   },
+   "1.80 %": {
+    "needs_paid": 21.8,
+    "from_to": [
+     17,
+     26
+    ],
+    "given": 14157,
+    "in_unfinished": 9214,
+    "still_following": 0.906,
+    "needs_that_came": 228,
+    "asked": 83753
+   }
+  },
+  "simple sum, once": {
+   "0.06 %": {
+    "needs_paid": 0.1,
+    "from_to": [
+     0,
+     0
+    ],
+    "given": 395,
+    "in_unfinished": 385,
+    "still_following": 0.932,
+    "needs_that_came": 7,
+    "asked": 29740
+   },
+   "0.35 %": {
+    "needs_paid": 7.4,
+    "from_to": [
+     4,
+     10
+    ],
+    "given": 4385,
+    "in_unfinished": 2686,
+    "still_following": 0.92,
+    "needs_that_came": 44,
+    "asked": 54733
+   },
+   "0.65 %": {
+    "needs_paid": 21.0,
+    "from_to": [
+     17,
+     24
+    ],
+    "given": 8181,
+    "in_unfinished": 3308,
+    "still_following": 0.917,
+    "needs_that_came": 80,
+    "asked": 60546
+   },
+   "1.80 %": {
+    "needs_paid": 50.4,
+    "from_to": [
+     46,
+     53
+    ],
+    "given": 20483,
+    "in_unfinished": 8799,
+    "still_following": 0.908,
+    "needs_that_came": 224,
+    "asked": 78705
+   }
+  },
+  "simple sum, topped up": {
+   "0.06 %": {
+    "needs_paid": 0.6,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 597,
+    "in_unfinished": 465,
+    "still_following": 0.926,
+    "needs_that_came": 8,
+    "asked": 42755
+   },
+   "0.35 %": {
+    "needs_paid": 13.1,
+    "from_to": [
+     11,
+     15
+    ],
+    "given": 3896,
+    "in_unfinished": 825,
+    "still_following": 0.92,
+    "needs_that_came": 43,
+    "asked": 54547
+   },
+   "0.65 %": {
+    "needs_paid": 23.0,
+    "from_to": [
+     21,
+     25
+    ],
+    "given": 7049,
+    "in_unfinished": 1667,
+    "still_following": 0.917,
+    "needs_that_came": 80,
+    "asked": 60531
+   },
+   "1.80 %": {
+    "needs_paid": 55.0,
+    "from_to": [
+     51,
+     59
+    ],
+    "given": 19662,
+    "in_unfinished": 6869,
+    "still_following": 0.908,
+    "needs_that_came": 225,
+    "asked": 78551
+   }
+  },
+  "simple sum, doubled each time": {
+   "0.06 %": {
+    "needs_paid": 1.6,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 571,
+    "in_unfinished": 193,
+    "still_following": 0.925,
+    "needs_that_came": 7,
+    "asked": 43994
+   },
+   "0.35 %": {
+    "needs_paid": 10.2,
+    "from_to": [
+     8,
+     12
+    ],
+    "given": 2997,
+    "in_unfinished": 604,
+    "still_following": 0.92,
+    "needs_that_came": 45,
+    "asked": 55045
+   },
+   "0.65 %": {
+    "needs_paid": 16.0,
+    "from_to": [
+     14,
+     18
+    ],
+    "given": 5588,
+    "in_unfinished": 1850,
+    "still_following": 0.917,
+    "needs_that_came": 80,
+    "asked": 61246
+   },
+   "1.80 %": {
+    "needs_paid": 42.0,
+    "from_to": [
+     36,
+     47
+    ],
+    "given": 17411,
+    "in_unfinished": 7681,
+    "still_following": 0.909,
+    "needs_that_came": 226,
+    "asked": 79280
+   }
+  },
+  "waves of 50, doubled each time": {
+   "0.06 %": {
+    "needs_paid": 1.3,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 496,
+    "in_unfinished": 197,
+    "still_following": 0.928,
+    "needs_that_came": 7,
+    "asked": 37991
+   },
+   "0.35 %": {
+    "needs_paid": 11.4,
+    "from_to": [
+     10,
+     13
+    ],
+    "given": 3544,
+    "in_unfinished": 887,
+    "still_following": 0.92,
+    "needs_that_came": 45,
+    "asked": 54027
+   },
+   "0.65 %": {
+    "needs_paid": 20.3,
+    "from_to": [
+     17,
+     23
+    ],
+    "given": 6687,
+    "in_unfinished": 1958,
+    "still_following": 0.918,
+    "needs_that_came": 80,
+    "asked": 59280
+   },
+   "1.80 %": {
+    "needs_paid": 65.6,
+    "from_to": [
+     59,
+     74
+    ],
+    "given": 21496,
+    "in_unfinished": 6179,
+    "still_following": 0.911,
+    "needs_that_came": 222,
+    "asked": 73040
+   }
+  },
+  "learned average, 500 at most": {
+   "0.06 %": {
+    "needs_paid": 0.7,
+    "from_to": [
+     0,
+     1
+    ],
+    "given": 502,
+    "in_unfinished": 351,
+    "still_following": 0.928,
+    "needs_that_came": 7,
+    "asked": 38522
+   },
+   "0.35 %": {
+    "needs_paid": 13.4,
+    "from_to": [
+     12,
+     16
+    ],
+    "given": 3899,
+    "in_unfinished": 750,
+    "still_following": 0.92,
+    "needs_that_came": 45,
+    "asked": 54067
+   },
+   "0.65 %": {
+    "needs_paid": 24.8,
+    "from_to": [
+     22,
+     27
+    ],
+    "given": 7366,
+    "in_unfinished": 1576,
+    "still_following": 0.918,
+    "needs_that_came": 80,
+    "asked": 59374
+   },
+   "1.80 %": {
+    "needs_paid": 69.6,
+    "from_to": [
+     65,
+     75
+    ],
+    "given": 22494,
+    "in_unfinished": 6255,
+    "still_following": 0.911,
+    "needs_that_came": 228,
+    "asked": 74306
+   }
+  },
+  "waves of 100": {
+   "0.06 %": {
+    "needs_paid": 0.0,
+    "from_to": [
+     0,
+     0
+    ],
+    "given": 198,
+    "in_unfinished": 196,
+    "still_following": 0.939,
+    "needs_that_came": 7,
+    "asked": 14981
+   },
+   "0.35 %": {
+    "needs_paid": 9.0,
+    "from_to": [
+     6,
+     13
+    ],
+    "given": 3916,
+    "in_unfinished": 1830,
+    "still_following": 0.922,
+    "needs_that_came": 44,
+    "asked": 49518
+   },
+   "0.65 %": {
+    "needs_paid": 24.9,
+    "from_to": [
+     21,
+     29
+    ],
+    "given": 8079,
+    "in_unfinished": 2268,
+    "still_following": 0.918,
+    "needs_that_came": 80,
+    "asked": 57770
+   },
+   "1.80 %": {
+    "needs_paid": 87.6,
+    "from_to": [
+     82,
+     92
+    ],
+    "given": 26006,
+    "in_unfinished": 5525,
+    "still_following": 0.912,
+    "needs_that_came": 227,
+    "asked": 72755
+   }
+  },
+  "waves of 300": {
+   "0.06 %": {
+    "needs_paid": 0.2,
+    "from_to": [
+     0,
+     1
+    ],
+    "given": 472,
+    "in_unfinished": 434,
+    "still_following": 0.93,
+    "needs_that_came": 8,
+    "asked": 34733
+   },
+   "0.35 %": {
+    "needs_paid": 13.4,
+    "from_to": [
+     11,
+     15
+    ],
+    "given": 3976,
+    "in_unfinished": 830,
+    "still_following": 0.921,
+    "needs_that_came": 43,
+    "asked": 53205
+   },
+   "0.65 %": {
+    "needs_paid": 25.2,
+    "from_to": [
+     23,
+     28
+    ],
+    "given": 7497,
+    "in_unfinished": 1596,
+    "still_following": 0.918,
+    "needs_that_came": 80,
+    "asked": 58702
+   },
+   "1.80 %": {
+    "needs_paid": 68.8,
+    "from_to": [
+     64,
+     73
+    ],
+    "given": 22076,
+    "in_unfinished": 6026,
+    "still_following": 0.911,
+    "needs_that_came": 224,
+    "asked": 73388
+   }
+  },
+  "Postpaws": {
+   "0.06 %": {
+    "needs_paid": 0.8,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 529,
+    "in_unfinished": 339,
+    "still_following": 0.927,
+    "needs_that_came": 8,
+    "asked": 39889
+   },
+   "0.35 %": {
+    "needs_paid": 12.1,
+    "from_to": [
+     10,
+     14
+    ],
+    "given": 3762,
+    "in_unfinished": 929,
+    "still_following": 0.92,
+    "needs_that_came": 43,
+    "asked": 53730
+   },
+   "0.65 %": {
+    "needs_paid": 22.3,
+    "from_to": [
+     19,
+     25
+    ],
+    "given": 6888,
+    "in_unfinished": 1677,
+    "still_following": 0.919,
+    "needs_that_came": 82,
+    "asked": 59209
+   },
+   "1.80 %": {
+    "needs_paid": 67.9,
+    "from_to": [
+     62,
+     73
+    ],
+    "given": 22328,
+    "in_unfinished": 6488,
+    "still_following": 0.911,
+    "needs_that_came": 226,
+    "asked": 73088
+   }
+  },
+  "Postpaws, no caution": {
+   "0.06 %": {
+    "needs_paid": 1.2,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 567,
+    "in_unfinished": 288,
+    "still_following": 0.927,
+    "needs_that_came": 7,
+    "asked": 41066
+   },
+   "0.35 %": {
+    "needs_paid": 11.9,
+    "from_to": [
+     10,
+     13
+    ],
+    "given": 3654,
+    "in_unfinished": 879,
+    "still_following": 0.92,
+    "needs_that_came": 45,
+    "asked": 54671
+   },
+   "0.65 %": {
+    "needs_paid": 21.7,
+    "from_to": [
+     19,
+     25
+    ],
+    "given": 6863,
+    "in_unfinished": 1789,
+    "still_following": 0.917,
+    "needs_that_came": 83,
+    "asked": 60385
+   },
+   "1.80 %": {
+    "needs_paid": 63.6,
+    "from_to": [
+     57,
+     70
+    ],
+    "given": 21806,
+    "in_unfinished": 6982,
+    "still_following": 0.91,
+    "needs_that_came": 227,
+    "asked": 76280
+   }
+  },
+  "Postpaws, Bayesian model": {
+   "0.06 %": {
+    "needs_paid": 1.2,
+    "from_to": [
+     0,
+     2
+    ],
+    "given": 595,
+    "in_unfinished": 316,
+    "still_following": 0.926,
+    "needs_that_came": 8,
+    "asked": 42589
+   },
+   "0.35 %": {
+    "needs_paid": 12.0,
+    "from_to": [
+     10,
+     14
+    ],
+    "given": 3718,
+    "in_unfinished": 926,
+    "still_following": 0.92,
+    "needs_that_came": 43,
+    "asked": 53602
+   },
+   "0.65 %": {
+    "needs_paid": 22.3,
+    "from_to": [
+     20,
+     24
+    ],
+    "given": 7013,
+    "in_unfinished": 1798,
+    "still_following": 0.918,
+    "needs_that_came": 83,
+    "asked": 59489
+   },
+   "1.80 %": {
+    "needs_paid": 66.6,
+    "from_to": [
+     61,
+     72
+    ],
+    "given": 22103,
+    "in_unfinished": 6565,
+    "still_following": 0.911,
+    "needs_that_came": 227,
+    "asked": 73060
+   }
+  }
+ },
+ "year_sizes": {
+  "1000": {
+   "needs_paid": 0.1,
+   "from_to": [
+    0,
+    1
+   ],
+   "given": 156,
+   "in_unfinished": 133,
+   "still_following": 0.928,
+   "needs_that_came": 2,
+   "asked": 1864
+  },
+  "2000": {
+   "needs_paid": 0.6,
+   "from_to": [
+    0,
+    1
+   ],
+   "given": 374,
+   "in_unfinished": 236,
+   "still_following": 0.924,
+   "needs_that_came": 4,
+   "asked": 4591
+  },
+  "5000": {
+   "needs_paid": 2.4,
+   "from_to": [
+    1,
+    4
+   ],
+   "given": 1027,
+   "in_unfinished": 468,
+   "still_following": 0.921,
+   "needs_that_came": 11,
+   "asked": 12949
+  },
+  "10000": {
+   "needs_paid": 5.7,
+   "from_to": [
+    4,
+    7
+   ],
+   "given": 2079,
+   "in_unfinished": 744,
+   "still_following": 0.921,
+   "needs_that_came": 22,
+   "asked": 26638
+  }
+ },
  "learn_checks": [
   {
    "in": [],

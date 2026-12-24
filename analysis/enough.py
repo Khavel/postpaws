@@ -73,12 +73,12 @@ res['calendar'] = {w: {r: {f'{int(q * 100)} % quick': days60(v, G, f, k, st, bs,
 res['herds'] = {f'{h} followers each': {t: days60(a, 200, capped(shares(SHARE, HOPE)), learn, right, base, .8, 60, herd=h, open_to_others=o) for t, o in (('own followers only', 0), ('one in four open to others', .25), ('half open to others', .5))} for h in (50, 200, 1000)}
 # A year on a platform, in ringgit. 20,000 people, 200 followers per animal, one in five never asked. Needs of RM 240 come in all year, a quarter more than the money could pay for. A need stays open until it is paid for.
 # Gifts have the shape of the real ones, scaled to RM 25 on average. People leave: 0.45% a month anyway and 1% each time they are asked, about what the milder worlds of timing.py lose. Everyone can be asked again after 60 days (12 ticks of five days).
-def year(p, opens, match=0., size=capped(shares(SHARE, HOPE)), know=learn, waves=WAVES, reps=40, need=240, herd=200):
+def year(p, opens, match=0., size=capped(shares(SHARE, HOPE)), know=learn, waves=WAVES, quick=.8, POOL=POOL, reps=40, need=240, herd=200):
     out = []; pos = a[a > 0] * 25 / a[a > 0].mean()
     for _ in range(reps):
         ask = rng.random(POOL) < .8; ok = rng.random(POOL) < opens; free = np.zeros(POOL, int); here = np.ones(POOL, bool); owner = np.arange(POOL) // herd; came = rng.poisson(1.25 * .8 * POOL * 6 * p * 25 * (1 + match) / need / 73, 73); N1 = []; late = []; K = []; asked = 0
         for tick in range(73 + 1):
-            now = rng.random(len(late)) < .8
+            now = rng.random(len(late)) < quick
             for i in rng.permutation(np.flatnonzero(now)):
                 v, d, w = late[i]
                 if need - d['got'] >= 1: v = min(v, need - d['got']); m = min(v * match, need - d['got'] - v); d['got'] += v + m; d['own'] += v; w[1] += 1; w[2] += v
@@ -96,6 +96,8 @@ def year(p, opens, match=0., size=capped(shares(SHARE, HOPE)), know=learn, waves
 res['year'] = {f'{p * 100:.2f} %': {n: year(p, o, m) for n, o, m in (('own followers only', 0, 0), ('one in four open to others', .25, 0), ('half open to others', .5, 0), ('half open, a sponsor doubles', .5, 1.))} for p in (.0006, .0035, .0065, .018)}
 # The same year for every rule, half of the people open to other animals and no sponsor. All start from the same guess, 0.65%.
 res['year_rules'] = {r: {f'{p * 100:.2f} %': year(p, .5, 0., f, k or learn, n, reps=80 if p < .001 else 40) for p in (.0006, .0035, .0065, .018)} for r, (f, k, n) in rules.items()}
+res['year_rules_slow'] = {r: {f'{p * 100:.2f} %': year(p, .5, 0., f, k or learn, n, .5, reps=80 if p < .001 else 40) for p in (.0006, .0035, .0065, .018)} for r, (f, k, n) in rules.items()}  # half of the gifts arrive before the next wave
+res['year_sizes'] = {n: year(.0035, .5, POOL=n, reps=int(4e6 / n) if n < 20000 else 40) for n in (1000, 2000, 5000, 10000)}
 res['learn_checks'] = [{'in': [list(d) for d in ds], 'out': [float(v) for v in learn(ds, .0065, 25)]} for ds in ([], [(303, 5, 110.)], [(300, 6, 150.), (90, 4, 60.)])]
 res['wave_checks'] = [{'in': [rest, r, g, s, w, f], 'out': int(capped(shares(SHARE, HOPE))(rest, (r, g, s), w, f))} for rest, r, g, s, w, f in ((200, .05, 25, 60, 0, 5000), (120, .0065, 25, .6, 1, 400), (40, .02, 30, 5, 5, 30))]
 res['checks'] = [{'in': [need, r, g, s, 5000], 'out': enough(need, r, g, s, 5000)} for need, r, g, s in ((140, .05, 25, 60), (240, .0065, 25, 5), (60, .1, 25, 12), (1, .5, 50, 5))]  # the app must give the same numbers (tests/)

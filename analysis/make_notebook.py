@@ -67,11 +67,11 @@ On familiar ground Postpaws is no better than the simple sum (cost divided by th
 
 **Do we need something cleverer?** We built a Bayesian model of the rate, with a wide prior and a likelihood that knows a paid need closes early. It does no better than the average with its caution (86% in its worst column), so the app uses the average. **The caution does matter.** Without it, a first guess that is far too low makes the app ask far too many people at once, and it pays for 12 needs against 54. An earlier version had only the first caution and paid for 35 there, which a reviewer found and the ceiling mended.
 
-When only half of the gifts arrive in time every rule that waits loses. Postpaws then trails the best rule by up to 3 or 4 needs, and its worst column is still 89%.
+When only half of the gifts arrive in time every rule that waits loses. Postpaws' worst column falls to 78%, a year at 1.8% (`year_rules_slow`). The next best rule gets 75%.
 
 **One animal rarely has enough followers.** `herds` gives each person one animal to follow. With 200 followers each, an animal that can only ask its own pays for 11 of 99 needs. If half the people let other animals write to them, 37 are paid for. This is why the app asks for that permission.
 
-**A year in ringgit** (`year`) runs the same rules with needs of RM 240, gifts of RM 25, people leaving, and needs that stay open until they are paid for. At 0.35%, our central case, 20,000 followers pay for about 13 needs a year if half let other animals write, and 25 with a sponsor who doubles every gift and never runs out. If animals can only ask their own 200 followers, almost none is completed.
+**A year in ringgit** (`year`) runs the same rules with needs of RM 240, gifts of RM 25, people leaving, and needs that stay open until they are paid for. At 0.35%, our central case, 20,000 followers pay for about 13 needs a year if half let other animals write, and 25 with a sponsor who doubles every gift and never runs out. If animals can only ask their own 200 followers, almost none is completed. Size matters a lot (`year_sizes`): 1,000 followers finish 0.1 needs a year, 5,000 finish 2.4.
 
 **When a need cannot wait** the app asks once, with a margin for luck. `one_need` shows that this covers the need 79 to 80 times in 100, against an aim of 80. The simple sum covers 43 to 46 in 100.
 
